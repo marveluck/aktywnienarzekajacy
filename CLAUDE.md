@@ -51,7 +51,7 @@ Styl gazety: winieta „aktywnie NARZEKAJĄCY” (Anton), tekst i tytuły w News
 ## SEO i GEO: co robi strona sama
 
 - JSON-LD (`src/lib/seo.ts`): WebSite i Organization na stronie głównej, CollectionPage z okruszkami w działach, NewsArticle z okruszkami we wpisach (z `citation` ze źródeł i `mentions` ze stron sprawy).
-- Meta: kanoniczny adres, opis, `article:*`, `robots max-image-preview:large`, obrazek do udostępnień (`public/og-domyslny.png`, logo `public/logo-512.png`; generator: `node narzedzia/obrazki-marki.mjs`).
+- Meta: kanoniczny adres, opis, `article:*`, `robots max-image-preview:large`, obrazek do udostępnień (`public/og-domyslny.png`), logo i ikony z monogramem „aN” (czerwony kwadrat, kursywne „a”, grube „N”; przy 16 i 32 px samo „N”): `favicon.ico`, `favicon-96.png`, `apple-touch-icon.png`, `icon-192/512.png`, `logo-512.png`, `site.webmanifest`. Generator: `node narzedzia/obrazki-marki.mjs` (macOS, fonty Impact i Georgia).
 - Mapy: `sitemap-index.xml` z `lastmod` z dat wpisów, `news-sitemap.xml` (Google News, ostatnie 2 dni) i `llms.txt` dla wyszukiwarek AI, `rss.xml`. Wszystkie są wpisane w `robots.txt`.
 
 ## Komendy
