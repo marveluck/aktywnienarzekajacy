@@ -21,12 +21,10 @@ Dlatego patrzę na sprawy z kilku stron naraz. Prawda zwykle leży gdzieś pośr
 
 ## Mój interes
 
-Skoro pytam innych o interesy, zaczynam od siebie.
+Ta strona nie ma sponsorów ani reklam, a nikt nie płaci za teksty. Jeśli to się zmieni, napiszę o tym tutaj, bo to też jest interes. Gdy przy konkretnej sprawie mam własny interes, zaznaczam go we wpisie.
 
-✏️ *Do uzupełnienia przed publikacją: czym się zajmujesz zawodowo i w których tematach przez to nie jesteś neutralny (np. AI), czy należysz do partii albo organizacji, czy ktoś Ci płaci za teksty.*
-
-Na tej stronie nie ma reklam. Jeśli kiedyś się pojawią, napiszę o tym tutaj, bo to też jest interes.
+Teksty powstają z pomocą AI: szuka i porządkuje źródła, pisze pierwszą wersję. Każde źródło jest sprawdzane, a o publikacji decyduje człowiek.
 
 ## Kontakt
 
-✏️ *Do uzupełnienia: adres e-mail albo profil, na który można pisać z uwagami i poprawkami.*
+Uwagi, poprawki i brakujące strony sprawy są mile widziane. Adres kontaktowy pojawi się tu wkrótce.
