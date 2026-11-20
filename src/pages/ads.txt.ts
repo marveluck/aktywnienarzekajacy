@@ -7,6 +7,6 @@ export const GET: APIRoute = () => {
 	const tresc =
 		REKLAMY.wlaczone && wydawca
 			? `google.com, ${wydawca}, DIRECT, f08c47fec0942fa0\n`
-			: '# Reklamy nie są jeszcze włączone.\n';
+			: '';
 	return new Response(tresc, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };
