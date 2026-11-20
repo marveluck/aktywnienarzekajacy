@@ -3,6 +3,7 @@
 import KartaWpisu from '../../components/KartaWpisu.astro';
 import Reklama from '../../components/Reklama.astro';
 import Baza from '../../layouts/Baza.astro';
+import { daneDzialu } from '../../lib/seo';
 import { odmiana, pobierzWpisy } from '../../lib/wpisy';
 import { dzialyGrupy, grupa, GRUPY, KATEGORIE, MENU } from '../../ustawienia';
 
@@ -25,7 +26,12 @@ const inne = MENU.filter((m) => m.slug !== (g?.slug ?? dzial.slug));
 const opisInnego = (s: string) => KATEGORIE.find((x) => x.slug === s)?.opis ?? grupa(s)?.opis ?? '';
 ---
 
-<Baza tytul={g && !czyGrupa ? `${dzial.nazwa} · ${g.nazwa}` : dzial.nazwa} opis={dzial.opis} aktywna={dzial.slug}>
+<Baza
+	tytul={g && !czyGrupa ? `${dzial.nazwa} · ${g.nazwa}` : dzial.nazwa}
+	opis={dzial.opis}
+	aktywna={dzial.slug}
+	dane={daneDzialu(dzial.slug, dzial.nazwa, dzial.opis)}
+>
 	<header class={`czolo dzial--${dzial.slug}`}>
 		<div class="szeroki">
 			<p class="czolo__dzial">

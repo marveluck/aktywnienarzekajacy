@@ -4,6 +4,12 @@ zajawka: "Rozwój Plus chciał odwołać rząd Tuska i zrobić premierem Marka J
 data: 2026-11-20
 kategoria: polityka
 szkic: false
+tytul_seo: "Wotum nieufności wobec rządu Tuska: 200 za, 242 przeciw"
+opis_seo: "Sejm odrzucił wotum nieufności wobec rządu Tuska złożone przez Rozwój Plus z Markiem Jurkiem. Kto na tym zyskał? Strony sprawy i źródła."
+w_skrocie:
+  - "17 listopada 2026 roku Sejm odrzucił konstruktywne wotum nieufności wobec rządu Donalda Tuska."
+  - "Za wnioskiem głosowało 200 posłów, a przeciw 242. Potrzeba było co najmniej 231 głosów."
+  - "Wniosek złożył klub Rozwój Plus Mateusza Morawieckiego, a na premiera zaproponował Marka Jurka."
 interesy:
   - kto: "Rozwój Plus i Mateusz Morawiecki"
     mowi: "Dość duopolu. Rząd zaostrza konflikt i nie radzi sobie z gospodarką."

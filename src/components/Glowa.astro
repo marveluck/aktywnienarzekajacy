@@ -2,17 +2,26 @@
 // Metadane strony: tytuł w karcie przeglądarki, opis dla Google, podgląd przy udostępnianiu.
 import '../styles/global.css';
 import { Font } from 'astro:assets';
+import { jsonLd, OBRAZEK_DOMYSLNY } from '../lib/seo';
 import { NAZWA, REKLAMY } from '../ustawienia';
 
 interface Props {
 	tytul: string;
 	opis: string;
 	obraz?: string;
+	obrazOpis?: string;
 	typ?: 'website' | 'article';
+	/** Dla wpisów: daty i dział (meta article:*). */
+	artykul?: { opublikowano: Date; zmieniono?: Date; dzial?: string };
+	/** Dane strukturalne JSON-LD dla tej podstrony. */
+	dane?: unknown[];
 }
 
-const { tytul, opis, obraz, typ = 'website' } = Astro.props;
-const pelnyTytul = tytul === NAZWA ? NAZWA : `${tytul} · ${NAZWA}`;
+const { tytul, opis, obraz, obrazOpis, typ = 'website', artykul, dane = [] } = Astro.props;
+// Wpisy bez dopisku z nazwą strony: tytuł mieści się w wynikach Google, a nazwę strony Google bierze z danych WebSite.
+const pelnyTytul = tytul === NAZWA || typ === 'article' ? tytul : `${tytul} · ${NAZWA}`;
+const obrazek = new URL(obraz ?? OBRAZEK_DOMYSLNY, Astro.site);
+const domyslny = !obraz;
 const kanoniczny = new URL(Astro.url.pathname, Astro.site);
 const reklamy = REKLAMY.wlaczone && REKLAMY.klient !== '';
 ---
@@ -48,6 +57,7 @@ const reklamy = REKLAMY.wlaczone && REKLAMY.klient !== '';
 <link rel="canonical" href={kanoniczny} />
 <title>{pelnyTytul}</title>
 <meta name="description" content={opis} />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
 
 <meta property="og:type" content={typ} />
 <meta property="og:locale" content="pl_PL" />
@@ -55,8 +65,24 @@ const reklamy = REKLAMY.wlaczone && REKLAMY.klient !== '';
 <meta property="og:url" content={kanoniczny} />
 <meta property="og:title" content={tytul} />
 <meta property="og:description" content={opis} />
-{obraz && <meta property="og:image" content={new URL(obraz, Astro.site)} />}
-<meta name="twitter:card" content={obraz ? 'summary_large_image' : 'summary'} />
+<meta property="og:image" content={obrazek} />
+{domyslny && <meta property="og:image:width" content="1200" />}
+{domyslny && <meta property="og:image:height" content="630" />}
+<meta property="og:image:alt" content={obrazOpis ?? (domyslny ? `${NAZWA}: każdy ma jakiś interes. Sprawdzam, czyj.` : tytul)} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={tytul} />
+<meta name="twitter:description" content={opis} />
+<meta name="twitter:image" content={obrazek} />
+{
+	artykul && (
+		<>
+			<meta property="article:published_time" content={artykul.opublikowano.toISOString().slice(0, 10)} />
+			<meta property="article:modified_time" content={(artykul.zmieniono ?? artykul.opublikowano).toISOString().slice(0, 10)} />
+			{artykul.dzial && <meta property="article:section" content={artykul.dzial} />}
+		</>
+	)
+}
+{dane.map((d) => <script type="application/ld+json" is:inline set:html={jsonLd(d)} />)}
 
 {
 	reklamy && (

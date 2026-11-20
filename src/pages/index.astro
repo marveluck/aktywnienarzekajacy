@@ -3,6 +3,7 @@ import JakToDziala from '../components/JakToDziala.astro';
 import KartaWpisu from '../components/KartaWpisu.astro';
 import Reklama from '../components/Reklama.astro';
 import Baza from '../layouts/Baza.astro';
+import { daneStrony } from '../lib/seo';
 import { pobierzWpisy } from '../lib/wpisy';
 import { grupa, KATEGORIE, NAZWA, OPIS } from '../ustawienia';
 
@@ -19,7 +20,7 @@ const pelne = dzialy.filter((d) => d.wpisy.length > 0);
 const puste = dzialy.filter((d) => d.wpisy.length === 0);
 ---
 
-<Baza tytul={NAZWA} opis={OPIS} duzyNaglowek>
+<Baza tytul={NAZWA} opis={OPIS} duzyNaglowek dane={daneStrony()}>
 	<div class="szeroki">
 		<div class="pierwsza">
 			<div class="pierwsza__glowna">

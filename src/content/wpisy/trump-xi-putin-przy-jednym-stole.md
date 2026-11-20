@@ -4,6 +4,12 @@ zajawka: "Pierwsze trójstronne spotkanie przywódców USA, Chin i Rosji. Trump 
 data: 2026-11-20
 kategoria: swiat
 szkic: false
+tytul_seo: "Trump, Xi i Putin w Shenzhen: kto zyskał na spotkaniu?"
+opis_seo: "Pierwsze spotkanie Trumpa, Xi i Putina w Shenzhen: oświadczenie o ropie, gazie i MTK, a zaraz potem Putin wyklucza rozmowy z Ukrainą. Kto zyskał?"
+w_skrocie:
+  - "19 listopada 2026 roku Donald Trump, Xi Jinping i Władimir Putin spotkali się w Shenzhen na pierwszych trójstronnych rozmowach."
+  - "We wspólnym oświadczeniu zapowiedzieli m.in. zwiększenie produkcji ropy i gazu i napisali, że MTK „nie powinien nadużywać uprawnień”."
+  - "Po spotkaniu Putin wykluczył bezpośrednie rozmowy z Ukrainą."
 interesy:
   - kto: "Donald Trump"
     mowi: "Spotkanie oceniam na 12 w skali od 0 do 10. Putin to mój przyjaciel."

@@ -4,6 +4,12 @@ zajawka: "Milioner z YouTube’a mówi, że nie da dzieciom majątku, bo mają s
 data: 2026-11-20
 kategoria: showbiznes
 szkic: false
+tytul_seo: "Friz o majątku dla dzieci i serial w Prime Video"
+opis_seo: "Friz mówi, że jego dzieci nie odziedziczą majątku. Osiem dni później Prime Video pokazuje serial o jego rodzinie. Przypadek czy promocja?"
+w_skrocie:
+  - "10 listopada 2026 roku w wywiadzie dla RMF FM Karol „Friz” Wiśniewski powiedział, że jego dzieci „nie odziedziczą właściwie nic”."
+  - "18 listopada 2026 roku Prime Video wypuściło sześcioodcinkowy serial dokumentalny „Friz i Wersow. W drodze”."
+  - "W październiku internauci krytykowali parę za plakat serialu z dziećmi."
 interesy:
   - kto: "Friz"
     mowi: "Dzieci mają zapracować na swoje. Pomogę im w biznesie, ale mieszkania nie dam."

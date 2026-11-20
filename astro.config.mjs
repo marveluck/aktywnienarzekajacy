@@ -1,15 +1,43 @@
 // @ts-check
 
+import { readdirSync, readFileSync } from 'node:fs';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
 import rozdzialy from './src/lib/rozdzialy.mjs';
+
+// Data ostatniej zmiany każdego wpisu (z pól data/aktualizacja) do mapy strony: Google wie, co jest świeże.
+function datyWpisow() {
+	const daty = new Map();
+	const katalog = './src/content/wpisy';
+	for (const plik of readdirSync(katalog)) {
+		if (!plik.endsWith('.md') || plik.startsWith('_')) continue;
+		const tekst = readFileSync(`${katalog}/${plik}`, 'utf8');
+		const fm = tekst.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
+		const pole = (n) => fm.match(new RegExp(`^${n}:\\s*"?(\\d{4}-\\d{2}-\\d{2})`, 'm'))?.[1];
+		const data = pole('aktualizacja') ?? pole('data');
+		if (data) daty.set(`/wpisy/${plik.slice(0, -3).toLowerCase()}/`, data);
+	}
+	return daty;
+}
+const DATY = datyWpisow();
+const NAJNOWSZA = [...DATY.values()].sort().at(-1);
 
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://aktywnienarzekajacy.pl',
 	trailingSlash: 'ignore',
 	// rozdzialy(): dzieli treść na rozdziały (## …), żeby „Gdzie leży środek” i „Moje narzekanie” miały własny wygląd.
-	integrations: [sitemap(), rozdzialy()],
+	integrations: [
+		sitemap({
+			serialize(element) {
+				const sciezka = new URL(element.url).pathname;
+				const data = DATY.get(sciezka) ?? (sciezka.startsWith('/wpisy/') ? undefined : NAJNOWSZA);
+				if (data) element.lastmod = new Date(`${data}T00:00:00Z`).toISOString();
+				return element;
+			},
+		}),
+		rozdzialy(),
+	],
 	// Fonty są pobierane przy budowaniu i serwowane z naszej domeny
 	// (bez łączenia się czytelnika z Google Fonts, czyli bez kłopotu z RODO).
 	fonts: [

@@ -4,6 +4,12 @@ zajawka: "Francuski pisarz usłyszał zarzut za wywiad z 2022 roku o muzułmanac
 data: 2026-11-20
 kategoria: kultura
 szkic: false
+tytul_seo: "Houellebecq z zarzutem za słowa o muzułmanach"
+opis_seo: "Michel Houellebecq usłyszał zarzut za wywiad z 2022 roku o muzułmanach. Jeden meczet przyjął przeprosiny, drugi nie. Dlaczego teraz?"
+w_skrocie:
+  - "10 listopada 2026 roku Michel Houellebecq usłyszał we Francji zarzut współudziału w nawoływaniu do dyskryminacji, nienawiści lub przemocy."
+  - "Chodzi o jego słowa o muzułmanach z wywiadu opublikowanego w listopadzie 2022 roku w piśmie „Front Populaire”."
+  - "Sprawa toczy się ze skargi Związku Meczetów Francji. Wielki Meczet w Paryżu wycofał swoją skargę w 2023 roku."
 interesy:
   - kto: "Michel Houellebecq i jego adwokaci"
     mowi: "To wolność opinii i słowa. W wywiadzie nie było wezwania do czynu."

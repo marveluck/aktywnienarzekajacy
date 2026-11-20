@@ -62,6 +62,11 @@ content:
         type: boolean
         default: true
         description: "Zaznaczone = wpis nie pokazuje się na stronie. Odznacz i zapisz, żeby opublikować."
+      - name: w_skrocie
+        label: W skrócie (2–4 najważniejsze fakty)
+        type: string
+        list: true
+        description: "Krótkie zdania z faktami, każde z datą albo liczbą. Widać je nad mapą interesów. Pomagają w Google i w wyszukiwarkach AI."
       - name: interesy
         label: Kto na czym zyskuje
         type: object
@@ -112,6 +117,14 @@ content:
             label: Link
             type: string
             required: true
+      - name: tytul_seo
+        label: Tytuł dla Google (opcjonalnie)
+        type: string
+        description: "Do 60 znaków, z najważniejszym słowem na początku. Puste = zwykły tytuł."
+      - name: opis_seo
+        label: Opis dla Google (opcjonalnie)
+        type: text
+        description: "120–155 znaków. Puste = zajawka."
       - name: okladka
         label: Obrazek u góry (opcjonalnie)
         type: image

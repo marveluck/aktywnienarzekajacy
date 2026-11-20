@@ -4,6 +4,12 @@ zajawka: "Po porażce z Rumunią kibice mieli pretensje do Cezarego Kuleszy. Odp
 data: 2026-11-20
 kategoria: sport
 szkic: false
+tytul_seo: "Kulesza kontra kibice na lotnisku w Bukareszcie"
+opis_seo: "Prezes PZPN Cezary Kulesza starł się z kibicami po porażce z Rumunią: „Ale my gramy?”. Kto wypuścił nagranie i komu to służy?"
+w_skrocie:
+  - "Po porażce Polski 1:2 z Rumunią w Lidze Narodów kibice zgłaszali pretensje prezesowi PZPN Cezaremu Kuleszy na lotnisku w Bukareszcie."
+  - "Kulesza odpowiedział: „Ale my gramy?”."
+  - "Pojawiła się policja, ale interwencja nie była potrzebna. Nagranie trafiło do mediów społecznościowych."
 interesy:
   - kto: "Cezary Kulesza i władze PZPN"
     mowi: "Ale my gramy?"

@@ -8,8 +8,9 @@ import MapaInteresow from '../components/MapaInteresow.astro';
 import Reklama from '../components/Reklama.astro';
 import Zrodla from '../components/Zrodla.astro';
 import { naAdres } from '../lib/rozdzialy.mjs';
-import { minutyCzytania, odmiana, type Wpis } from '../lib/wpisy';
-import { AUTOR } from '../ustawienia';
+import { daneWpisu } from '../lib/seo';
+import { adresWpisu, minutyCzytania, odmiana, type Wpis } from '../lib/wpisy';
+import { AUTOR, kategoria as dzialWpisu } from '../ustawienia';
 import Baza from './Baza.astro';
 
 interface Props {
@@ -21,10 +22,21 @@ interface Props {
 const { wpis, naglowki, powiazane } = Astro.props;
 const { tytul, zajawka, data, aktualizacja, kategoria, szkic, okladka, okladka_opis, interesy, moj_interes, zrodla } =
 	wpis.data;
+const { tytul_seo, opis_seo, w_skrocie } = wpis.data;
 const maSrodek = naglowki.some((h) => naAdres(h.text) === 'gdzie-lezy-srodek');
+const dane = daneWpisu(wpis, adresWpisu(wpis));
 ---
 
-<Baza tytul={tytul} opis={zajawka} obraz={okladka} typ="article" aktywna={kategoria}>
+<Baza
+	tytul={tytul_seo ?? tytul}
+	opis={opis_seo ?? zajawka}
+	obraz={okladka}
+	obrazOpis={okladka_opis}
+	typ="article"
+	aktywna={kategoria}
+	artykul={{ opublikowano: data, zmieniono: aktualizacja, dzial: dzialWpisu(kategoria)?.nazwa }}
+	dane={dane}
+>
 	<div class="postep" aria-hidden="true"><span></span></div>
 
 	<article class="wpis">
@@ -62,6 +74,23 @@ const maSrodek = naglowki.some((h) => naAdres(h.text) === 'gdzie-lezy-srodek');
 					<img src={okladka} alt={okladka_opis ?? ''} loading="eager" />
 					{okladka_opis && <figcaption>{okladka_opis}</figcaption>}
 				</figure>
+			)
+		}
+
+		{
+			w_skrocie.length > 0 && (
+				<aside class="szeroki wpis__skrot-ramka" aria-labelledby="w-skrocie">
+					<div class="wpis__skrot">
+						<p id="w-skrocie" class="kicker">
+							W skrócie
+						</p>
+						<ul>
+							{w_skrocie.map((f) => (
+								<li>{f}</li>
+							))}
+						</ul>
+					</div>
+				</aside>
 			)
 		}
 
@@ -275,6 +304,27 @@ const maSrodek = naglowki.some((h) => naAdres(h.text) === 'gdzie-lezy-srodek');
 
 	.wpis__mapa {
 		margin-top: 0.75rem;
+	}
+	.wpis__skrot-ramka {
+		margin-bottom: 1.5rem;
+	}
+	.wpis__skrot {
+		max-width: calc(var(--szer-waska) + 4rem);
+		padding: 0.9rem 1.2rem 0.6rem;
+		border-left: 4px solid var(--kreska-mocna);
+		background: var(--tlo-wnek);
+	}
+	.wpis__skrot ul {
+		margin: 0.5rem 0 0;
+		padding-left: 1.1rem;
+		font-size: 1.02rem;
+		line-height: 1.5;
+	}
+	.wpis__skrot li {
+		margin-bottom: 0.35rem;
+	}
+	.wpis__skrot li::marker {
+		color: var(--akcent);
 	}
 
 	.wpis__uklad {

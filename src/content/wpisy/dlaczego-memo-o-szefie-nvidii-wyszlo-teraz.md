@@ -4,6 +4,12 @@ zajawka: "Jensen Huang zrezygnował po doniesieniach o romansie z kobietą, któ
 data: 2026-11-20
 kategoria: ai
 szkic: false
+tytul_seo: "Jensen Huang odchodzi z Nvidii. Dlaczego teraz?"
+opis_seo: "Jensen Huang zrezygnował z funkcji prezesa Nvidii po doniesieniach o chińskim wywiadzie. Memo krążyło od wiosny. Komu zależało na przecieku?"
+w_skrocie:
+  - "12 listopada 2026 roku Jensen Huang zrezygnował z funkcji prezesa Nvidii i z miejsca w zarządzie."
+  - "Pełniącą obowiązki prezesa została dyrektor finansowa Colette Kress."
+  - "Według NBC memo administracji USA o relacji Huanga z kobietą wiązaną z chińskim wywiadem krążyło od wiosny, a media opisały je na początku listopada."
 interesy:
   - kto: "Jensen Huang"
     mowi: "Przyznał się do zdrady małżeńskiej i przeprosił rodzinę oraz pracowników."
@@ -54,7 +60,7 @@ Al Jazeera zwraca uwagę, że nie ma dowodów, że Huang świadomie pomagał Pek
 
 Same pytania, bez rozstrzygnięć:
 
-- Memo krążyło od wiosny. Dlaczego trafiło do mediów dopiero w listopadzie, tuż przed podróżą Trumpa do Chin i spotkaniem w Shenzhen?
+- Memo krążyło od wiosny. Dlaczego trafiło do mediów dopiero w listopadzie, tuż przed podróżą Trumpa do Chin i [spotkaniem w Shenzhen](/wpisy/trump-xi-putin-przy-jednym-stole/)?
 - Komu zależało na przecieku: przeciwnikom sprzedaży chipów do Chin, konkurentom Nvidii czy ludziom w samej firmie?
 - Co zmieniło się między niedzielą (zaufanie zarządu) a czwartkiem (rezygnacja): nowe fakty, presja inwestorów czy kurs akcji?
 - Czy prywatne życie prezesa jest sprawą publiczną, gdy firma ma 90 proc. rynku, od którego zależy cała branża AI?

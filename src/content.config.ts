@@ -17,6 +17,11 @@ const wpisy = defineCollection({
 		aktualizacja: z.preprocess(pusteNaBrak, z.coerce.date().optional()),
 		kategoria: z.enum(['polityka', 'polska', 'swiat', 'ai', 'kultura', 'showbiznes', 'sport']),
 		szkic: z.boolean().default(false),
+		// SEO/GEO (opcjonalne): tytuł i opis dla Google, gdy mają być krótsze niż tytuł i zajawka na stronie,
+		// oraz 2–4 najważniejsze fakty „W skrócie” (widoczne nad mapą interesów, chętnie cytowane przez wyszukiwarki AI).
+		tytul_seo: z.preprocess(pusteNaBrak, z.string().optional()),
+		opis_seo: z.preprocess(pusteNaBrak, z.string().optional()),
+		w_skrocie: lista(z.string()),
 		okladka: z.preprocess(pusteNaBrak, z.string().optional()),
 		okladka_opis: z.preprocess(pusteNaBrak, z.string().optional()),
 		interesy: lista(

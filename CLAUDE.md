@@ -17,6 +17,7 @@ Plik `src/content/wpisy/<adres-wpisu>.md`. Pola we frontmatterze (schemat w `src
 - `moj_interes`: jedno zdanie albo „brak”
 - `zrodla`: lista `{tytul, wydawca, url}`
 - opcjonalnie `okladka` (`/media/plik.jpg`, plik w `public/media/`), `okladka_opis`, `aktualizacja`
+- SEO/GEO (opcjonalnie): `tytul_seo` (do 60 znaków), `opis_seo` (120–155 znaków), `w_skrocie` (2–4 fakty z datą albo liczbą, widoczne nad mapą interesów)
 
 Treść ma cztery rozdziały: `## Co się stało`, `## Co mówi każda strona`, `## Gdzie leży środek`, `## Moje narzekanie`.
 
@@ -25,7 +26,7 @@ Treść ma cztery rozdziały: `## Co się stało`, `## Co mówi każda strona`, 
 1. Tematy polityczne: rzetelnie i ze źródłami. Każdy fakt w tekście ma źródło w `zrodla`. Nigdy nie wymyślaj linków ani cytatów. Źródło podajesz tylko wtedy, gdy je otworzyłeś i sprawdziłeś.
 2. Każdą stronę sporu streszczasz tak, żeby jej zwolennik się z tym zgodził. Fakty i opinia Mateusza są w osobnych rozdziałach.
 3. Nowy wpis zapisujesz z `szkic: true`. Publikuje go Mateusz.
-4. Nie obiecujesz zasięgów ani przychodów z reklam bez danych.
+4. Nie obiecujesz zasięgów ani przychodów z reklam bez danych. Na stronie nie piszesz nic o reklamach (decyzja Mateusza z 20.11.2026), także w „O co chodzi” i w przykładowej mapie interesów.
 5. Nie dodajesz skryptów śledzących, ciasteczek ani zewnętrznych fontów bez pytania (RODO). Fonty są pobierane przy budowaniu i serwowane z naszej domeny.
 6. Commit i push robisz tylko na prośbę Mateusza. Push na `main` publikuje stronę (Cloudflare Pages buduje ją automatycznie).
 
@@ -45,6 +46,13 @@ Styl gazety: winieta „aktywnie NARZEKAJĄCY” (Anton), tekst i tytuły w News
 - W dni robocze o 8:40 zadanie „Redakcja aktywnienarzekajacy.pl: tematy dnia” (`~/.claude/scheduled-tasks/redakcja-aktywnie-narzekajacy/SKILL.md`) przygotowuje po 1 temacie na każdy z 7 działów w `pomysly/RRRR-MM-DD-tematy.md`. Tabelę na górze pliku (Nr, Dział, Temat, Status, Wpis) czyta Miasteczko agentów (`~/Documents/Centrala/miasteczko`, budynek „Redakcja”), więc trzymaj jej format. Statusy: do akceptacji, przyjęty, szkic, opublikowany, odrzucony.
 - Mateusz akceptuje tematy około 9:30. Wtedy piszesz szkice (`szkic: true`) i sprawdzasz każde zdanie ze źródłami. Publikujesz (`szkic: false`, commit tylko tych plików, push) wyłącznie po jego „publikuj” dla wskazanych wpisów.
 - „Moje narzekanie” i `moj_interes` piszesz tylko słowami Mateusza. Jeśli ich nie ma, pomijasz je, bez znaczników do uzupełnienia.
+- Pion redakcji: reporter → redaktor → weryfikator → seo-geo → redaktor → wydawca. Opis kolejności i lista kontrolna wydawcy są w `redakcja/README.md`, agenci w `.claude/agents/`. Każdy wpis przechodzi przez wszystkie kroki.
+
+## SEO i GEO: co robi strona sama
+
+- JSON-LD (`src/lib/seo.ts`): WebSite i Organization na stronie głównej, CollectionPage z okruszkami w działach, NewsArticle z okruszkami we wpisach (z `citation` ze źródeł i `mentions` ze stron sprawy).
+- Meta: kanoniczny adres, opis, `article:*`, `robots max-image-preview:large`, obrazek do udostępnień (`public/og-domyslny.png`, logo `public/logo-512.png`; generator: `node narzedzia/obrazki-marki.mjs`).
+- Mapy: `sitemap-index.xml` z `lastmod` z dat wpisów, `news-sitemap.xml` (Google News, ostatnie 2 dni) i `llms.txt` dla wyszukiwarek AI, `rss.xml`. Wszystkie są wpisane w `robots.txt`.
 
 ## Komendy
 
