@@ -21,7 +21,7 @@ Dlatego patrzę na sprawy z kilku stron naraz. Prawda zwykle leży gdzieś pośr
 
 ## Mój interes
 
-Ta strona nie ma sponsorów ani reklam, a nikt nie płaci za teksty. Jeśli to się zmieni, napiszę o tym tutaj, bo to też jest interes. Gdy przy konkretnej sprawie mam własny interes, zaznaczam go we wpisie.
+Strona będzie zarabiać na reklamach, bo to też jest interes. Reklamy są zawsze podpisane jako reklama, a reklamodawcy nie mają wpływu na wybór tematów ani na treść tekstów. Tekst sponsorowany, jeśli kiedyś się pojawi, będzie wyraźnie oznaczony. Gdy przy konkretnej sprawie mam własny interes, zaznaczam go we wpisie.
 
 Teksty powstają z pomocą AI: szuka i porządkuje źródła, pisze pierwszą wersję. Każde źródło jest sprawdzane, a o publikacji decyduje człowiek.
 
