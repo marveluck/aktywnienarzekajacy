@@ -68,8 +68,8 @@ Serwerów DNS jeszcze nie zmieniaj. To robisz w kroku 4.
 ## 3. Publikacja na Cloudflare Pages
 
 1. Załóż konto na https://dash.cloudflare.com/sign-up.
-2. W menu po lewej wybierz **Workers & Pages**, potem **Create**. Wybierz zakładkę **Pages** (nie Workers), a dalej **Connect to Git**.
-3. Połącz konto GitHub i daj dostęp **tylko** do repozytorium `aktywnienarzekajacy`.
+2. W menu po lewej wybierz **Workers & Pages**, potem **Create application**. Wybierz **Pages** (nie Workers), a dalej **Connect to Git** → **GitHub**. Cloudflare domyślnie podsuwa Workers: jeśli widzisz formularz z „Deploy command: npx wrangler deploy”, to jesteś w złym miejscu. Wróć i poszukaj na dole strony linku do Pages (np. „Looking to deploy Pages? Get started”).
+3. Na GitHubie przy instalacji aplikacji Cloudflare wybierz **Only select repositories** → `aktywnienarzekajacy` i kliknij **Install & Authorize**. Potem wybierz repozytorium i **Begin setup**. Gałąź produkcyjna: `main`.
 4. Ustawienia budowania:
    - Framework preset: **Astro**
    - Build command: `npm run build`
@@ -82,11 +82,12 @@ Od tej chwili każda zmiana w repozytorium, z panelu albo od Claude'a, sama prze
 
 ## 4. Podpięcie domeny
 
-1. W Cloudflare kliknij **Add a domain**, wpisz `aktywnienarzekajacy.pl` i wybierz plan **Free**.
+1. W Cloudflare kliknij **Add a domain** (albo **Add a site**), wybierz **Connect a domain** (nie Transfer ani Buy), wpisz `aktywnienarzekajacy.pl` i wybierz plan **Free**. Rekordy DNS, które Cloudflare znajdzie w OVH, zostaw.
 2. Cloudflare pokaże 2 serwery nazw, np. `xxx.ns.cloudflare.com` i `yyy.ns.cloudflare.com`.
-3. W panelu OVH przejdź do Domeny → aktywnienarzekajacy.pl → **Serwery DNS** → **Zmień serwery DNS**. Wpisz oba serwery z Cloudflare zamiast serwerów OVH i zapisz.
-4. Poczekaj, aż Cloudflare potwierdzi, że domena jest aktywna. Zwykle trwa to kilka godzin, czasem do 24 h. Dostaniesz e-mail.
-5. Wróć do Workers & Pages, otwórz projekt i przejdź do **Custom domains** → **Set up a custom domain**. Dodaj `aktywnienarzekajacy.pl`, a potem jeszcze `www.aktywnienarzekajacy.pl`. Certyfikat SSL (kłódka) włączy się automatycznie.
+3. **Najpierw wyłącz DNSSEC w OVH.** W panelu OVH: Domeny → aktywnienarzekajacy.pl → zakładka **DNSSEC** (albo przełącznik przy „DNSSEC” w ogólnych informacjach) → wyłącz. Jeśli zostanie włączony, po zmianie serwerów domena przestanie działać. Możesz go potem włączyć z powrotem w Cloudflare.
+4. W panelu OVH przejdź do Domeny → aktywnienarzekajacy.pl → **Serwery DNS** → **Zmień serwery DNS**. Wpisz oba serwery z Cloudflare zamiast serwerów OVH i zapisz.
+5. Poczekaj, aż Cloudflare potwierdzi, że domena jest aktywna. Zwykle trwa to kilka godzin, czasem do 24 h. Dostaniesz e-mail.
+6. Wróć do Workers & Pages, otwórz projekt i przejdź do **Custom domains** → **Set up a custom domain**. Dodaj `aktywnienarzekajacy.pl`, a potem jeszcze `www.aktywnienarzekajacy.pl`. Jeśli Cloudflare zgłosi, że rekord już istnieje (to resztki parkingu z OVH), zgódź się go zastąpić. Certyfikat SSL (kłódka) włączy się automatycznie. Jeśli adres z `www` pokazuje błąd 521, usuń w Cloudflare (domena → DNS → Records) stary rekord A `www` → `213.186.33.5` i kliknij Retry przy `www` w Custom domains. Rekordów MX i SPF (poczta) nie ruszaj.
 
 ---
 
