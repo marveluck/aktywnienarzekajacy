@@ -40,6 +40,12 @@ Styl gazety: winieta „aktywnie NARZEKAJĄCY” (Anton), tekst i tytuły w News
 - Reklamy: `REKLAMY` w `src/ustawienia.ts` (domyślnie wyłączone) i komponent `src/components/Reklama.astro`. Na telefonie zostaje jedna reklama w kolumnie, żeby nie stały dwie pod rząd. Etykieta nad reklamą to „Reklama” (AdSense dopuszcza tylko neutralne podpisy).
 - Nie uruchamiaj `npx astro check`, bo próbuje doinstalować pakiet. Test to `npm run build`.
 
+## Redakcja: codzienny rytm (od 23.11.2026)
+
+- W dni robocze o 8:40 zadanie „Redakcja aktywnienarzekajacy.pl: tematy dnia” (`~/.claude/scheduled-tasks/redakcja-aktywnie-narzekajacy/SKILL.md`) przygotowuje po 1 temacie na każdy z 7 działów w `pomysly/RRRR-MM-DD-tematy.md`. Tabelę na górze pliku (Nr, Dział, Temat, Status, Wpis) czyta Miasteczko agentów (`~/Documents/Centrala/miasteczko`, budynek „Redakcja”), więc trzymaj jej format. Statusy: do akceptacji, przyjęty, szkic, opublikowany, odrzucony.
+- Mateusz akceptuje tematy około 9:30. Wtedy piszesz szkice (`szkic: true`) i sprawdzasz każde zdanie ze źródłami. Publikujesz (`szkic: false`, commit tylko tych plików, push) wyłącznie po jego „publikuj” dla wskazanych wpisów.
+- „Moje narzekanie” i `moj_interes` piszesz tylko słowami Mateusza. Jeśli ich nie ma, pomijasz je, bez znaczników do uzupełnienia.
+
 ## Komendy
 
 - `npm run dev` uruchamia podgląd na http://localhost:4321, gdzie widać też szkice; `npx astro dev stop` go zatrzymuje
