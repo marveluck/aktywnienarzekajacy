@@ -1,0 +1,144 @@
+---
+import KartaWpisu from '../components/KartaWpisu.astro';
+import Baza from '../layouts/Baza.astro';
+import { pobierzWpisy } from '../lib/wpisy';
+import { HASLO, KATEGORIE, NAZWA, OPIS } from '../ustawienia';
+
+const wpisy = await pobierzWpisy();
+---
+
+<Baza tytul={NAZWA} opis={OPIS}>
+	<section class="szeroki powitanie">
+		<h1 class="powitanie__haslo">{HASLO}</h1>
+		<p class="powitanie__opis">
+			Narzekam, ale aktywnie. Przy każdej sprawie pokazuję kilka jej stron, rozpisuję, kto na czym
+			zyskuje, i podaję źródła. Prawda zwykle leży gdzieś pośrodku.{' '}
+			<a href="/o-mnie/">O co tu chodzi →</a>
+		</p>
+		<ul class="zasady">
+			<li><strong>Kilka stron sprawy</strong><span>Co mówi każda strona, bez przekręcania.</span></li>
+			<li><strong>Kto na czym zyskuje</strong><span>Interesy rozpisane przy każdym tekście.</span></li>
+			<li><strong>Źródła pod tekstem</strong><span>Żebyś mógł sprawdzić sam.</span></li>
+		</ul>
+	</section>
+
+	<div class="szeroki uklad">
+		<section aria-labelledby="najnowsze">
+			<h2 id="najnowsze" class="naglowek-sekcji">Najnowsze</h2>
+			{
+				wpisy.length > 0 ? (
+					wpisy.slice(0, 10).map((w) => <KartaWpisu wpis={w} />)
+				) : (
+					<p class="pusto">Pierwszy wpis już wkrótce.</p>
+				)
+			}
+		</section>
+
+		<aside class="zakladki" aria-labelledby="dzialy">
+			<h2 id="dzialy" class="naglowek-sekcji">Zakładki</h2>
+			{
+				KATEGORIE.map((k) => (
+					<a class={`zakladka zakladka--${k.slug}`} href={`/${k.slug}/`}>
+						<strong>{k.nazwa}</strong>
+						<span>{k.opis}</span>
+					</a>
+				))
+			}
+		</aside>
+	</div>
+</Baza>
+
+<style>
+	.powitanie {
+		padding-block: 3.5rem 2.5rem;
+	}
+	.powitanie__haslo {
+		max-width: 18ch;
+		margin: 0 0 1rem;
+		font-size: clamp(2.2rem, 6vw, 3.6rem);
+		line-height: 1.05;
+		letter-spacing: -0.02em;
+	}
+	.powitanie__opis {
+		max-width: 62ch;
+		margin: 0;
+		font-size: 1.2rem;
+		color: var(--tusz-cichy);
+	}
+	.zasady {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 1.5rem;
+		margin: 2.5rem 0 0;
+		padding: 1.5rem 0 0;
+		border-top: 1px solid var(--kreska);
+		list-style: none;
+		font-family: var(--font-sans);
+	}
+	.zasady li {
+		display: grid;
+		gap: 0.25rem;
+	}
+	.zasady strong {
+		font-size: 0.95rem;
+	}
+	.zasady span {
+		font-size: 0.875rem;
+		color: var(--tusz-cichy);
+	}
+	.uklad {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 18rem;
+		gap: 4rem;
+		align-items: start;
+	}
+	.zakladki {
+		display: grid;
+		gap: 0.75rem;
+	}
+	.zakladka {
+		display: grid;
+		gap: 0.3rem;
+		padding: 1rem 1.1rem;
+		border: 1px solid var(--kreska);
+		border-left: 4px solid var(--kolor-kat);
+		border-radius: 4px;
+		color: var(--tusz);
+		text-decoration: none;
+		background: var(--tlo);
+	}
+	.zakladka:hover {
+		background: var(--tlo-wnek);
+	}
+	.zakladka strong {
+		font-family: var(--font-sans);
+	}
+	.zakladka span {
+		font-size: 0.9rem;
+		color: var(--tusz-cichy);
+	}
+	.zakladka--ai {
+		--kolor-kat: var(--kat-ai);
+	}
+	.zakladka--polityka {
+		--kolor-kat: var(--kat-polityka);
+	}
+	.zakladka--swiat {
+		--kolor-kat: var(--kat-swiat);
+	}
+	@media (max-width: 860px) {
+		.uklad {
+			grid-template-columns: 1fr;
+			gap: 2.5rem;
+		}
+	}
+	@media (max-width: 640px) {
+		.powitanie {
+			padding-block: 2.25rem 1.5rem;
+		}
+		.zasady {
+			grid-template-columns: 1fr;
+			gap: 0.9rem;
+		}
+	}
+</style>

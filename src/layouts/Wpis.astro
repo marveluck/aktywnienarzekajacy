@@ -1,0 +1,119 @@
+---
+// Wygląd pojedynczego wpisu: etykieta, tytuł, zajawka, „kto na czym zyskuje”, treść, mój interes, źródła.
+import Data from '../components/Data.astro';
+import Etykieta from '../components/Etykieta.astro';
+import Interesy from '../components/Interesy.astro';
+import Zrodla from '../components/Zrodla.astro';
+import { minutyCzytania, type Wpis } from '../lib/wpisy';
+import { AUTOR } from '../ustawienia';
+import Baza from './Baza.astro';
+
+interface Props {
+	wpis: Wpis;
+}
+
+const { wpis } = Astro.props;
+const { tytul, zajawka, data, aktualizacja, kategoria, szkic, okladka, okladka_opis, interesy, moj_interes, zrodla } =
+	wpis.data;
+---
+
+<Baza tytul={tytul} opis={zajawka} obraz={okladka} typ="article" aktywna={kategoria}>
+	<article class="waski wpis">
+		<header class="wpis__glowa">
+			<p class="meta">
+				<Etykieta slug={kategoria} />
+				<Data data={data} />
+				<span aria-hidden="true">·</span>
+				<span>{minutyCzytania(wpis)} min czytania</span>
+				{szkic && <span class="szkic">szkic, niewidoczny na stronie</span>}
+			</p>
+			<h1>{tytul}</h1>
+			<p class="wpis__zajawka">{zajawka}</p>
+			<p class="wpis__autor">
+				pisze {AUTOR}
+				{
+					aktualizacja && (
+						<>
+							· zaktualizowano <Data data={aktualizacja} />
+						</>
+					)
+				}
+			</p>
+		</header>
+
+		{
+			okladka && (
+				<figure class="wpis__okladka">
+					<img src={okladka} alt={okladka_opis ?? ''} loading="eager" />
+					{okladka_opis && <figcaption>{okladka_opis}</figcaption>}
+				</figure>
+			)
+		}
+
+		<Interesy interesy={interesy} />
+
+		<div class="tresc">
+			<slot />
+		</div>
+
+		{
+			moj_interes && (
+				<p class="wpis__moj-interes">
+					<strong>Mój interes w tej sprawie:</strong> {moj_interes}
+				</p>
+			)
+		}
+
+		<Zrodla zrodla={zrodla} />
+	</article>
+</Baza>
+
+<style>
+	.wpis {
+		padding-top: 2.5rem;
+	}
+	.wpis__glowa h1 {
+		margin: 0.9rem 0 0.8rem;
+		font-size: clamp(2rem, 5vw, 2.9rem);
+		line-height: 1.1;
+		letter-spacing: -0.015em;
+	}
+	.wpis__zajawka {
+		margin: 0 0 1rem;
+		font-size: 1.25rem;
+		line-height: 1.5;
+		color: var(--tusz-cichy);
+	}
+	.wpis__autor {
+		margin: 0;
+		font-family: var(--font-sans);
+		font-size: 0.85rem;
+		color: var(--tusz-cichy);
+	}
+	.wpis__okladka {
+		margin: 2rem 0 0;
+	}
+	.wpis__okladka img {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: 4px;
+	}
+	.wpis__okladka figcaption {
+		margin-top: 0.5rem;
+		font-family: var(--font-sans);
+		font-size: 0.8rem;
+		color: var(--tusz-cichy);
+	}
+	.wpis__moj-interes {
+		margin: 2.5rem 0 0;
+		padding: 0.9rem 1.1rem;
+		border-left: 3px solid var(--kreska-mocna);
+		background: var(--tlo-wnek);
+		font-size: 0.95rem;
+		color: var(--tusz-cichy);
+	}
+	.wpis__moj-interes strong {
+		color: var(--tusz);
+	}
+</style>

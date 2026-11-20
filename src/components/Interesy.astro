@@ -1,0 +1,99 @@
+---
+// Blok „Kto na czym zyskuje”: znak rozpoznawczy każdego wpisu.
+import type { Wpis } from '../lib/wpisy';
+
+interface Props {
+	interesy: Wpis['data']['interesy'];
+}
+
+const { interesy } = Astro.props;
+---
+
+{
+	interesy.length > 0 && (
+		<aside class="interesy" aria-labelledby="interesy-tytul">
+			<h2 id="interesy-tytul" class="interesy__tytul">
+				Kto na czym zyskuje
+			</h2>
+			<ol class="interesy__lista">
+				{interesy.map((i) => (
+					<li class="interes">
+						<p class="interes__kto">{i.kto}</p>
+						{i.mowi && (
+							<p class="interes__wiersz">
+								<span class="interes__etykieta">Mówi</span>
+								<span>{i.mowi}</span>
+							</p>
+						)}
+						<p class="interes__wiersz">
+							<span class="interes__etykieta">Zyskuje</span>
+							<span>{i.zyskuje}</span>
+						</p>
+					</li>
+				))}
+			</ol>
+		</aside>
+	)
+}
+
+<style>
+	.interesy {
+		margin: 2rem 0 2.5rem;
+		padding: 1.25rem 1.25rem 0.5rem;
+		background: var(--tlo-wnek);
+		border: 1px solid var(--kreska);
+		border-top: 3px solid var(--akcent);
+		border-radius: 4px;
+	}
+	.interesy__tytul {
+		margin: 0 0 0.75rem;
+		font-family: var(--font-sans);
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--akcent);
+	}
+	.interesy__lista {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.interes {
+		padding-block: 0.75rem;
+		border-top: 1px solid var(--kreska);
+	}
+	.interes:first-child {
+		border-top: 0;
+		padding-top: 0;
+	}
+	.interes__kto {
+		margin: 0 0 0.35rem;
+		font-weight: 700;
+		font-size: 1.05rem;
+	}
+	.interes__wiersz {
+		display: grid;
+		grid-template-columns: 5.5rem 1fr;
+		gap: 0.75rem;
+		margin: 0.2rem 0;
+		font-size: 1rem;
+		line-height: 1.5;
+	}
+	.interes__etykieta {
+		padding-top: 0.2rem;
+		font-family: var(--font-sans);
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--tusz-cichy);
+	}
+	@media (max-width: 480px) {
+		.interes__wiersz {
+			grid-template-columns: 1fr;
+			gap: 0;
+			margin-bottom: 0.4rem;
+		}
+	}
+</style>

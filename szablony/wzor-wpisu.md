@@ -1,0 +1,51 @@
+---
+# ŚCIĄGA: skopiuj ten plik do src/content/wpisy/ i nadaj mu nazwę jak adres wpisu,
+# np. src/content/wpisy/kto-zarabia-na-strachu-przed-ai.md → aktywnienarzekajacy.pl/wpisy/kto-zarabia-na-strachu-przed-ai/
+# Nazwa pliku: małe litery, bez polskich znaków, słowa połączone myślnikiem.
+# Linie zaczynające się od # to komentarze. Możesz je usunąć.
+
+tytul: "Tytuł wpisu"
+zajawka: "Jedno, dwa zdania: o czym jest wpis. Widać je na liście wpisów i w Google."
+data: 2026-11-20          # data publikacji: RRRR-MM-DD
+kategoria: polityka       # jedna z: ai, polityka, swiat
+szkic: true               # true = widać tylko u Ciebie; zmień na false, żeby opublikować
+
+# Kto na czym zyskuje: od 2 do 5 stron sprawy. Pole "mowi" jest opcjonalne.
+interesy:
+  - kto: "Kto (osoba, partia, firma, państwo)"
+    mowi: "Co twierdzi"
+    zyskuje: "Co na tym zyskuje"
+  - kto: "Druga strona"
+    mowi: "Co twierdzi"
+    zyskuje: "Co na tym zyskuje"
+
+moj_interes: "brak"       # albo jednym zdaniem, jaki masz interes w tej sprawie
+
+# Źródła: każdy fakt z tekstu powinien mieć tu swoje źródło.
+zrodla:
+  - tytul: "Tytuł artykułu albo dokumentu"
+    wydawca: "Kto opublikował"
+    url: "https://..."
+
+# Opcjonalnie: obrazek u góry wpisu (wrzuć plik do public/media/)
+# okladka: "/media/nazwa-pliku.jpg"
+# okladka_opis: "Co jest na obrazku"
+---
+
+## Co się stało
+
+Same fakty: kto, co, kiedy, gdzie.
+
+## Co mówi każda strona
+
+**Strona A** twierdzi, że…
+
+**Strona B** odpowiada, że…
+
+## Gdzie leży środek
+
+W czym obie strony mają rację, a w czym naciągają.
+
+## Moje narzekanie
+
+Twoja opinia, wyraźnie oddzielona od faktów.

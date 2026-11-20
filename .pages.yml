@@ -1,0 +1,138 @@
+# Konfiguracja panelu edycji Pages CMS (https://app.pagescms.org).
+# Panel czyta i zapisuje pliki w repozytorium GitHub. Każde „Zapisz” to nowa wersja strony.
+
+media:
+  input: public/media
+  output: /media
+
+content:
+  - name: wpisy
+    label: Wpisy
+    type: collection
+    path: src/content/wpisy
+    format: yaml-frontmatter
+    filename:
+      template: "{primary}.md"
+      field: create
+    view:
+      fields: [tytul, kategoria, data, szkic]
+      primary: tytul
+      sort: [data, tytul]
+      default:
+        sort: data
+        order: desc
+    fields:
+      - name: tytul
+        label: Tytuł
+        type: string
+        required: true
+      - name: zajawka
+        label: Zajawka
+        type: text
+        required: true
+        description: "Jedno, dwa zdania o czym jest wpis. Widać je na liście wpisów i w Google."
+      - name: data
+        label: Data publikacji
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: kategoria
+        label: Zakładka
+        type: select
+        required: true
+        options:
+          values:
+            - name: ai
+              label: AI
+            - name: polityka
+              label: Polityka
+            - name: swiat
+              label: Świat
+      - name: szkic
+        label: Szkic (niewidoczny na stronie)
+        type: boolean
+        default: true
+        description: "Zaznaczone = wpis nie pokazuje się na stronie. Odznacz i zapisz, żeby opublikować."
+      - name: interesy
+        label: Kto na czym zyskuje
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{kto}"
+        description: "Od 2 do 5 stron sprawy. To pierwszy blok, który czytelnik widzi pod tytułem."
+        fields:
+          - name: kto
+            label: Kto
+            type: string
+            required: true
+          - name: mowi
+            label: Co mówi
+            type: text
+          - name: zyskuje
+            label: Na czym zyskuje
+            type: text
+            required: true
+      - name: body
+        label: Treść
+        type: rich-text
+        description: "Układ: ## Co się stało, ## Co mówi każda strona, ## Gdzie leży środek, ## Moje narzekanie."
+        options:
+          format: markdown
+      - name: moj_interes
+        label: Mój interes w tej sprawie
+        type: string
+        description: "Jednym zdaniem albo „brak”."
+      - name: zrodla
+        label: Źródła
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{tytul}"
+        description: "Każdy fakt z tekstu powinien mieć tu swoje źródło."
+        fields:
+          - name: tytul
+            label: Tytuł artykułu lub dokumentu
+            type: string
+            required: true
+          - name: wydawca
+            label: Kto opublikował
+            type: string
+          - name: url
+            label: Link
+            type: string
+            required: true
+      - name: okladka
+        label: Obrazek u góry (opcjonalnie)
+        type: image
+      - name: okladka_opis
+        label: Opis obrazka
+        type: string
+      - name: aktualizacja
+        label: Data aktualizacji (gdy poprawiasz opublikowany wpis)
+        type: date
+        default: ""
+        options:
+          format: yyyy-MM-dd
+
+  - name: o-mnie
+    label: O co chodzi (strona)
+    type: file
+    path: src/content/strony/o-mnie.md
+    format: yaml-frontmatter
+    fields:
+      - name: tytul
+        label: Tytuł
+        type: string
+        required: true
+      - name: opis
+        label: Opis dla Google
+        type: string
+        required: true
+      - name: body
+        label: Treść
+        type: rich-text
+        options:
+          format: markdown

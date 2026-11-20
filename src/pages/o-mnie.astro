@@ -1,0 +1,29 @@
+---
+// Strona „O co chodzi”. Treść edytujesz w src/content/strony/o-mnie.md (albo w panelu).
+import { getEntry, render } from 'astro:content';
+import Baza from '../layouts/Baza.astro';
+
+const strona = await getEntry('strony', 'o-mnie');
+if (!strona) throw new Error('Brak pliku src/content/strony/o-mnie.md');
+const { Content } = await render(strona);
+---
+
+<Baza tytul={strona.data.tytul} opis={strona.data.opis} aktywna="o-mnie">
+	<article class="waski strona">
+		<h1>{strona.data.tytul}</h1>
+		<div class="tresc">
+			<Content />
+		</div>
+	</article>
+</Baza>
+
+<style>
+	.strona {
+		padding-top: 3rem;
+	}
+	.strona h1 {
+		margin: 0 0 1.5rem;
+		font-size: clamp(2.2rem, 6vw, 3.2rem);
+		line-height: 1.05;
+	}
+</style>

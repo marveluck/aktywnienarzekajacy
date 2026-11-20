@@ -1,0 +1,18 @@
+---
+// Pojedynczy wpis: /wpisy/nazwa-pliku/
+import { render } from 'astro:content';
+import Wpis from '../../layouts/Wpis.astro';
+import { pobierzWpisy } from '../../lib/wpisy';
+
+export async function getStaticPaths() {
+	const wpisy = await pobierzWpisy();
+	return wpisy.map((wpis) => ({ params: { slug: wpis.id }, props: { wpis } }));
+}
+
+const { wpis } = Astro.props;
+const { Content } = await render(wpis);
+---
+
+<Wpis wpis={wpis}>
+	<Content />
+</Wpis>

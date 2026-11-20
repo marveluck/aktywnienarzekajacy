@@ -1,0 +1,101 @@
+---
+import { KATEGORIE } from '../ustawienia';
+
+interface Props {
+	aktywna?: string;
+}
+
+const { aktywna } = Astro.props;
+const linki = [
+	...KATEGORIE.map((k) => ({ href: `/${k.slug}/`, nazwa: k.nazwa, klucz: k.slug })),
+	{ href: '/o-mnie/', nazwa: 'O co chodzi', klucz: 'o-mnie' },
+];
+---
+
+<header class="naglowek">
+	<div class="szeroki naglowek__wnetrze">
+		<a class="znak" href="/" aria-label="aktywnie narzekający, strona główna">
+			<span class="znak__aktywnie">aktywnie</span>
+			<span class="znak__narzekajacy">narzekający</span>
+		</a>
+		<nav aria-label="Zakładki">
+			<ul class="menu">
+				{
+					linki.map((l) => (
+						<li>
+							<a href={l.href} aria-current={aktywna === l.klucz ? 'page' : undefined}>
+								{l.nazwa}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+	</div>
+</header>
+
+<style>
+	.naglowek {
+		border-bottom: 1px solid var(--kreska);
+		background: var(--tlo);
+	}
+	.naglowek__wnetrze {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem 2rem;
+		padding-block: 1.1rem;
+	}
+	.znak {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.35em;
+		font-family: var(--font-serif);
+		font-size: 1.45rem;
+		line-height: 1;
+		color: var(--tusz);
+		text-decoration: none;
+		letter-spacing: -0.01em;
+	}
+	.znak__narzekajacy {
+		font-weight: 700;
+		color: var(--akcent);
+	}
+	.menu {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.4rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-family: var(--font-sans);
+		font-size: 0.95rem;
+	}
+	.menu a {
+		display: inline-block;
+		padding-block: 0.35rem;
+		color: var(--tusz-cichy);
+		text-decoration: none;
+		border-bottom: 2px solid transparent;
+	}
+	.menu a:hover {
+		color: var(--tusz);
+	}
+	.menu a[aria-current='page'] {
+		color: var(--tusz);
+		border-bottom-color: var(--akcent);
+		font-weight: 600;
+	}
+	@media (max-width: 640px) {
+		.naglowek__wnetrze {
+			gap: 0.6rem;
+		}
+		.znak {
+			font-size: 1.3rem;
+		}
+		.menu {
+			gap: 0.25rem 1.1rem;
+		}
+	}
+</style>

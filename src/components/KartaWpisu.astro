@@ -1,0 +1,70 @@
+---
+import { adresWpisu, minutyCzytania, odmiana, type Wpis } from '../lib/wpisy';
+import Data from './Data.astro';
+import Etykieta from './Etykieta.astro';
+
+interface Props {
+	wpis: Wpis;
+	pokazKategorie?: boolean;
+}
+
+const { wpis, pokazKategorie = true } = Astro.props;
+const { tytul, zajawka, data, kategoria, szkic, interesy, zrodla } = wpis.data;
+---
+
+<article class="karta">
+	<p class="meta">
+		{pokazKategorie && <Etykieta slug={kategoria} />}
+		<Data data={data} />
+		<span aria-hidden="true">·</span>
+		<span>{minutyCzytania(wpis)} min</span>
+		{szkic && <span class="szkic">szkic</span>}
+	</p>
+	<h3 class="karta__tytul">
+		<a href={adresWpisu(wpis)}>{tytul}</a>
+	</h3>
+	<p class="karta__zajawka">{zajawka}</p>
+	{
+		(interesy.length > 0 || zrodla.length > 0) && (
+			<p class="karta__liczby">
+				{interesy.length > 0 && <span>{odmiana(interesy.length, 'strona', 'strony', 'stron')} sprawy</span>}
+				{zrodla.length > 0 && <span>{odmiana(zrodla.length, 'źródło', 'źródła', 'źródeł')}</span>}
+			</p>
+		)
+	}
+</article>
+
+<style>
+	.karta {
+		padding-block: 1.6rem;
+		border-bottom: 1px solid var(--kreska);
+	}
+	.karta:first-child {
+		padding-top: 0.5rem;
+	}
+	.karta__tytul {
+		margin: 0.45rem 0 0.5rem;
+		font-size: 1.5rem;
+		line-height: 1.2;
+	}
+	.karta__tytul a {
+		color: var(--tusz);
+		text-decoration: none;
+	}
+	.karta__tytul a:hover {
+		color: var(--akcent);
+	}
+	.karta__zajawka {
+		margin: 0;
+		color: var(--tusz-cichy);
+		font-size: 1.05rem;
+	}
+	.karta__liczby {
+		display: flex;
+		gap: 1rem;
+		margin: 0.7rem 0 0;
+		font-family: var(--font-sans);
+		font-size: 0.8rem;
+		color: var(--tusz-cichy);
+	}
+</style>

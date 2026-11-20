@@ -1,0 +1,41 @@
+---
+// Metadane strony: tytuł w karcie przeglądarki, opis dla Google, podgląd przy udostępnianiu.
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import { NAZWA } from '../ustawienia';
+
+interface Props {
+	tytul: string;
+	opis: string;
+	obraz?: string;
+	typ?: 'website' | 'article';
+}
+
+const { tytul, opis, obraz, typ = 'website' } = Astro.props;
+const pelnyTytul = tytul === NAZWA ? NAZWA : `${tytul} · ${NAZWA}`;
+const kanoniczny = new URL(Astro.url.pathname, Astro.site);
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="alternate" type="application/rss+xml" title={NAZWA} href={new URL('rss.xml', Astro.site)} />
+<meta name="generator" content={Astro.generator} />
+<meta name="color-scheme" content="light dark" />
+
+<Font cssVariable="--font-serif" preload />
+<Font cssVariable="--font-sans" />
+
+<link rel="canonical" href={kanoniczny} />
+<title>{pelnyTytul}</title>
+<meta name="description" content={opis} />
+
+<meta property="og:type" content={typ} />
+<meta property="og:locale" content="pl_PL" />
+<meta property="og:site_name" content={NAZWA} />
+<meta property="og:url" content={kanoniczny} />
+<meta property="og:title" content={tytul} />
+<meta property="og:description" content={opis} />
+{obraz && <meta property="og:image" content={new URL(obraz, Astro.site)} />}
+<meta name="twitter:card" content={obraz ? 'summary_large_image' : 'summary'} />

@@ -1,0 +1,57 @@
+---
+// Strona zakładki: /ai/, /polityka/, /swiat/
+import KartaWpisu from '../../components/KartaWpisu.astro';
+import Baza from '../../layouts/Baza.astro';
+import { pobierzWpisy } from '../../lib/wpisy';
+import { KATEGORIE } from '../../ustawienia';
+
+export function getStaticPaths() {
+	return KATEGORIE.map((k) => ({ params: { kategoria: k.slug }, props: { k } }));
+}
+
+const { k } = Astro.props;
+const wpisy = await pobierzWpisy(k.slug);
+---
+
+<Baza tytul={k.nazwa} opis={k.opis} aktywna={k.slug}>
+	<div class="waski">
+		<header class={`dzial dzial--${k.slug}`}>
+			<h1>{k.nazwa}</h1>
+			<p>{k.opis}</p>
+		</header>
+		{
+			wpisy.length > 0 ? (
+				wpisy.map((w) => <KartaWpisu wpis={w} pokazKategorie={false} />)
+			) : (
+				<p class="pusto">W tej zakładce nie ma jeszcze wpisów.</p>
+			)
+		}
+	</div>
+</Baza>
+
+<style>
+	.dzial {
+		padding-block: 3rem 1.5rem;
+		margin-bottom: 1rem;
+		border-bottom: 3px solid var(--kolor-kat);
+	}
+	.dzial h1 {
+		margin: 0 0 0.5rem;
+		font-size: clamp(2.2rem, 6vw, 3.2rem);
+		line-height: 1.05;
+	}
+	.dzial p {
+		margin: 0;
+		font-size: 1.15rem;
+		color: var(--tusz-cichy);
+	}
+	.dzial--ai {
+		--kolor-kat: var(--kat-ai);
+	}
+	.dzial--polityka {
+		--kolor-kat: var(--kat-polityka);
+	}
+	.dzial--swiat {
+		--kolor-kat: var(--kat-swiat);
+	}
+</style>

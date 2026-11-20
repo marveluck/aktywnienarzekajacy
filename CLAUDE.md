@@ -1,0 +1,42 @@
+# aktywnienarzekajacy.pl
+
+Prywatny blog publicystyczny Mateusza. To osobny projekt: nie ma nic wspólnego z folderem `~/Documents/CMO` ani ze sklepem, a reguły CMO (strażnik, fazy, bramki) tu nie obowiązują. Rozmawiamy po polsku, konkretnie, z kosztami w zł i czasem w godzinach.
+
+@AGENTS.md
+
+## Idea marki
+
+„Aktywnie narzekający”: Mateusz narzeka, ale najpierw sprawdza. Uważa, że przekaz mediów skrzywiają interesy ludzi, którzy go tworzą, a prawda zwykle leży pośrodku, bo każdy ma jakiś interes. Każdy wpis pokazuje kilka stron sprawy i to, kto na czym zyskuje.
+
+## Jak wygląda wpis
+
+Plik `src/content/wpisy/<adres-wpisu>.md`. Pola we frontmatterze (schemat w `src/content.config.ts`, ściąga w `szablony/wzor-wpisu.md`):
+
+- `tytul`, `zajawka`, `data` (RRRR-MM-DD), `kategoria` (`ai` | `polityka` | `swiat`), `szkic` (true = ukryty na stronie)
+- `interesy`: lista `{kto, mowi, zyskuje}`, od 2 do 5 stron
+- `moj_interes`: jedno zdanie albo „brak”
+- `zrodla`: lista `{tytul, wydawca, url}`
+- opcjonalnie `okladka` (`/media/plik.jpg`, plik w `public/media/`), `okladka_opis`, `aktualizacja`
+
+Treść ma cztery rozdziały: `## Co się stało`, `## Co mówi każda strona`, `## Gdzie leży środek`, `## Moje narzekanie`.
+
+## Zasady przy pomocy w pisaniu
+
+1. Tematy polityczne: rzetelnie i ze źródłami. Każdy fakt w tekście ma źródło w `zrodla`. Nigdy nie wymyślaj linków ani cytatów. Źródło podajesz tylko wtedy, gdy je otworzyłeś i sprawdziłeś.
+2. Każdą stronę sporu streszczasz tak, żeby jej zwolennik się z tym zgodził. Fakty i opinia Mateusza są w osobnych rozdziałach.
+3. Nowy wpis zapisujesz z `szkic: true`. Publikuje go Mateusz.
+4. Nie obiecujesz zasięgów ani przychodów z reklam bez danych.
+5. Nie dodajesz skryptów śledzących, ciasteczek ani zewnętrznych fontów bez pytania (RODO). Fonty są pobierane przy budowaniu i serwowane z naszej domeny.
+6. Commit i push robisz tylko na prośbę Mateusza. Push na `main` publikuje stronę (Cloudflare Pages buduje ją automatycznie).
+
+## Komendy
+
+- `npm run dev` uruchamia podgląd na http://localhost:4321, gdzie widać też szkice; `npx astro dev stop` go zatrzymuje
+- `npm run build` buduje stronę do `dist/` i jest dobrym testem przed publikacją
+
+## Gdzie co jest
+
+- `src/ustawienia.ts`: nazwa, hasło, autor, zakładki
+- `src/content/strony/o-mnie.md`: strona „O co chodzi”
+- `.pages.yml`: panel edycji Pages CMS; pola muszą się zgadzać ze schematem w `src/content.config.ts`
+- `INSTRUKCJA.md`: instrukcja dla Mateusza (domena, publikacja, dodawanie wpisów)

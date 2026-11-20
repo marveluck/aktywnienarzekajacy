@@ -1,0 +1,63 @@
+---
+import type { Wpis } from '../lib/wpisy';
+
+interface Props {
+	zrodla: Wpis['data']['zrodla'];
+}
+
+const { zrodla } = Astro.props;
+---
+
+<section class="zrodla" aria-labelledby="zrodla-tytul">
+	<h2 id="zrodla-tytul">Źródła</h2>
+	{
+		zrodla.length > 0 ? (
+			<ol>
+				{zrodla.map((z) => (
+					<li>
+						<a href={z.url} rel="noopener" target="_blank">
+							{z.tytul}
+						</a>
+						{z.wydawca && <span class="zrodla__wydawca"> · {z.wydawca}</span>}
+					</li>
+				))}
+			</ol>
+		) : (
+			<p class="zrodla__brak">Ten wpis nie ma jeszcze źródeł.</p>
+		)
+	}
+</section>
+
+<style>
+	.zrodla {
+		margin-top: 3rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--kreska);
+		font-family: var(--font-sans);
+		font-size: 0.9rem;
+	}
+	.zrodla h2 {
+		margin: 0 0 0.75rem;
+		font-family: var(--font-sans);
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--tusz-cichy);
+	}
+	.zrodla ol {
+		margin: 0;
+		padding-left: 1.4rem;
+	}
+	.zrodla li {
+		margin-bottom: 0.4rem;
+		overflow-wrap: anywhere;
+	}
+	.zrodla__wydawca,
+	.zrodla__brak {
+		color: var(--tusz-cichy);
+	}
+	.zrodla__brak {
+		color: var(--akcent);
+	}
+</style>

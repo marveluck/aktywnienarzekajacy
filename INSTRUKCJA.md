@@ -1,0 +1,146 @@
+# Instrukcja: aktywnienarzekajacy.pl
+
+Koszty: domena w OVHcloud kosztuje ok. 8,60–20,50 zł brutto za pierwszy rok, zależnie od promocji, a od drugiego roku **72,56 zł brutto rocznie**. Hosting (Cloudflare Pages), repozytorium (GitHub) i panel edycji (Pages CMS) są darmowe.
+
+Czas: kroki 1–4 robisz raz, łącznie ok. 1,5–2 h. Potem dodanie wpisu w panelu zajmuje ok. 5 minut plus czas na pisanie.
+
+| Krok | Kto | Czas |
+|---|---|---|
+| 1. Kup domenę w OVHcloud | Ty | 20 min |
+| 2. Konto GitHub i wrzucenie kodu | Ty zakładasz konto i logujesz się, ja wrzucam kod | 15 min |
+| 3. Publikacja na Cloudflare Pages | Ty, według instrukcji | 30–45 min |
+| 4. Podpięcie domeny | Ty, według instrukcji | 15 min + do 24 h czekania |
+| 5. Pierwszy wpis w panelu | Ty | 15–30 min |
+
+---
+
+## Co gdzie jest
+
+| Co | Gdzie |
+|---|---|
+| Wpisy (jeden plik to jeden wpis) | `src/content/wpisy/` |
+| Strona „O co chodzi” | `src/content/strony/o-mnie.md` |
+| Nazwa, hasło, opisy zakładek | `src/ustawienia.ts` |
+| Ściąga z układem wpisu | `szablony/wzor-wpisu.md` |
+| Obrazki | `public/media/` |
+| Konfiguracja panelu edycji | `.pages.yml` |
+
+Wpis `wzor-tak-wyglada-wpis.md` to przykład. Ma ustawiony szkic, więc widać go tylko na Twoim komputerze. Możesz go usunąć, kiedy już nie będzie potrzebny.
+
+---
+
+## Podgląd na komputerze
+
+W Terminalu:
+
+```bash
+cd ~/Documents/aktywnienarzekajacy && npm run dev
+```
+
+Potem otwórz http://localhost:4321. Szkice widać tylko tutaj. Podgląd zatrzymujesz komendą:
+
+```bash
+cd ~/Documents/aktywnienarzekajacy && npx astro dev stop
+```
+
+---
+
+## 1. Kup domenę w OVHcloud
+
+1. Wejdź na https://www.ovhcloud.com/pl/domains/ i wpisz `aktywnienarzekajacy.pl`.
+2. Dodaj domenę do koszyka na 1 rok. Nie dokupuj płatnych dodatków, bo hosting i DNS zapewni Cloudflare.
+3. Załóż konto OVH: e-mail i hasło wpisujesz sam.
+4. Jako właściciela domeny wpisz siebie jako **osobę prywatną**. Rejestr .pl (NASK) nie publikuje w WHOIS danych osób fizycznych. Firmę możesz podpiąć później, jeśli pojawią się przychody z reklam. To pytanie do księgowej.
+5. Zapłać i potwierdź e-maile od OVH, jeśli przyjdą.
+6. W panelu OVH (Web Cloud → Domeny → aktywnienarzekajacy.pl) sprawdź, czy domena odnawia się automatycznie. Jeśli wygaśnie, ktoś inny może ją przejąć.
+
+Serwerów DNS jeszcze nie zmieniaj. To robisz w kroku 4.
+
+---
+
+## 2. GitHub: tu będą pliki strony
+
+1. Jeśli nie masz konta, załóż je na https://github.com/signup.
+2. Resztę zrobię ja: zainstaluję narzędzie `gh` przez Homebrew, a Ty raz zalogujesz się nim w przeglądarce. Potem założę **prywatne** repozytorium `aktywnienarzekajacy` i wrzucę do niego kod. Zrobię to dopiero po Twoim „tak”.
+
+---
+
+## 3. Publikacja na Cloudflare Pages
+
+1. Załóż konto na https://dash.cloudflare.com/sign-up.
+2. W menu po lewej wybierz **Workers & Pages**, potem **Create**. Wybierz zakładkę **Pages** (nie Workers), a dalej **Connect to Git**.
+3. Połącz konto GitHub i daj dostęp **tylko** do repozytorium `aktywnienarzekajacy`.
+4. Ustawienia budowania:
+   - Framework preset: **Astro**
+   - Build command: `npm run build`
+   - Build output directory: `dist`
+5. Kliknij **Save and Deploy**. Po 1–2 minutach strona działa pod adresem `aktywnienarzekajacy.pages.dev` albo podobnym.
+
+Od tej chwili każda zmiana w repozytorium, z panelu albo od Claude'a, sama przebudowuje stronę w ok. 1–2 minuty.
+
+---
+
+## 4. Podpięcie domeny
+
+1. W Cloudflare kliknij **Add a domain**, wpisz `aktywnienarzekajacy.pl` i wybierz plan **Free**.
+2. Cloudflare pokaże 2 serwery nazw, np. `xxx.ns.cloudflare.com` i `yyy.ns.cloudflare.com`.
+3. W panelu OVH przejdź do Domeny → aktywnienarzekajacy.pl → **Serwery DNS** → **Zmień serwery DNS**. Wpisz oba serwery z Cloudflare zamiast serwerów OVH i zapisz.
+4. Poczekaj, aż Cloudflare potwierdzi, że domena jest aktywna. Zwykle trwa to kilka godzin, czasem do 24 h. Dostaniesz e-mail.
+5. Wróć do Workers & Pages, otwórz projekt i przejdź do **Custom domains** → **Set up a custom domain**. Dodaj `aktywnienarzekajacy.pl`, a potem jeszcze `www.aktywnienarzekajacy.pl`. Certyfikat SSL (kłódka) włączy się automatycznie.
+
+---
+
+## 5. Dodawanie i edycja wpisów w panelu (na co dzień)
+
+Panel działa w przeglądarce, także na telefonie.
+
+**Pierwsze logowanie (raz):**
+1. Wejdź na https://app.pagescms.org i zaloguj się kontem GitHub.
+2. Zainstaluj aplikację Pages CMS na GitHubie i daj jej dostęp **tylko** do repozytorium `aktywnienarzekajacy`.
+3. Otwórz repozytorium. W menu po lewej zobaczysz **Wpisy** i **O co chodzi (strona)**.
+
+**Nowy wpis:**
+1. Wejdź w **Wpisy** i dodaj nowy wpis.
+2. Nazwa pliku to adres wpisu: małe litery, bez polskich znaków, słowa połączone myślnikami. Na przykład `kto-zarabia-na-strachu-przed-ai` daje adres `aktywnienarzekajacy.pl/wpisy/kto-zarabia-na-strachu-przed-ai/`.
+3. Wypełnij pola:
+   - **Tytuł**
+   - **Zajawka**: 1–2 zdania
+   - **Data publikacji**
+   - **Zakładka**
+   - **Kto na czym zyskuje**: dodaj 2–5 stron sprawy
+   - **Treść**
+   - **Mój interes w tej sprawie**
+   - **Źródła**
+4. Treść pisz w czterech rozdziałach: *Co się stało*, *Co mówi każda strona*, *Gdzie leży środek*, *Moje narzekanie*.
+5. Zostaw zaznaczone pole **Szkic** i kliknij **Zapisz**. Wpis jest zapisany, ale nikt go jeszcze nie widzi.
+6. Gdy tekst jest gotowy, odznacz **Szkic** i zapisz ponownie. Po 1–2 minutach wpis jest na stronie.
+
+**Poprawka wpisu:** otwórz wpis w panelu, popraw i zapisz. Jeśli zmieniasz coś merytorycznie w opublikowanym tekście, ustaw **Datę aktualizacji**, żeby czytelnik ją widział.
+
+**Schowanie wpisu:** zaznacz **Szkic** i zapisz. Wpis zniknie ze strony, ale nie zostanie skasowany.
+
+**Cofnięcie zmiany:** każde zapisanie tworzy wersję w GitHubie (zakładka *Commits* w repozytorium), więc każdą zmianę da się cofnąć.
+
+---
+
+## Wpis jako plik, bez panelu
+
+1. Skopiuj `szablony/wzor-wpisu.md` do `src/content/wpisy/` i nadaj kopii nazwę jak adres wpisu.
+2. Edytuj plik w edytorze tekstu. Zwykły TextEdit zamienia cudzysłowy `"` na „ ”, co psuje plik, więc lepiej użyj darmowego VS Code.
+3. Sprawdź wpis na http://localhost:4321.
+4. Poproś Claude'a: „opublikuj wpis” (zrobi commit i push).
+
+## Pisanie z pomocą Claude'a
+
+Otwórz Claude Code w folderze `~/Documents/aktywnienarzekajacy` i napisz na przykład: „Przygotuj szkic wpisu o X: strony sprawy, kto na czym zyskuje, źródła”. Claude zna zasady z `CLAUDE.md`, czyli źródła, kilka stron sprawy i opinię osobno. **Źródła i tak sprawdzaj sam przed publikacją.**
+
+---
+
+## Później: reklamy (AdSense)
+
+Kiedy strona będzie działać na własnej domenie i będzie miała kilkanaście własnych wpisów (Google nie podaje progu), potrzebne będą:
+
+1. **Polityka prywatności** i **baner zgód**. W UE AdSense wymaga platformy zgód (CMP) certyfikowanej przez Google. AdSense ma własną, darmową, w sekcji „Prywatność i wiadomości”.
+2. Skrypt AdSense w nagłówku strony i plik `public/ads.txt`. To ok. 15 minut pracy z Claude'em.
+3. **Podatki:** przychód z AdSense przy JDG z VAT to usługa dla Google Ireland, więc w grę wchodzą m.in. VAT-UE i miejsce świadczenia usługi. Zanim złożysz wniosek, ustal z księgową, jak to rozliczać.
+4. Dopisanie na stronie „O co chodzi”, że są reklamy, bo to też interes.

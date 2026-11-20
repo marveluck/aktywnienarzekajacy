@@ -1,0 +1,43 @@
+---
+import { AUTOR, HASLO, NAZWA } from '../ustawienia';
+
+const rok = new Date().getFullYear();
+---
+
+<footer class="stopka">
+	<div class="szeroki stopka__wnetrze">
+		<p class="stopka__haslo">{HASLO}</p>
+		<p class="stopka__info">
+			© {rok} {NAZWA} · pisze {AUTOR} ·{' '}
+			<a href="/o-mnie/">O co chodzi</a> ·{' '}
+			<a href="/rss.xml">RSS</a>
+		</p>
+	</div>
+</footer>
+
+<style>
+	.stopka {
+		margin-top: 5rem;
+		border-top: 1px solid var(--kreska);
+		background: var(--tlo-wnek);
+	}
+	.stopka__wnetrze {
+		padding-block: 2rem 3rem;
+	}
+	.stopka__haslo {
+		margin: 0 0 0.5rem;
+		font-family: var(--font-serif);
+		font-style: italic;
+		font-size: 1.1rem;
+		color: var(--tusz);
+	}
+	.stopka__info {
+		margin: 0;
+		font-family: var(--font-sans);
+		font-size: 0.875rem;
+		color: var(--tusz-cichy);
+	}
+	.stopka__info a {
+		color: inherit;
+	}
+</style>

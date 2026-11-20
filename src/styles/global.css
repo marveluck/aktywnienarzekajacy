@@ -1,0 +1,293 @@
+/*
+  Wygląd całej strony. Kolory są zdefiniowane raz, na górze.
+  Jasny motyw domyślnie, ciemny automatycznie, gdy czytelnik ma ciemny motyw w systemie.
+*/
+
+:root {
+	--tlo: #fbf9f4;
+	--tlo-wnek: #f3efe6;
+	--tusz: #1c1b18;
+	--tusz-cichy: #5e594f;
+	--kreska: #e3ddd0;
+	--kreska-mocna: #c9c1b0;
+	--akcent: #b3361f;
+
+	--kat-ai: #2b5ba8;
+	--kat-polityka: #b3361f;
+	--kat-swiat: #2d7a57;
+
+	--szer-waska: 44rem;
+	--szer-szeroka: 68rem;
+	--margines: 1.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		--tlo: #16150f;
+		--tlo-wnek: #1f1d17;
+		--tusz: #eeeadf;
+		--tusz-cichy: #aba494;
+		--kreska: #34312a;
+		--kreska-mocna: #4a463c;
+		--akcent: #f07b63;
+
+		--kat-ai: #7ea6ec;
+		--kat-polityka: #f07b63;
+		--kat-swiat: #6cc59a;
+	}
+}
+
+:root[data-theme='dark'] {
+	--tlo: #16150f;
+	--tlo-wnek: #1f1d17;
+	--tusz: #eeeadf;
+	--tusz-cichy: #aba494;
+	--kreska: #34312a;
+	--kreska-mocna: #4a463c;
+	--akcent: #f07b63;
+
+	--kat-ai: #7ea6ec;
+	--kat-polityka: #f07b63;
+	--kat-swiat: #6cc59a;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	margin: 0;
+	background: var(--tlo);
+	color: var(--tusz);
+	font-family: var(--font-serif), Georgia, serif;
+	font-size: 1.125rem;
+	line-height: 1.65;
+	text-rendering: optimizeLegibility;
+	-webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+	font-family: var(--font-serif), Georgia, serif;
+	font-weight: 700;
+	line-height: 1.2;
+	color: var(--tusz);
+	text-wrap: balance;
+}
+
+p {
+	text-wrap: pretty;
+}
+
+a {
+	color: var(--tusz);
+	text-decoration-color: var(--akcent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.18em;
+}
+
+a:hover {
+	color: var(--akcent);
+}
+
+:focus-visible {
+	outline: 2px solid var(--akcent);
+	outline-offset: 2px;
+}
+
+img {
+	max-width: 100%;
+	height: auto;
+}
+
+main {
+	flex: 1;
+}
+
+/* Kontenery */
+.szeroki,
+.waski {
+	width: 100%;
+	margin-inline: auto;
+	padding-inline: var(--margines);
+}
+.szeroki {
+	max-width: calc(var(--szer-szeroka) + 2 * var(--margines));
+}
+.waski {
+	max-width: calc(var(--szer-waska) + 2 * var(--margines));
+}
+
+@media (max-width: 640px) {
+	:root {
+		--margines: 1rem;
+	}
+	body {
+		font-size: 1.0625rem;
+	}
+}
+
+/* Drobne elementy wspólne */
+.przeskocz {
+	position: absolute;
+	left: -9999px;
+}
+.przeskocz:focus {
+	left: 1rem;
+	top: 1rem;
+	z-index: 10;
+	padding: 0.5rem 0.75rem;
+	background: var(--tusz);
+	color: var(--tlo);
+}
+
+.meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.3rem 0.6rem;
+	margin: 0;
+	font-family: var(--font-sans), system-ui, sans-serif;
+	font-size: 0.8rem;
+	color: var(--tusz-cichy);
+}
+
+.etykieta {
+	display: inline-block;
+	padding: 0.1rem 0.5rem;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	font-family: var(--font-sans), system-ui, sans-serif;
+	font-size: 0.7rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	line-height: 1.5;
+	text-transform: uppercase;
+	text-decoration: none;
+}
+.etykieta--ai {
+	color: var(--kat-ai);
+}
+.etykieta--polityka {
+	color: var(--kat-polityka);
+}
+.etykieta--swiat {
+	color: var(--kat-swiat);
+}
+a.etykieta:hover {
+	background: var(--tlo-wnek);
+}
+
+.szkic {
+	padding: 0.1rem 0.5rem;
+	border-radius: 999px;
+	background: var(--tusz);
+	color: var(--tlo);
+	font-size: 0.7rem;
+	font-weight: 600;
+}
+
+.naglowek-sekcji {
+	margin: 0 0 0.5rem;
+	padding-bottom: 0.5rem;
+	border-bottom: 1px solid var(--tusz);
+	font-family: var(--font-sans), system-ui, sans-serif;
+	font-size: 0.8rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.pusto {
+	padding-block: 1.5rem;
+	font-style: italic;
+	color: var(--tusz-cichy);
+}
+
+/* Treść wpisów i stron (to, co piszesz w Markdown) */
+.tresc > :first-child {
+	margin-top: 0;
+}
+.tresc h2 {
+	margin: 2.4rem 0 0.75rem;
+	font-size: 1.6rem;
+}
+.tresc h3 {
+	margin: 2rem 0 0.5rem;
+	font-size: 1.25rem;
+}
+.tresc p,
+.tresc ul,
+.tresc ol {
+	margin: 0 0 1.15rem;
+}
+.tresc li {
+	margin-bottom: 0.35rem;
+}
+.tresc blockquote {
+	margin: 1.75rem 0;
+	padding: 0.25rem 0 0.25rem 1.25rem;
+	border-left: 3px solid var(--akcent);
+	font-style: italic;
+	color: var(--tusz-cichy);
+}
+.tresc blockquote p:last-child {
+	margin-bottom: 0;
+}
+.tresc hr {
+	margin: 2.5rem 0;
+	border: 0;
+	border-top: 1px solid var(--kreska);
+}
+.tresc img {
+	display: block;
+	margin: 1.75rem auto;
+	border-radius: 4px;
+}
+.tresc code {
+	padding: 0.1em 0.3em;
+	border-radius: 3px;
+	background: var(--tlo-wnek);
+	font-size: 0.9em;
+}
+.tresc pre {
+	overflow-x: auto;
+	padding: 1rem;
+	border-radius: 4px;
+	background: var(--tlo-wnek);
+	font-size: 0.9rem;
+}
+.tresc pre code {
+	padding: 0;
+	background: none;
+}
+.tresc table {
+	display: block;
+	overflow-x: auto;
+	width: 100%;
+	margin: 1.75rem 0;
+	border-collapse: collapse;
+	font-family: var(--font-sans), system-ui, sans-serif;
+	font-size: 0.9rem;
+}
+.tresc th,
+.tresc td {
+	padding: 0.5rem 0.75rem;
+	border-bottom: 1px solid var(--kreska);
+	text-align: left;
+	vertical-align: top;
+}
+.tresc th {
+	border-bottom-color: var(--tusz);
+}
