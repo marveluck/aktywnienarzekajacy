@@ -6,10 +6,20 @@ interface Props {
 }
 
 const { zrodla } = Astro.props;
+
+function domena(url: string) {
+	try {
+		return new URL(url).hostname.replace(/^www\./, '');
+	} catch {
+		return '';
+	}
+}
 ---
 
-<section class="zrodla" aria-labelledby="zrodla-tytul">
-	<h2 id="zrodla-tytul">Źródła</h2>
+<section class="zrodla" id="zrodla" aria-labelledby="zrodla-tytul">
+	<h2 id="zrodla-tytul" class="naglowek-sekcji">
+		Źródła <span class="zrodla__licznik">{zrodla.length > 0 ? zrodla.length : ''}</span>
+	</h2>
 	{
 		zrodla.length > 0 ? (
 			<ol>
@@ -18,7 +28,7 @@ const { zrodla } = Astro.props;
 						<a href={z.url} rel="noopener" target="_blank">
 							{z.tytul}
 						</a>
-						{z.wydawca && <span class="zrodla__wydawca"> · {z.wydawca}</span>}
+						<span class="zrodla__skad">{[z.wydawca, domena(z.url)].filter(Boolean).join(' · ')}</span>
 					</li>
 				))}
 			</ol>
@@ -26,38 +36,70 @@ const { zrodla } = Astro.props;
 			<p class="zrodla__brak">Ten wpis nie ma jeszcze źródeł.</p>
 		)
 	}
+	<p class="zrodla__uwaga">
+		Widzisz błąd albo brakuje którejś strony sprawy? <a href="/o-mnie/#rozdzial-kontakt">Daj znać</a>.
+	</p>
 </section>
 
 <style>
 	.zrodla {
 		margin-top: 3rem;
-		padding-top: 1.25rem;
-		border-top: 1px solid var(--kreska);
-		font-family: var(--font-sans);
-		font-size: 0.9rem;
 	}
-	.zrodla h2 {
-		margin: 0 0 0.75rem;
-		font-family: var(--font-sans);
-		font-size: 0.8rem;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+	.zrodla__licznik {
 		color: var(--tusz-cichy);
 	}
 	.zrodla ol {
-		margin: 0;
-		padding-left: 1.4rem;
+		margin: 0.75rem 0 0;
+		padding: 0;
+		list-style: none;
+		counter-reset: zrodlo;
+		font-family: var(--font-sans);
+		font-size: 0.92rem;
 	}
 	.zrodla li {
-		margin-bottom: 0.4rem;
+		counter-increment: zrodlo;
+		display: grid;
+		grid-template-columns: 2rem minmax(0, 1fr);
+		column-gap: 0.25rem;
+		padding-block: 0.55rem;
+		border-bottom: 1px solid var(--kreska);
 		overflow-wrap: anywhere;
 	}
-	.zrodla__wydawca,
-	.zrodla__brak {
+	.zrodla li::before {
+		content: counter(zrodlo);
+		grid-row: span 2;
+		font-family: var(--font-display), Impact, sans-serif;
+		font-size: 1.05rem;
+		line-height: 1.3;
+		color: var(--akcent);
+	}
+	.zrodla a {
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.zrodla a:hover {
+		text-decoration: underline;
+	}
+	.zrodla__skad {
+		font-size: 0.8rem;
 		color: var(--tusz-cichy);
 	}
 	.zrodla__brak {
+		margin: 0.75rem 0 0;
+		font-family: var(--font-sans);
+		font-size: 0.92rem;
 		color: var(--akcent);
+	}
+	.zrodla__uwaga a {
+		font-weight: 400;
+		text-decoration: underline;
+		text-decoration-color: var(--akcent-tlo);
+	}
+	.zrodla__uwaga {
+		margin: 0.9rem 0 0;
+		font-family: var(--font-sans);
+		font-size: 0.8rem;
+		font-style: italic;
+		color: var(--tusz-cichy);
 	}
 </style>

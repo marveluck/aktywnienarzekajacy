@@ -1,10 +1,64 @@
 ---
 import Baza from '../layouts/Baza.astro';
+import { KATEGORIE } from '../ustawienia';
 ---
 
 <Baza tytul="Nie ma takiej strony" opis="Ta strona nie istnieje.">
-	<div class="waski" style="padding-top: 3rem">
+	<div class="waski brak">
+		<p class="brak__numer" aria-hidden="true">404</p>
 		<h1>Nie ma takiej strony</h1>
-		<p>Można by ponarzekać, ale lepiej wrócić na <a href="/">stronę główną</a>.</p>
+		<p class="brak__opis">Można by ponarzekać, ale lepiej sprawdzić, czy jest tu coś innego.</p>
+		<ul class="brak__linki">
+			<li><a href="/">Strona główna</a></li>
+			{
+				KATEGORIE.map((k) => (
+					<li>
+						<a href={`/${k.slug}/`}>{k.nazwa}</a>
+					</li>
+				))
+			}
+			<li><a href="/o-mnie/">O co chodzi</a></li>
+		</ul>
 	</div>
 </Baza>
+
+<style>
+	.brak {
+		padding-top: 3rem;
+	}
+	.brak__numer {
+		margin: 0;
+		font-family: var(--font-display), Impact, sans-serif;
+		font-size: clamp(6rem, 25vw, 11rem);
+		line-height: 0.9;
+		color: var(--akcent);
+	}
+	.brak h1 {
+		margin: 0.5rem 0 0.75rem;
+		font-size: clamp(2rem, 5vw, 2.8rem);
+		font-weight: 800;
+	}
+	.brak__opis {
+		margin: 0 0 1.5rem;
+		font-size: 1.2rem;
+		font-style: italic;
+		color: var(--tusz-cichy);
+	}
+	.brak__linki {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.5rem;
+		margin: 0;
+		padding: 0.8rem 0 0;
+		border-top: 3px solid var(--kreska-mocna);
+		list-style: none;
+		font-family: var(--font-sans);
+		font-size: 0.85rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+	.brak__linki a {
+		text-decoration: none;
+	}
+</style>

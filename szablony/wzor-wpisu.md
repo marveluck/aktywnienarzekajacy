@@ -7,7 +7,7 @@
 tytul: "Tytuł wpisu"
 zajawka: "Jedno, dwa zdania: o czym jest wpis. Widać je na liście wpisów i w Google."
 data: 2026-11-20          # data publikacji: RRRR-MM-DD
-kategoria: polityka       # jedna z: ai, polityka, swiat
+kategoria: polityka       # jedna z: polityka, polska, swiat, ai, kultura, showbiznes, sport
 szkic: true               # true = widać tylko u Ciebie; zmień na false, żeby opublikować
 
 # Kto na czym zyskuje: od 2 do 5 stron sprawy. Pole "mowi" jest opcjonalne.

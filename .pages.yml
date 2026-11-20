@@ -43,12 +43,20 @@ content:
         required: true
         options:
           values:
-            - name: ai
-              label: AI
             - name: polityka
               label: Polityka
+            - name: polska
+              label: "Wydarzenia: Polska"
             - name: swiat
-              label: Świat
+              label: "Wydarzenia: Świat"
+            - name: ai
+              label: AI
+            - name: kultura
+              label: Kultura
+            - name: showbiznes
+              label: Showbiznes
+            - name: sport
+              label: Sport
       - name: szkic
         label: Szkic (niewidoczny na stronie)
         type: boolean
@@ -77,7 +85,7 @@ content:
       - name: body
         label: Treść
         type: rich-text
-        description: "Układ: ## Co się stało, ## Co mówi każda strona, ## Gdzie leży środek, ## Moje narzekanie."
+        description: "Układ: ## Co się stało, ## Co mówi każda strona, ## Gdzie leży środek, ## Moje narzekanie. Pisz te nagłówki dokładnie tak: wtedy „środek” dostaje żółte tło, a „Moje narzekanie” podpis „Opinia autora”."
         options:
           format: markdown
       - name: moj_interes

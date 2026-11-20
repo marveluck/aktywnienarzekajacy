@@ -1,54 +1,146 @@
 /*
-  Wygląd całej strony. Kolory są zdefiniowane raz, na górze.
-  Jasny motyw domyślnie, ciemny automatycznie, gdy czytelnik ma ciemny motyw w systemie.
+  Wygląd całej strony w stylu gazety. Kolory są zdefiniowane raz, na górze.
+  Trzy motywy: papier (domyślny), biały z żółtymi akcentami i ciemny.
+  Czytelnik wybiera je przełącznikiem w nagłówku (atrybut data-theme na <html>).
+  Bez wyboru: papier, a ciemny automatycznie, gdy czytelnik ma ciemny motyw w systemie.
 */
 
 :root {
-	--tlo: #fbf9f4;
-	--tlo-wnek: #f3efe6;
-	--tusz: #1c1b18;
-	--tusz-cichy: #5e594f;
-	--kreska: #e3ddd0;
-	--kreska-mocna: #c9c1b0;
-	--akcent: #b3361f;
+	color-scheme: light;
+	--tlo: #f6f1e7; /* papier */
+	--tlo-wnek: #ece5d5; /* ramki i wyróżnienia */
+	--tusz: #16140f; /* tekst i grube linie */
+	--tusz-cichy: #555045; /* tekst drugorzędny */
+	--kreska: #d6ccb8; /* cienkie linie */
+	--kreska-mocna: #16140f; /* linie gazetowe */
+	--akcent: #c2261b; /* akcent w tekście (czytelny na tle) */
+	--akcent-tlo: #c2261b; /* akcent jako pasek, linia, wypełnienie */
+	--zakreslacz: #ffe15a; /* żółty marker: „środek” */
+	--na-zakreslaczu: #16140f;
+	--srodek-tlo: color-mix(in srgb, #ffe15a 26%, #f6f1e7);
+	--stopka-tlo: #16140f;
+	--stopka-tusz: #f6f1e7;
+	--stopka-cichy: #b9b1a1;
 
-	--kat-ai: #2b5ba8;
-	--kat-polityka: #b3361f;
-	--kat-swiat: #2d7a57;
+	--kat-polityka: #9c5600;
+	--kat-polska: #b0173f;
+	--kat-swiat: #0d7064;
+	--kat-wydarzenia: #34495e;
+	--kat-ai: #3d41b8;
+	--kat-kultura: #7a3fa0;
+	--kat-showbiznes: #b4236e;
+	--kat-sport: #2f7d1f;
 
-	--szer-waska: 44rem;
-	--szer-szeroka: 68rem;
+	--szer-waska: 41rem;
+	--szer-szeroka: 76rem;
 	--margines: 1.5rem;
 }
 
+/* Ciemny: automatycznie (jeśli czytelnik nic nie wybrał) albo z przełącznika */
 @media (prefers-color-scheme: dark) {
-	:root:not([data-theme='light']) {
-		--tlo: #16150f;
-		--tlo-wnek: #1f1d17;
-		--tusz: #eeeadf;
-		--tusz-cichy: #aba494;
-		--kreska: #34312a;
-		--kreska-mocna: #4a463c;
-		--akcent: #f07b63;
+	:root:not([data-theme]) {
+		color-scheme: dark;
+		--tlo: #12110e;
+		--tlo-wnek: #1d1b17;
+		--tusz: #f0eadc;
+		--tusz-cichy: #b5ad9c;
+		--kreska: #37332b;
+		--kreska-mocna: #f0eadc;
+		--akcent: #ff6b5b;
+		--akcent-tlo: #ff6b5b;
+		--zakreslacz: #e9c84a;
+		--srodek-tlo: color-mix(in srgb, #e9c84a 13%, #12110e);
+		--stopka-tlo: #070706;
+		--stopka-tusz: #f0eadc;
+		--stopka-cichy: #a39b8b;
 
-		--kat-ai: #7ea6ec;
-		--kat-polityka: #f07b63;
-		--kat-swiat: #6cc59a;
+		--kat-polityka: #e9a453;
+		--kat-polska: #ff7d97;
+		--kat-swiat: #52c9b4;
+		--kat-wydarzenia: #9fb3c8;
+		--kat-ai: #a6aaff;
+		--kat-kultura: #cba4f0;
+		--kat-showbiznes: #ff88c6;
+		--kat-sport: #8fd47a;
 	}
 }
 
-:root[data-theme='dark'] {
-	--tlo: #16150f;
-	--tlo-wnek: #1f1d17;
-	--tusz: #eeeadf;
-	--tusz-cichy: #aba494;
-	--kreska: #34312a;
-	--kreska-mocna: #4a463c;
-	--akcent: #f07b63;
+:root[data-theme='ciemny'] {
+	color-scheme: dark;
+	--tlo: #12110e;
+	--tlo-wnek: #1d1b17;
+	--tusz: #f0eadc;
+	--tusz-cichy: #b5ad9c;
+	--kreska: #37332b;
+	--kreska-mocna: #f0eadc;
+	--akcent: #ff6b5b;
+	--akcent-tlo: #ff6b5b;
+	--zakreslacz: #e9c84a;
+	--srodek-tlo: color-mix(in srgb, #e9c84a 13%, #12110e);
+	--stopka-tlo: #070706;
+	--stopka-tusz: #f0eadc;
+	--stopka-cichy: #a39b8b;
 
-	--kat-ai: #7ea6ec;
-	--kat-polityka: #f07b63;
-	--kat-swiat: #6cc59a;
+	--kat-polityka: #e9a453;
+	--kat-polska: #ff7d97;
+	--kat-swiat: #52c9b4;
+	--kat-wydarzenia: #9fb3c8;
+	--kat-ai: #a6aaff;
+	--kat-kultura: #cba4f0;
+	--kat-showbiznes: #ff88c6;
+	--kat-sport: #8fd47a;
+}
+
+/* Biały z żółtymi akcentami. Żółty jest tłem i linią, nigdy kolorem tekstu (byłby nieczytelny). */
+:root[data-theme='bialy'] {
+	color-scheme: light;
+	--tlo: #ffffff;
+	--tlo-wnek: #f4f4f1;
+	--tusz: #111111;
+	--tusz-cichy: #555555;
+	--kreska: #e2e2de;
+	--kreska-mocna: #111111;
+	--akcent: #111111;
+	--akcent-tlo: #ffd400;
+	--zakreslacz: #ffd400;
+	--na-zakreslaczu: #111111;
+	--srodek-tlo: #fff6c7;
+	--stopka-tlo: #111111;
+	--stopka-tusz: #ffffff;
+	--stopka-cichy: #b3b3b3;
+}
+
+/* Kolory działów */
+.etykieta--polityka,
+.dzial--polityka {
+	--kolor-kat: var(--kat-polityka);
+}
+.etykieta--polska,
+.dzial--polska {
+	--kolor-kat: var(--kat-polska);
+}
+.etykieta--swiat,
+.dzial--swiat {
+	--kolor-kat: var(--kat-swiat);
+}
+.dzial--wydarzenia {
+	--kolor-kat: var(--kat-wydarzenia);
+}
+.etykieta--ai,
+.dzial--ai {
+	--kolor-kat: var(--kat-ai);
+}
+.etykieta--kultura,
+.dzial--kultura {
+	--kolor-kat: var(--kat-kultura);
+}
+.etykieta--showbiznes,
+.dzial--showbiznes {
+	--kolor-kat: var(--kat-showbiznes);
+}
+.etykieta--sport,
+.dzial--sport {
+	--kolor-kat: var(--kat-sport);
 }
 
 *,
@@ -59,6 +151,13 @@
 
 html {
 	-webkit-text-size-adjust: 100%;
+	scroll-padding-top: 1.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
 }
 
 body {
@@ -69,8 +168,9 @@ body {
 	background: var(--tlo);
 	color: var(--tusz);
 	font-family: var(--font-serif), Georgia, serif;
-	font-size: 1.125rem;
-	line-height: 1.65;
+	font-size: 1.15rem;
+	font-optical-sizing: auto;
+	line-height: 1.6;
 	text-rendering: optimizeLegibility;
 	-webkit-font-smoothing: antialiased;
 }
@@ -80,8 +180,8 @@ h2,
 h3,
 h4 {
 	font-family: var(--font-serif), Georgia, serif;
-	font-weight: 700;
-	line-height: 1.2;
+	font-weight: 600;
+	line-height: 1.15;
 	color: var(--tusz);
 	text-wrap: balance;
 }
@@ -90,9 +190,15 @@ p {
 	text-wrap: pretty;
 }
 
+/* Fonty są w trzech grubościach: 400, 600 i 800. */
+strong,
+b {
+	font-weight: 600;
+}
+
 a {
 	color: var(--tusz);
-	text-decoration-color: var(--akcent);
+	text-decoration-color: var(--akcent-tlo);
 	text-decoration-thickness: 1px;
 	text-underline-offset: 0.18em;
 }
@@ -104,6 +210,11 @@ a:hover {
 :focus-visible {
 	outline: 2px solid var(--akcent);
 	outline-offset: 2px;
+}
+
+::selection {
+	background: var(--zakreslacz);
+	color: var(--na-zakreslaczu);
 }
 
 img {
@@ -134,8 +245,33 @@ main {
 		--margines: 1rem;
 	}
 	body {
-		font-size: 1.0625rem;
+		font-size: 1.08rem;
 	}
+}
+
+/* Znak (winieta): „aktywnie” kursywą i NARZEKAJĄCY grubymi literami */
+.znak {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.3em;
+	color: var(--tusz);
+	text-decoration: none;
+	line-height: 1;
+}
+.znak:hover {
+	color: var(--tusz);
+}
+.znak__aktywnie {
+	font-family: var(--font-serif), Georgia, serif;
+	font-style: italic;
+	font-weight: 400;
+	color: var(--akcent);
+}
+.znak__narzekajacy {
+	font-family: var(--font-display), Impact, sans-serif;
+	font-weight: 400;
+	letter-spacing: 0.01em;
+	text-transform: uppercase;
 }
 
 /* Drobne elementy wspólne */
@@ -146,7 +282,7 @@ main {
 .przeskocz:focus {
 	left: 1rem;
 	top: 1rem;
-	z-index: 10;
+	z-index: 20;
 	padding: 0.5rem 0.75rem;
 	background: var(--tusz);
 	color: var(--tlo);
@@ -156,72 +292,120 @@ main {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.3rem 0.6rem;
+	gap: 0.3rem 0.7rem;
 	margin: 0;
 	font-family: var(--font-sans), system-ui, sans-serif;
-	font-size: 0.8rem;
+	font-size: 0.78rem;
 	color: var(--tusz-cichy);
 }
 
-.etykieta {
-	display: inline-block;
-	padding: 0.1rem 0.5rem;
-	border: 1px solid currentColor;
-	border-radius: 999px;
+.kicker {
+	margin: 0;
 	font-family: var(--font-sans), system-ui, sans-serif;
-	font-size: 0.7rem;
+	font-size: 0.72rem;
 	font-weight: 700;
-	letter-spacing: 0.06em;
-	line-height: 1.5;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--akcent);
+}
+
+/* Etykieta działu: ■ POLITYKA */
+.etykieta {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4em;
+	font-family: var(--font-sans), system-ui, sans-serif;
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	line-height: 1.4;
 	text-transform: uppercase;
 	text-decoration: none;
+	color: var(--kolor-kat, var(--akcent));
 }
-.etykieta--ai {
-	color: var(--kat-ai);
-}
-.etykieta--polityka {
-	color: var(--kat-polityka);
-}
-.etykieta--swiat {
-	color: var(--kat-swiat);
+.etykieta::before {
+	content: '';
+	width: 0.6em;
+	height: 0.6em;
+	background: currentColor;
 }
 a.etykieta:hover {
-	background: var(--tlo-wnek);
+	color: var(--tusz);
 }
 
 .szkic {
-	padding: 0.1rem 0.5rem;
-	border-radius: 999px;
+	padding: 0.05rem 0.45rem;
 	background: var(--tusz);
 	color: var(--tlo);
-	font-size: 0.7rem;
-	font-weight: 600;
-}
-
-.naglowek-sekcji {
-	margin: 0 0 0.5rem;
-	padding-bottom: 0.5rem;
-	border-bottom: 1px solid var(--tusz);
 	font-family: var(--font-sans), system-ui, sans-serif;
-	font-size: 0.8rem;
+	font-size: 0.68rem;
 	font-weight: 700;
-	letter-spacing: 0.08em;
+	letter-spacing: 0.06em;
 	text-transform: uppercase;
 }
 
+/* Nagłówek sekcji jak w gazecie: gruba linia i tytuł wersalikami */
+.naglowek-sekcji {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+	margin: 0 0 0.25rem;
+	padding-top: 0.55rem;
+	border-top: 3px solid var(--kreska-mocna);
+	font-family: var(--font-sans), system-ui, sans-serif;
+	font-size: 0.78rem;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+.naglowek-sekcji a {
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: none;
+	text-decoration: none;
+	color: var(--tusz-cichy);
+}
+.naglowek-sekcji a:hover {
+	color: var(--akcent);
+}
+
 .pusto {
-	padding-block: 1.5rem;
+	margin: 0;
+	padding-block: 1rem;
 	font-style: italic;
 	color: var(--tusz-cichy);
 }
 
-/* Treść wpisów i stron (to, co piszesz w Markdown) */
+/* Litera strony sprawy (A, B, C) w kółku: używana w mapie interesów */
+.litera {
+	display: inline-grid;
+	place-items: center;
+	flex: none;
+	width: 1.6rem;
+	height: 1.6rem;
+	border: 1.5px solid var(--tusz);
+	border-radius: 50%;
+	background: var(--tlo);
+	color: var(--tusz);
+	font-family: var(--font-sans), system-ui, sans-serif;
+	font-size: 0.72rem;
+	font-style: normal;
+	font-weight: 700;
+	line-height: 1;
+}
+
+/* ===== Treść wpisów i stron (to, co piszesz w Markdown) ===== */
+.tresc {
+	counter-reset: rozdzial;
+}
 .tresc > :first-child {
 	margin-top: 0;
 }
 .tresc h2 {
-	margin: 2.4rem 0 0.75rem;
-	font-size: 1.6rem;
+	margin: 2.4rem 0 0.85rem;
+	font-size: 1.65rem;
+	letter-spacing: -0.01em;
 }
 .tresc h3 {
 	margin: 2rem 0 0.5rem;
@@ -235,36 +419,38 @@ a.etykieta:hover {
 .tresc li {
 	margin-bottom: 0.35rem;
 }
+.tresc li::marker {
+	color: var(--akcent);
+}
 .tresc blockquote {
-	margin: 1.75rem 0;
-	padding: 0.25rem 0 0.25rem 1.25rem;
-	border-left: 3px solid var(--akcent);
+	margin: 2rem 0;
+	padding: 0.25rem 0 0.25rem 1.4rem;
+	border-left: 4px solid var(--akcent-tlo);
+	font-size: 1.3rem;
 	font-style: italic;
-	color: var(--tusz-cichy);
+	line-height: 1.45;
 }
 .tresc blockquote p:last-child {
 	margin-bottom: 0;
 }
 .tresc hr {
-	margin: 2.5rem 0;
+	width: 6rem;
+	margin: 2.5rem auto;
 	border: 0;
-	border-top: 1px solid var(--kreska);
+	border-top: 3px double var(--kreska-mocna);
 }
 .tresc img {
 	display: block;
 	margin: 1.75rem auto;
-	border-radius: 4px;
 }
 .tresc code {
 	padding: 0.1em 0.3em;
-	border-radius: 3px;
 	background: var(--tlo-wnek);
-	font-size: 0.9em;
+	font-size: 0.88em;
 }
 .tresc pre {
 	overflow-x: auto;
 	padding: 1rem;
-	border-radius: 4px;
 	background: var(--tlo-wnek);
 	font-size: 0.9rem;
 }
@@ -289,5 +475,160 @@ a.etykieta:hover {
 	vertical-align: top;
 }
 .tresc th {
-	border-bottom-color: var(--tusz);
+	border-bottom: 2px solid var(--kreska-mocna);
+}
+
+/* Rozdziały: numer 01, 02… przed każdym „## …” */
+.tresc .rozdzial {
+	margin-top: 2.6rem;
+}
+.tresc > .rozdzial:first-child {
+	margin-top: 0;
+}
+.tresc .rozdzial > h2 {
+	counter-increment: rozdzial;
+	display: flex;
+	align-items: baseline;
+	gap: 0.65rem;
+	margin: 0 0 0.9rem;
+	padding-top: 0.7rem;
+	border-top: 1px solid var(--kreska-mocna);
+}
+.tresc .rozdzial > h2::before {
+	content: counter(rozdzial, decimal-leading-zero);
+	font-family: var(--font-display), Impact, sans-serif;
+	font-size: 1rem;
+	font-weight: 400;
+	letter-spacing: 0.04em;
+	color: var(--akcent);
+}
+
+/* „Gdzie leży środek”: żółte tło jak zakreślacz */
+.tresc [data-rozdzial='gdzie-lezy-srodek'] {
+	padding: 0.25rem 1.4rem 0.4rem;
+	background: var(--srodek-tlo);
+	border-left: 4px solid var(--zakreslacz);
+}
+.tresc [data-rozdzial='gdzie-lezy-srodek'] > h2 {
+	border-top: 0;
+}
+
+/* „Moje narzekanie”: wyraźnie podpisane jako opinia */
+.tresc [data-rozdzial='moje-narzekanie'] {
+	position: relative;
+	padding-left: 1.4rem;
+	border-left: 4px solid var(--akcent-tlo);
+}
+.tresc [data-rozdzial='moje-narzekanie']::before {
+	content: 'Opinia autora';
+	display: block;
+	margin-bottom: 0.4rem;
+	font-family: var(--font-sans), system-ui, sans-serif;
+	font-size: 0.7rem;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--akcent);
+}
+.tresc [data-rozdzial='moje-narzekanie'] > h2 {
+	border-top: 0;
+	padding-top: 0;
+	font-style: italic;
+}
+
+/* Inicjał: pierwsza litera tekstu duża i czerwona */
+.tresc--inicjal > p:first-child::first-letter,
+.tresc--inicjal > .rozdzial:first-child > h2 + p::first-letter {
+	float: left;
+	margin: 0.08em 0.1em 0 0;
+	font-size: 4.3em;
+	font-weight: 800;
+	line-height: 0.8;
+	color: var(--akcent);
+}
+
+/* ===== Miejsca na reklamy ===== */
+.reklama {
+	margin: 2.5rem 0;
+	text-align: center;
+}
+.reklama__etykieta {
+	margin: 0 0 0.35rem;
+	font-family: var(--font-sans), system-ui, sans-serif;
+	font-size: 0.66rem;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--tusz-cichy);
+}
+.reklama__miejsce {
+	display: grid;
+	place-content: center;
+	gap: 0.2rem;
+	min-height: var(--wysokosc-reklamy, 250px);
+	border: 1px dashed var(--kreska-mocna);
+	background: repeating-linear-gradient(
+		-45deg,
+		transparent 0 10px,
+		color-mix(in srgb, var(--tusz) 4%, transparent) 10px 20px
+	);
+	font-family: var(--font-sans), system-ui, sans-serif;
+	font-size: 0.8rem;
+	color: var(--tusz-cichy);
+}
+.reklama__miejsce small {
+	font-size: 0.72rem;
+}
+.reklama ins {
+	min-height: var(--wysokosc-reklamy, 250px);
+}
+.reklama--bok {
+	--wysokosc-reklamy: 250px;
+}
+.reklama--poziom {
+	--wysokosc-reklamy: 100px;
+}
+.reklama--w-tekscie {
+	--wysokosc-reklamy: 280px;
+}
+@media (max-width: 640px) {
+	.reklama--poziom {
+		--wysokosc-reklamy: 250px;
+	}
+}
+
+/* ===== Motyw biały: żółte akcenty jako tło pod czarnym tekstem ===== */
+:root[data-theme='bialy'] .znak__aktywnie {
+	padding: 0 0.12em;
+	background: linear-gradient(transparent 52%, var(--akcent-tlo) 52% 94%, transparent 94%);
+}
+:root[data-theme='bialy'] .kicker {
+	display: inline-block;
+	padding: 0.15em 0.45em;
+	background: var(--akcent-tlo);
+	color: var(--na-zakreslaczu);
+}
+:root[data-theme='bialy'] .tresc [data-rozdzial='moje-narzekanie']::before {
+	display: inline-block;
+	padding: 0.15em 0.45em;
+	background: var(--akcent-tlo);
+	color: var(--na-zakreslaczu);
+}
+:root[data-theme='bialy'] .tresc .rozdzial > h2::before {
+	padding: 0.1em 0.3em;
+	background: var(--akcent-tlo);
+	color: var(--na-zakreslaczu);
+}
+:root[data-theme='bialy'] .tresc--inicjal > p:first-child::first-letter,
+:root[data-theme='bialy'] .tresc--inicjal > .rozdzial:first-child > h2 + p::first-letter {
+	margin-right: 0.14em;
+	padding: 0.06em 0.1em 0;
+	background: var(--akcent-tlo);
+	color: var(--na-zakreslaczu);
+}
+:root[data-theme='bialy'] a:hover {
+	color: var(--tusz);
+	text-decoration-thickness: 3px;
+}
+:root[data-theme='bialy'] .tresc li::marker {
+	color: var(--tusz);
 }

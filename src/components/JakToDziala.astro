@@ -1,0 +1,145 @@
+---
+// „Jak tu czytać”: wyjaśnienie formatu na przykładzie samej strony. Stoi na stronie głównej.
+import MapaInteresow from './MapaInteresow.astro';
+
+interface Props {
+	duzy?: boolean;
+}
+
+const { duzy = false } = Astro.props;
+
+// Przykład mapy interesów na samym sobie: ta strona też ma swoje interesy.
+const przyklad = [
+	{
+		kto: 'Autor',
+		mowi: 'Chcę pokazać sprawę z kilku stron, a nie z jednej.',
+		zyskuje: 'Czytelników i zaufanie. W przyszłości także przychód z reklam na stronie.',
+	},
+	{
+		kto: 'Reklamodawcy',
+		mowi: 'Chcemy dotrzeć do ludzi, którzy czytają o świecie.',
+		zyskuje: 'Twoją uwagę, kiedy na stronie pojawią się reklamy.',
+	},
+	{
+		kto: 'Ty',
+		mowi: 'Chcę wiedzieć, o co w tym naprawdę chodzi.',
+		zyskuje: 'Pełniejszy obraz w kilka minut i źródła, żeby sprawdzić samemu.',
+	},
+];
+---
+
+<section class:list={['jak', { 'jak--duzy': duzy }]} aria-labelledby="jak-tytul">
+	<div class="jak__tekst">
+		<p class="kicker">Jak tu czytać</p>
+		<h2 id="jak-tytul" class="jak__tytul">Każdy ma jakiś interes. Ta strona też.</h2>
+		<p class="jak__opis">
+			Narzekam, ale najpierw sprawdzam. Przy każdej sprawie pokazuję kilka jej stron, rozpisuję, kto na czym zyskuje,
+			i podaję źródła. Fakty i moja opinia są w osobnych rozdziałach.
+		</p>
+		<ol class="jak__zasady">
+			<li><strong>Mapa interesów</strong> Pod tytułem: kto bierze udział w sprawie, co mówi i co zyskuje.</li>
+			<li><strong>Gdzie leży środek</strong> Rozdział zaznaczony na żółto: to, co zostaje po odjęciu interesów.</li>
+			<li><strong>Źródła i mój interes</strong> Na końcu: lista źródeł i to, czy sam mam w sprawie interes.</li>
+		</ol>
+		{duzy && <p class="jak__wkrotce">Pierwszy wpis już wkrótce. <a href="/o-mnie/">Przeczytaj, o co tu chodzi →</a></p>}
+	</div>
+	<div class="jak__przyklad">
+		<MapaInteresow
+			interesy={przyklad}
+			tytul="Przykład: ta strona"
+			srodekTekst="Środek: czytasz, sprawdzasz, oceniasz sam"
+			id="mapa-przyklad"
+		/>
+	</div>
+</section>
+
+<style>
+	.jak {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: 2.5rem;
+		align-items: start;
+		margin-top: 3.5rem;
+		padding: 2rem;
+		background: var(--tlo-wnek);
+		border-top: 6px solid var(--tusz);
+	}
+	.jak--duzy {
+		grid-template-columns: 1fr;
+		margin-top: 0;
+		padding: 0;
+		background: none;
+		border-top: 0;
+		gap: 2rem;
+	}
+	.jak__tytul {
+		margin: 0.5rem 0 0.9rem;
+		font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+		font-weight: 800;
+		line-height: 1.05;
+		letter-spacing: -0.02em;
+	}
+	.jak--duzy .jak__tytul {
+		font-size: clamp(2.1rem, 4.6vw, 3.7rem);
+		max-width: 16ch;
+	}
+	.jak__opis {
+		margin: 0 0 1.25rem;
+		font-size: 1.1rem;
+		color: var(--tusz-cichy);
+	}
+	.jak--duzy .jak__opis {
+		max-width: 60ch;
+		font-size: 1.25rem;
+	}
+	.jak__zasady {
+		display: grid;
+		gap: 0.8rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		counter-reset: zasada;
+		font-family: var(--font-sans);
+		font-size: 0.88rem;
+		color: var(--tusz-cichy);
+	}
+	.jak--duzy .jak__zasady {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.5rem;
+	}
+	.jak__zasady li {
+		counter-increment: zasada;
+		display: grid;
+		grid-template-columns: 2.2rem 1fr;
+		column-gap: 0.4rem;
+	}
+	.jak__zasady li::before {
+		content: counter(zasada, decimal-leading-zero);
+		grid-row: span 2;
+		font-family: var(--font-display), Impact, sans-serif;
+		font-size: 1.35rem;
+		line-height: 1;
+		color: var(--akcent);
+	}
+	.jak__zasady strong {
+		color: var(--tusz);
+	}
+	.jak__wkrotce {
+		margin: 1.5rem 0 0;
+		font-style: italic;
+	}
+
+	@media (max-width: 900px) {
+		.jak {
+			grid-template-columns: 1fr;
+			padding: 1.5rem;
+		}
+		.jak--duzy {
+			padding: 0;
+		}
+		.jak--duzy .jak__zasady {
+			grid-template-columns: 1fr;
+			gap: 0.8rem;
+		}
+	}
+</style>

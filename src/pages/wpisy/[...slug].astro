@@ -6,13 +6,21 @@ import { pobierzWpisy } from '../../lib/wpisy';
 
 export async function getStaticPaths() {
 	const wpisy = await pobierzWpisy();
-	return wpisy.map((wpis) => ({ params: { slug: wpis.id }, props: { wpis } }));
+	return wpisy.map((wpis) => {
+		// „Czytaj dalej”: najpierw wpisy z tej samej zakładki, potem pozostałe.
+		const inne = wpisy.filter((w) => w.id !== wpis.id);
+		const powiazane = [
+			...inne.filter((w) => w.data.kategoria === wpis.data.kategoria),
+			...inne.filter((w) => w.data.kategoria !== wpis.data.kategoria),
+		].slice(0, 3);
+		return { params: { slug: wpis.id }, props: { wpis, powiazane } };
+	});
 }
 
-const { wpis } = Astro.props;
-const { Content } = await render(wpis);
+const { wpis, powiazane } = Astro.props;
+const { Content, headings } = await render(wpis);
 ---
 
-<Wpis wpis={wpis}>
+<Wpis wpis={wpis} naglowki={headings.filter((h) => h.depth === 2)} powiazane={powiazane}>
 	<Content />
 </Wpis>

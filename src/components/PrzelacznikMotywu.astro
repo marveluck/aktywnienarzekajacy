@@ -1,0 +1,95 @@
+---
+// Przełącznik kolorów strony: papier, biały z żółtymi akcentami, ciemny.
+// Wybór zapamiętuje przeglądarka czytelnika (localStorage), na jego prośbę, bez ciasteczek.
+const MOTYWY = [
+	{ klucz: 'papier', nazwa: 'Papier' },
+	{ klucz: 'bialy', nazwa: 'Biały z żółtym' },
+	{ klucz: 'ciemny', nazwa: 'Ciemny' },
+];
+---
+
+<div class="motywy" role="group" aria-label="Kolor strony">
+	{
+		MOTYWY.map((m) => (
+			<button type="button" class={`motyw motyw--${m.klucz}`} data-motyw={m.klucz} aria-pressed="false" title={m.nazwa}>
+				<span class="motyw__opis">{m.nazwa}</span>
+			</button>
+		))
+	}
+</div>
+
+<script>
+	const przyciski = [...document.querySelectorAll<HTMLButtonElement>('[data-motyw]')];
+	const ciemnySystem = window.matchMedia('(prefers-color-scheme: dark)');
+
+	function obecny() {
+		return document.documentElement.dataset.theme ?? (ciemnySystem.matches ? 'ciemny' : 'papier');
+	}
+	function zaznacz() {
+		const m = obecny();
+		przyciski.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.motyw === m)));
+	}
+	przyciski.forEach((b) =>
+		b.addEventListener('click', () => {
+			const m = b.dataset.motyw;
+			if (!m) return;
+			document.documentElement.dataset.theme = m;
+			try {
+				localStorage.setItem('motyw', m);
+			} catch {
+				// Prywatne okno albo zablokowana pamięć: motyw działa do zamknięcia strony.
+			}
+			zaznacz();
+		}),
+	);
+	ciemnySystem.addEventListener('change', zaznacz);
+	zaznacz();
+</script>
+
+<style>
+	.motywy {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+	}
+	.motyw {
+		position: relative;
+		width: 1.15rem;
+		height: 1.15rem;
+		padding: 0;
+		border: 1.5px solid var(--tusz);
+		border-radius: 50%;
+		cursor: pointer;
+	}
+	/* Większe pole do kliknięcia palcem niż sama kropka */
+	.motyw::after {
+		content: '';
+		position: absolute;
+		inset: -0.45rem -0.2rem;
+	}
+	.motyw--papier {
+		background: linear-gradient(135deg, #f6f1e7 50%, #c2261b 50%);
+	}
+	.motyw--bialy {
+		background: linear-gradient(135deg, #ffffff 50%, #ffd400 50%);
+	}
+	.motyw--ciemny {
+		background: linear-gradient(135deg, #12110e 50%, #f0eadc 50%);
+	}
+	.motyw[aria-pressed='true'] {
+		outline: 2px solid var(--tusz);
+		outline-offset: 2px;
+	}
+	.motyw:focus-visible {
+		outline: 2px solid var(--akcent);
+		outline-offset: 2px;
+	}
+	.motyw__opis {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+</style>

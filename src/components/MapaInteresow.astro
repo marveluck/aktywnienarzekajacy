@@ -1,0 +1,290 @@
+---
+// Mapa interesów: znak rozpoznawczy strony. Strony sprawy (A, B, C…) i linie, które zbiegają się w „środku”.
+// Wariant „pelna” stoi pod tytułem wpisu, „mini” na listach wpisów.
+import { odmiana, type Wpis } from '../lib/wpisy';
+
+interface Props {
+	interesy: Wpis['data']['interesy'];
+	wariant?: 'pelna' | 'mini';
+	tytul?: string;
+	srodekHref?: string;
+	srodekTekst?: string;
+	id?: string;
+}
+
+const {
+	interesy,
+	wariant = 'pelna',
+	tytul = 'Mapa interesów',
+	srodekHref,
+	srodekTekst = srodekHref ? 'Gdzie leży środek ↓' : 'Prawda zwykle leży gdzieś pośrodku',
+	id = 'mapa',
+} = Astro.props;
+
+const LITERY = 'ABCDEFGHIJ';
+const n = interesy.length;
+const x = (i: number) => ((i + 0.5) / n) * 100;
+---
+
+{
+	n > 0 && wariant === 'pelna' && (
+		<section class="mapa" id={id} aria-labelledby={`${id}-tytul`} style={`--n: ${n}`}>
+			<header class="mapa__glowa">
+				<h2 id={`${id}-tytul`} class="mapa__tytul">
+					{tytul}
+				</h2>
+				<p class="mapa__licznik">{odmiana(n, 'strona', 'strony', 'stron')} sprawy</p>
+			</header>
+			<ol class="mapa__strony">
+				{interesy.map((s, i) => (
+					<li class="strona-sprawy">
+						<p class="strona-sprawy__kto">
+							<span class="litera" aria-hidden="true">
+								{LITERY[i]}
+							</span>
+							<span>{s.kto}</span>
+						</p>
+						{s.mowi && (
+							<p class="strona-sprawy__wiersz strona-sprawy__mowi">
+								<span class="strona-sprawy__etykieta">Mówi</span>
+								<span>{s.mowi}</span>
+							</p>
+						)}
+						<p class="strona-sprawy__wiersz">
+							<span class="strona-sprawy__etykieta strona-sprawy__etykieta--zysk">Zyskuje</span>
+							<span>{s.zyskuje}</span>
+						</p>
+					</li>
+				))}
+			</ol>
+			<div class="mapa__zbieg" aria-hidden="true">
+				<svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+					{interesy.map((_, i) => (
+						<line x1={x(i)} y1="0" x2="50" y2="100" vector-effect="non-scaling-stroke" />
+					))}
+				</svg>
+				{interesy.map((_, i) => (
+					<span class="litera mapa__wezel" style={`left: ${x(i)}%`}>
+						{LITERY[i]}
+					</span>
+				))}
+			</div>
+			<p class="mapa__srodek">{srodekHref ? <a href={srodekHref}>{srodekTekst}</a> : <span>{srodekTekst}</span>}</p>
+		</section>
+	)
+}
+
+{
+	n > 0 && wariant === 'mini' && (
+		<p class="mini-mapa">
+			<span class="mini-mapa__litery" aria-hidden="true">
+				{interesy.map((_, i) => (
+					<span class="litera">{LITERY[i]}</span>
+				))}
+			</span>
+			<span class="mini-mapa__kto">
+				<span class="mini-mapa__opis">Strony sprawy: </span>
+				{interesy.map((s) => s.kto).join(' · ')}
+			</span>
+		</p>
+	)
+}
+
+<style>
+	.mapa {
+		margin: 0;
+		padding: 1.1rem 0 1.5rem;
+		border-top: 3px solid var(--kreska-mocna);
+		border-bottom: 1px solid var(--kreska-mocna);
+	}
+	.mapa__glowa {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 1.1rem;
+	}
+	.mapa__tytul {
+		margin: 0;
+		font-family: var(--font-display), Impact, sans-serif;
+		font-size: 1.55rem;
+		font-weight: 400;
+		letter-spacing: 0.02em;
+		text-transform: uppercase;
+	}
+	.mapa__licznik {
+		margin: 0;
+		font-family: var(--font-sans);
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: var(--tusz-cichy);
+	}
+
+	.mapa__strony {
+		display: grid;
+		grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.strona-sprawy {
+		padding: 0 1.25rem;
+		border-left: 1px solid var(--kreska);
+	}
+	.strona-sprawy:first-child {
+		padding-left: 0;
+		border-left: 0;
+	}
+	.strona-sprawy:last-child {
+		padding-right: 0;
+	}
+	.strona-sprawy__kto {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.55rem;
+		margin: 0 0 0.7rem;
+		font-size: 1.12rem;
+		font-weight: 600;
+		line-height: 1.25;
+	}
+	.strona-sprawy__kto .litera {
+		margin-top: -0.05rem;
+	}
+	.strona-sprawy__wiersz {
+		margin: 0 0 0.6rem;
+		font-size: 0.98rem;
+		line-height: 1.45;
+	}
+	.strona-sprawy__mowi {
+		font-style: italic;
+		color: var(--tusz-cichy);
+	}
+	.strona-sprawy__etykieta {
+		display: block;
+		margin-bottom: 0.1rem;
+		font-family: var(--font-sans);
+		font-size: 0.66rem;
+		font-style: normal;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--tusz-cichy);
+	}
+	.strona-sprawy__etykieta--zysk {
+		color: var(--akcent);
+	}
+	:global([data-theme='bialy']) .strona-sprawy__etykieta--zysk {
+		width: fit-content;
+		height: fit-content;
+		padding: 0.05rem 0.3rem;
+		background: var(--akcent-tlo);
+	}
+
+	/* Linie od każdej strony zbiegają się w środku */
+	.mapa__zbieg {
+		position: relative;
+		height: 4.25rem;
+		margin-top: 0.75rem;
+	}
+	.mapa__zbieg svg {
+		position: absolute;
+		inset: 0.8rem 0 0;
+		width: 100%;
+		height: calc(100% - 0.8rem);
+		overflow: visible;
+	}
+	.mapa__zbieg line {
+		stroke: var(--tusz);
+		stroke-width: 1.25;
+	}
+	.mapa__wezel {
+		position: absolute;
+		top: 0;
+		transform: translateX(-50%);
+	}
+	.mapa__srodek {
+		margin: 0;
+		text-align: center;
+	}
+	.mapa__srodek a,
+	.mapa__srodek span {
+		display: inline-block;
+		padding: 0.4rem 0.9rem;
+		background: var(--zakreslacz);
+		color: var(--na-zakreslaczu);
+		font-family: var(--font-sans);
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-decoration: none;
+		text-transform: uppercase;
+		transform: rotate(-1.2deg);
+	}
+	.mapa__srodek a:hover {
+		background: var(--tusz);
+		color: var(--tlo);
+	}
+
+	@media (max-width: 760px) {
+		.mapa__strony {
+			grid-template-columns: 1fr;
+		}
+		.strona-sprawy {
+			padding: 0.9rem 0 0.3rem;
+			border-left: 0;
+			border-top: 1px solid var(--kreska);
+		}
+		.strona-sprawy:first-child {
+			padding-top: 0;
+			border-top: 0;
+		}
+		.strona-sprawy__wiersz {
+			display: grid;
+			grid-template-columns: 5.2rem 1fr;
+			gap: 0.6rem;
+		}
+		.strona-sprawy__etykieta {
+			padding-top: 0.2rem;
+		}
+		.mapa__zbieg {
+			height: 3.25rem;
+			margin-inline: 12%;
+		}
+	}
+
+	/* Mini-mapa na listach wpisów */
+	.mini-mapa {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		margin: 0;
+		font-family: var(--font-sans);
+		font-size: 0.78rem;
+		color: var(--tusz-cichy);
+	}
+	.mini-mapa__litery {
+		display: inline-flex;
+		flex: none;
+	}
+	.mini-mapa__litery .litera {
+		width: 1.35rem;
+		height: 1.35rem;
+		font-size: 0.62rem;
+	}
+	.mini-mapa__litery .litera + .litera {
+		margin-left: -0.35rem;
+	}
+	.mini-mapa__kto {
+		overflow: hidden;
+		display: -webkit-box;
+		-webkit-line-clamp: 1;
+		-webkit-box-orient: vertical;
+	}
+	.mini-mapa__opis {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+</style>

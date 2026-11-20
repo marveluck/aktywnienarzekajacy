@@ -2,7 +2,7 @@
 // Metadane strony: tytuł w karcie przeglądarki, opis dla Google, podgląd przy udostępnianiu.
 import '../styles/global.css';
 import { Font } from 'astro:assets';
-import { NAZWA } from '../ustawienia';
+import { NAZWA, REKLAMY } from '../ustawienia';
 
 interface Props {
 	tytul: string;
@@ -14,17 +14,35 @@ interface Props {
 const { tytul, opis, obraz, typ = 'website' } = Astro.props;
 const pelnyTytul = tytul === NAZWA ? NAZWA : `${tytul} · ${NAZWA}`;
 const kanoniczny = new URL(Astro.url.pathname, Astro.site);
+const reklamy = REKLAMY.wlaczone && REKLAMY.klient !== '';
 ---
 
 <meta charset="utf-8" />
+<script is:inline>
+	// Motyw wybrany wcześniej przez czytelnika, ustawiony przed wyświetleniem strony (bez mignięcia).
+	try {
+		const m = localStorage.getItem('motyw');
+		if (m === 'papier' || m === 'bialy' || m === 'ciemny') document.documentElement.dataset.theme = m;
+	} catch {}
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link rel="alternate" type="application/rss+xml" title={NAZWA} href={new URL('rss.xml', Astro.site)} />
 <meta name="generator" content={Astro.generator} />
 <meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#12110e" media="(prefers-color-scheme: dark)" />
 
-<Font cssVariable="--font-serif" preload />
+<!-- Wstępnie ładujemy tylko to, co widać od razu: tekst (400), tytuły (800) i winietę. -->
+<Font
+	cssVariable="--font-serif"
+	preload={[
+		{ weight: 400, style: 'normal' },
+		{ weight: 800, style: 'normal' },
+	]}
+/>
+<Font cssVariable="--font-display" preload />
 <Font cssVariable="--font-sans" />
 
 <link rel="canonical" href={kanoniczny} />
@@ -39,3 +57,14 @@ const kanoniczny = new URL(Astro.url.pathname, Astro.site);
 <meta property="og:description" content={opis} />
 {obraz && <meta property="og:image" content={new URL(obraz, Astro.site)} />}
 <meta name="twitter:card" content={obraz ? 'summary_large_image' : 'summary'} />
+
+{
+	reklamy && (
+		<script
+			is:inline
+			async
+			src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${REKLAMY.klient}`}
+			crossorigin="anonymous"
+		/>
+	)
+}

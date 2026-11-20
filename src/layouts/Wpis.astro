@@ -1,103 +1,270 @@
 ---
-// Wygląd pojedynczego wpisu: etykieta, tytuł, zajawka, „kto na czym zyskuje”, treść, mój interes, źródła.
+// Wygląd pojedynczego wpisu: tytuł, mapa interesów, treść w rozdziałach, mój interes, źródła, czytaj dalej.
+import type { MarkdownHeading } from 'astro';
 import Data from '../components/Data.astro';
 import Etykieta from '../components/Etykieta.astro';
-import Interesy from '../components/Interesy.astro';
+import KartaWpisu from '../components/KartaWpisu.astro';
+import MapaInteresow from '../components/MapaInteresow.astro';
+import Reklama from '../components/Reklama.astro';
 import Zrodla from '../components/Zrodla.astro';
-import { minutyCzytania, type Wpis } from '../lib/wpisy';
+import { naAdres } from '../lib/rozdzialy.mjs';
+import { minutyCzytania, odmiana, type Wpis } from '../lib/wpisy';
 import { AUTOR } from '../ustawienia';
 import Baza from './Baza.astro';
 
 interface Props {
 	wpis: Wpis;
+	naglowki: MarkdownHeading[];
+	powiazane: Wpis[];
 }
 
-const { wpis } = Astro.props;
+const { wpis, naglowki, powiazane } = Astro.props;
 const { tytul, zajawka, data, aktualizacja, kategoria, szkic, okladka, okladka_opis, interesy, moj_interes, zrodla } =
 	wpis.data;
+const maSrodek = naglowki.some((h) => naAdres(h.text) === 'gdzie-lezy-srodek');
 ---
 
 <Baza tytul={tytul} opis={zajawka} obraz={okladka} typ="article" aktywna={kategoria}>
-	<article class="waski wpis">
-		<header class="wpis__glowa">
+	<div class="postep" aria-hidden="true"><span></span></div>
+
+	<article class="wpis">
+		<header class="szeroki wpis__glowa">
 			<p class="meta">
 				<Etykieta slug={kategoria} />
-				<Data data={data} />
-				<span aria-hidden="true">·</span>
 				<span>{minutyCzytania(wpis)} min czytania</span>
 				{szkic && <span class="szkic">szkic, niewidoczny na stronie</span>}
 			</p>
-			<h1>{tytul}</h1>
+			<h1 class="wpis__tytul">{tytul}</h1>
 			<p class="wpis__zajawka">{zajawka}</p>
-			<p class="wpis__autor">
-				pisze {AUTOR}
-				{
-					aktualizacja && (
-						<>
-							· zaktualizowano <Data data={aktualizacja} />
-						</>
-					)
-				}
-			</p>
+			<div class="wpis__podpis">
+				<p>Pisze <strong>{AUTOR}</strong></p>
+				<p>
+					<Data data={data} />
+					{
+						aktualizacja && (
+							<>
+								{' '}
+								· zaktualizowano <Data data={aktualizacja} />
+							</>
+						)
+					}
+				</p>
+				<p class="wpis__skroty">
+					{interesy.length > 0 && <a href="#mapa">{odmiana(interesy.length, 'strona', 'strony', 'stron')} sprawy</a>}
+					<a href="#zrodla">{zrodla.length > 0 ? odmiana(zrodla.length, 'źródło', 'źródła', 'źródeł') : 'źródła'}</a>
+				</p>
+			</div>
 		</header>
 
 		{
 			okladka && (
-				<figure class="wpis__okladka">
+				<figure class="szeroki wpis__okladka">
 					<img src={okladka} alt={okladka_opis ?? ''} loading="eager" />
 					{okladka_opis && <figcaption>{okladka_opis}</figcaption>}
 				</figure>
 			)
 		}
 
-		<Interesy interesy={interesy} />
-
-		<div class="tresc">
-			<slot />
-		</div>
-
 		{
-			moj_interes && (
-				<p class="wpis__moj-interes">
-					<strong>Mój interes w tej sprawie:</strong> {moj_interes}
-				</p>
+			interesy.length > 0 && (
+				<div class="szeroki wpis__mapa">
+					<MapaInteresow interesy={interesy} srodekHref={maSrodek ? '#rozdzial-gdzie-lezy-srodek' : undefined} />
+				</div>
 			)
 		}
 
-		<Zrodla zrodla={zrodla} />
+		<div class="szeroki wpis__uklad">
+			<div class="wpis__kolumna">
+				<div class="tresc tresc--inicjal tresc--wpis">
+					<slot />
+				</div>
+				<div class="wpis__reklama-w-tekscie" data-reklama-w-tekscie>
+					<Reklama miejsce="w-tekscie" />
+				</div>
+
+				{
+					moj_interes && (
+						<aside class="moj-interes" aria-label="Mój interes w tej sprawie">
+							<p class="moj-interes__pieczatka">Mój interes w tej sprawie</p>
+							<p class="moj-interes__tekst">{moj_interes}</p>
+						</aside>
+					)
+				}
+
+				<Zrodla zrodla={zrodla} />
+			</div>
+
+			<aside class="wpis__bok">
+				{
+					naglowki.length > 1 && (
+						<nav class="spis" aria-labelledby="spis-tytul">
+							<p id="spis-tytul" class="spis__tytul">
+								W tym tekście
+							</p>
+							<ol>
+								{naglowki.map((h) => (
+									<li>
+										<a href={`#${h.slug}`} data-spis={h.slug}>
+											{h.text}
+										</a>
+									</li>
+								))}
+								<li>
+									<a href="#zrodla" data-spis="zrodla">
+										Źródła
+									</a>
+								</li>
+							</ol>
+						</nav>
+					)
+				}
+				<Reklama miejsce="bok" />
+			</aside>
+		</div>
 	</article>
+
+	<div class="szeroki">
+		<Reklama miejsce="poziom" />
+	</div>
+
+	{
+		powiazane.length > 0 && (
+			<section class="szeroki czytaj-dalej" aria-labelledby="czytaj-dalej">
+				<h2 id="czytaj-dalej" class="naglowek-sekcji">
+					Czytaj dalej
+				</h2>
+				<div class="czytaj-dalej__siatka">
+					{powiazane.map((w) => (
+						<KartaWpisu wpis={w} wariant="kompakt" />
+					))}
+				</div>
+			</section>
+		)
+	}
 </Baza>
 
+<script>
+	// Reklama w tekście: przenosi ją przed trzeci rozdział (jeśli jest).
+	const reklama = document.querySelector('[data-reklama-w-tekscie]');
+	const trzeci = document.querySelectorAll('.tresc--wpis > .rozdzial')[2];
+	if (reklama && reklama.children.length > 0 && trzeci) trzeci.before(reklama);
+
+	// Pasek postępu czytania u góry ekranu.
+	const pasek = document.querySelector<HTMLElement>('.postep span');
+	const artykul = document.querySelector<HTMLElement>('.wpis');
+	if (pasek && artykul) {
+		let czeka = false;
+		const odswiez = () => {
+			const r = artykul.getBoundingClientRect();
+			const caly = r.height - window.innerHeight;
+			const ile = caly > 0 ? Math.min(1, Math.max(0, -r.top / caly)) : 1;
+			pasek.style.transform = `scaleX(${ile})`;
+			czeka = false;
+		};
+		window.addEventListener(
+			'scroll',
+			() => {
+				if (!czeka) {
+					czeka = true;
+					requestAnimationFrame(odswiez);
+				}
+			},
+			{ passive: true },
+		);
+		odswiez();
+	}
+
+	// Spis treści: podświetla rozdział, który właśnie czytasz.
+	const linki = [...document.querySelectorAll<HTMLAnchorElement>('[data-spis]')];
+	if (linki.length > 0 && 'IntersectionObserver' in window) {
+		const cele = linki
+			.map((a) => document.getElementById(a.dataset.spis ?? ''))
+			.filter((el): el is HTMLElement => el !== null);
+		const obserwator = new IntersectionObserver(
+			(wpisy) => {
+				for (const w of wpisy) {
+					if (!w.isIntersecting) continue;
+					linki.forEach((a) => a.removeAttribute('aria-current'));
+					linki.find((a) => a.dataset.spis === w.target.id)?.setAttribute('aria-current', 'true');
+				}
+			},
+			{ rootMargin: '0px 0px -70% 0px' },
+		);
+		cele.forEach((el) => obserwator.observe(el));
+	}
+</script>
+
 <style>
-	.wpis {
+	.postep {
+		position: fixed;
+		inset: 0 0 auto;
+		z-index: 10;
+		height: 3px;
+		pointer-events: none;
+	}
+	.postep span {
+		display: block;
+		height: 100%;
+		background: var(--akcent-tlo);
+		transform: scaleX(0);
+		transform-origin: 0 50%;
+	}
+
+	.wpis__glowa {
 		padding-top: 2.5rem;
 	}
-	.wpis__glowa h1 {
-		margin: 0.9rem 0 0.8rem;
-		font-size: clamp(2rem, 5vw, 2.9rem);
-		line-height: 1.1;
-		letter-spacing: -0.015em;
+	.wpis__tytul {
+		max-width: 22ch;
+		margin: 0.9rem 0 0.9rem;
+		font-size: clamp(2.3rem, 5.6vw, 4.4rem);
+		font-weight: 800;
+		line-height: 1.02;
+		letter-spacing: -0.028em;
 	}
 	.wpis__zajawka {
-		margin: 0 0 1rem;
-		font-size: 1.25rem;
-		line-height: 1.5;
+		max-width: 58ch;
+		margin: 0 0 1.5rem;
+		font-size: clamp(1.2rem, 2.2vw, 1.4rem);
+		font-style: italic;
+		line-height: 1.45;
 		color: var(--tusz-cichy);
 	}
-	.wpis__autor {
-		margin: 0;
+	.wpis__podpis {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem 1.75rem;
+		padding-block: 0.7rem;
+		border-top: 1px solid var(--kreska-mocna);
 		font-family: var(--font-sans);
-		font-size: 0.85rem;
+		font-size: 0.82rem;
 		color: var(--tusz-cichy);
 	}
+	.wpis__podpis p {
+		margin: 0;
+	}
+	.wpis__podpis strong {
+		color: var(--tusz);
+	}
+	.wpis__skroty {
+		display: flex;
+		gap: 1rem;
+		margin-left: auto !important;
+	}
+	.wpis__skroty a {
+		font-weight: 600;
+		color: var(--tusz);
+		text-decoration-color: var(--akcent-tlo);
+	}
+
 	.wpis__okladka {
-		margin: 2rem 0 0;
+		margin-block: 0.5rem 2rem;
 	}
 	.wpis__okladka img {
 		display: block;
 		width: 100%;
-		height: auto;
-		border-radius: 4px;
+		max-height: 34rem;
+		object-fit: cover;
 	}
 	.wpis__okladka figcaption {
 		margin-top: 0.5rem;
@@ -105,15 +272,125 @@ const { tytul, zajawka, data, aktualizacja, kategoria, szkic, okladka, okladka_o
 		font-size: 0.8rem;
 		color: var(--tusz-cichy);
 	}
-	.wpis__moj-interes {
-		margin: 2.5rem 0 0;
-		padding: 0.9rem 1.1rem;
-		border-left: 3px solid var(--kreska-mocna);
-		background: var(--tlo-wnek);
-		font-size: 0.95rem;
-		color: var(--tusz-cichy);
+
+	.wpis__mapa {
+		margin-top: 0.75rem;
 	}
-	.wpis__moj-interes strong {
+
+	.wpis__uklad {
+		display: grid;
+		grid-template-columns: minmax(0, var(--szer-waska)) 18rem;
+		justify-content: space-between;
+		gap: 3rem;
+		padding-top: 2.5rem;
+	}
+	.wpis__kolumna {
+		min-width: 0;
+	}
+	.wpis__reklama-w-tekscie:not(:has(*)) {
+		display: none;
+	}
+	.wpis__bok {
+		display: grid;
+		align-content: start;
+		gap: 2rem;
+		position: sticky;
+		top: 1.5rem;
+		align-self: start;
+	}
+
+	.spis__tytul {
+		margin: 0 0 0.5rem;
+		padding-top: 0.55rem;
+		border-top: 3px solid var(--kreska-mocna);
+		font-family: var(--font-sans);
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+	.spis ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-family: var(--font-sans);
+		font-size: 0.88rem;
+	}
+	.spis a {
+		display: block;
+		padding: 0.4rem 0 0.4rem 0.75rem;
+		border-left: 2px solid var(--kreska);
+		color: var(--tusz-cichy);
+		text-decoration: none;
+	}
+	.spis a:hover {
 		color: var(--tusz);
+	}
+	.spis a[aria-current] {
+		border-left-color: var(--akcent-tlo);
+		color: var(--tusz);
+		font-weight: 600;
+	}
+
+	.moj-interes {
+		position: relative;
+		margin: 3rem 0 0;
+		padding: 1.6rem 1.4rem 1.2rem;
+		border: 2px solid var(--tusz);
+	}
+	.moj-interes__pieczatka {
+		position: absolute;
+		top: 0;
+		left: 1rem;
+		margin: 0;
+		padding: 0.15rem 0.6rem;
+		background: var(--tlo);
+		border: 2px solid var(--akcent-tlo);
+		color: var(--akcent);
+		font-family: var(--font-sans);
+		font-size: 0.7rem;
+		font-weight: 800;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		transform: translateY(-55%) rotate(-2deg);
+	}
+	:global([data-theme='bialy']) .moj-interes__pieczatka {
+		background: var(--akcent-tlo);
+	}
+	.moj-interes__tekst {
+		margin: 0;
+		font-size: 1.05rem;
+	}
+
+	.czytaj-dalej {
+		margin-top: 1rem;
+	}
+	.czytaj-dalej__siatka {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0 2rem;
+	}
+
+	@media (max-width: 1080px) {
+		.wpis__uklad {
+			grid-template-columns: minmax(0, 1fr);
+			max-width: calc(var(--szer-waska) + 2 * var(--margines));
+		}
+		.wpis__bok {
+			display: none;
+		}
+	}
+	@media (max-width: 760px) {
+		.czytaj-dalej__siatka {
+			grid-template-columns: 1fr;
+		}
+		.wpis__skroty {
+			margin-left: 0 !important;
+		}
+	}
+	@media (max-width: 640px) {
+		.wpis__glowa {
+			padding-top: 1.5rem;
+		}
 	}
 </style>

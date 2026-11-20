@@ -1,5 +1,5 @@
 ---
-// Wspólny szkielet każdej podstrony: nagłówek z zakładkami, treść, stopka.
+// Wspólny szkielet każdej podstrony: winieta z zakładkami, treść, stopka.
 import Glowa from '../components/Glowa.astro';
 import Naglowek from '../components/Naglowek.astro';
 import Stopka from '../components/Stopka.astro';
@@ -10,9 +10,10 @@ interface Props {
 	obraz?: string;
 	typ?: 'website' | 'article';
 	aktywna?: string;
+	duzyNaglowek?: boolean;
 }
 
-const { tytul, opis, obraz, typ, aktywna } = Astro.props;
+const { tytul, opis, obraz, typ, aktywna, duzyNaglowek = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -23,7 +24,7 @@ const { tytul, opis, obraz, typ, aktywna } = Astro.props;
 	</head>
 	<body>
 		<a class="przeskocz" href="#tresc">Przejdź do treści</a>
-		<Naglowek aktywna={aktywna} />
+		<Naglowek aktywna={aktywna} duzy={duzyNaglowek} />
 		<main id="tresc">
 			<slot />
 		</main>

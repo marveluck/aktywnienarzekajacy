@@ -1,70 +1,194 @@
 ---
+// Wpis na liście. Warianty: „czolowka” (najnowszy, duży), „lista” (z datą z boku), „kompakt” (sam tytuł).
 import { adresWpisu, minutyCzytania, odmiana, type Wpis } from '../lib/wpisy';
 import Data from './Data.astro';
 import Etykieta from './Etykieta.astro';
+import MapaInteresow from './MapaInteresow.astro';
 
 interface Props {
 	wpis: Wpis;
+	wariant?: 'czolowka' | 'lista' | 'kompakt';
 	pokazKategorie?: boolean;
 }
 
-const { wpis, pokazKategorie = true } = Astro.props;
-const { tytul, zajawka, data, kategoria, szkic, interesy, zrodla } = wpis.data;
+const { wpis, wariant = 'lista', pokazKategorie = true } = Astro.props;
+const { tytul, zajawka, data, kategoria, szkic, interesy, zrodla, okladka, okladka_opis } = wpis.data;
+const adres = adresWpisu(wpis);
+const liczby = [
+	interesy.length > 0 ? `${odmiana(interesy.length, 'strona', 'strony', 'stron')} sprawy` : null,
+	zrodla.length > 0 ? odmiana(zrodla.length, 'źródło', 'źródła', 'źródeł') : null,
+	`${minutyCzytania(wpis)} min`,
+].filter(Boolean);
 ---
 
-<article class="karta">
-	<p class="meta">
-		{pokazKategorie && <Etykieta slug={kategoria} />}
-		<Data data={data} />
-		<span aria-hidden="true">·</span>
-		<span>{minutyCzytania(wpis)} min</span>
-		{szkic && <span class="szkic">szkic</span>}
-	</p>
-	<h3 class="karta__tytul">
-		<a href={adresWpisu(wpis)}>{tytul}</a>
-	</h3>
-	<p class="karta__zajawka">{zajawka}</p>
-	{
-		(interesy.length > 0 || zrodla.length > 0) && (
-			<p class="karta__liczby">
-				{interesy.length > 0 && <span>{odmiana(interesy.length, 'strona', 'strony', 'stron')} sprawy</span>}
-				{zrodla.length > 0 && <span>{odmiana(zrodla.length, 'źródło', 'źródła', 'źródeł')}</span>}
+{
+	wariant === 'czolowka' && (
+		<article class="karta karta--czolowka">
+			{okladka && (
+				<a class="karta__okladka" href={adres} tabindex="-1" aria-hidden="true">
+					<img src={okladka} alt={okladka_opis ?? ''} loading="eager" />
+				</a>
+			)}
+			<p class="meta">
+				<Etykieta slug={kategoria} />
+				<Data data={data} />
+				{szkic && <span class="szkic">szkic</span>}
 			</p>
-		)
-	}
-</article>
+			<h2 class="karta__tytul">
+				<a href={adres}>{tytul}</a>
+			</h2>
+			<p class="karta__zajawka">{zajawka}</p>
+			<MapaInteresow interesy={interesy} wariant="mini" />
+			<p class="karta__liczby">{liczby.join(' · ')}</p>
+		</article>
+	)
+}
+
+{
+	wariant === 'lista' && (
+		<article class="karta karta--lista">
+			<p class="karta__data">
+				<Data data={data} krotka />
+			</p>
+			<div class="karta__srodek">
+				{(pokazKategorie || szkic) && (
+					<p class="meta">
+						{pokazKategorie && <Etykieta slug={kategoria} />}
+						{szkic && <span class="szkic">szkic</span>}
+					</p>
+				)}
+				<h3 class="karta__tytul">
+					<a href={adres}>{tytul}</a>
+				</h3>
+				<p class="karta__zajawka">{zajawka}</p>
+				<MapaInteresow interesy={interesy} wariant="mini" />
+				<p class="karta__liczby">{liczby.join(' · ')}</p>
+			</div>
+		</article>
+	)
+}
+
+{
+	wariant === 'kompakt' && (
+		<article class="karta karta--kompakt">
+			<p class="meta">
+				{pokazKategorie && <Etykieta slug={kategoria} />}
+				<Data data={data} krotka />
+				{szkic && <span class="szkic">szkic</span>}
+			</p>
+			<h3 class="karta__tytul">
+				<a href={adres}>{tytul}</a>
+			</h3>
+			<p class="karta__liczby">{liczby.join(' · ')}</p>
+		</article>
+	)
+}
 
 <style>
-	.karta {
-		padding-block: 1.6rem;
-		border-bottom: 1px solid var(--kreska);
-	}
-	.karta:first-child {
-		padding-top: 0.5rem;
-	}
 	.karta__tytul {
-		margin: 0.45rem 0 0.5rem;
-		font-size: 1.5rem;
-		line-height: 1.2;
+		margin: 0;
 	}
 	.karta__tytul a {
 		color: var(--tusz);
 		text-decoration: none;
+		background-image: linear-gradient(var(--akcent-tlo), var(--akcent-tlo));
+		background-repeat: no-repeat;
+		background-position: 0 100%;
+		background-size: 0 2px;
+		transition: background-size 0.2s ease;
 	}
 	.karta__tytul a:hover {
-		color: var(--akcent);
+		color: var(--tusz);
+		background-size: 100% 2px;
 	}
 	.karta__zajawka {
 		margin: 0;
 		color: var(--tusz-cichy);
-		font-size: 1.05rem;
 	}
 	.karta__liczby {
-		display: flex;
-		gap: 1rem;
-		margin: 0.7rem 0 0;
+		margin: 0;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 		color: var(--tusz-cichy);
+	}
+
+	/* Czołówka */
+	.karta--czolowka {
+		display: grid;
+		gap: 0.8rem;
+	}
+	.karta__okladka img {
+		display: block;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+	}
+	.karta--czolowka .karta__tytul {
+		font-size: clamp(2.1rem, 4.6vw, 3.7rem);
+		font-weight: 800;
+		line-height: 1.02;
+		letter-spacing: -0.025em;
+	}
+	.karta--czolowka .karta__zajawka {
+		max-width: 60ch;
+		font-size: 1.25rem;
+		line-height: 1.5;
+	}
+	.karta--czolowka :global(.mini-mapa) {
+		margin-top: 0.35rem;
+		padding-top: 0.8rem;
+		border-top: 1px solid var(--kreska);
+	}
+
+	/* Lista */
+	.karta--lista {
+		display: grid;
+		grid-template-columns: 6.5rem minmax(0, 1fr);
+		gap: 1.5rem;
+		padding-block: 1.4rem;
+		border-top: 1px solid var(--kreska);
+	}
+	.karta__data {
+		margin: 0.15rem 0 0;
+		font-family: var(--font-sans);
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--tusz-cichy);
+	}
+	.karta__srodek {
+		display: grid;
+		gap: 0.5rem;
+	}
+	.karta--lista .karta__tytul {
+		font-size: 1.6rem;
+		line-height: 1.15;
+		letter-spacing: -0.01em;
+	}
+	.karta--lista .karta__zajawka {
+		font-size: 1.05rem;
+	}
+
+	/* Kompakt */
+	.karta--kompakt {
+		display: grid;
+		gap: 0.35rem;
+		padding-block: 0.95rem;
+		border-top: 1px solid var(--kreska);
+	}
+	.karta--kompakt .karta__tytul {
+		font-size: 1.15rem;
+		line-height: 1.25;
+	}
+
+	@media (max-width: 640px) {
+		.karta--lista {
+			grid-template-columns: 1fr;
+			gap: 0.4rem;
+		}
+		.karta--lista .karta__tytul {
+			font-size: 1.4rem;
+		}
 	}
 </style>

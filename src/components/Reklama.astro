@@ -1,0 +1,45 @@
+---
+// Miejsce na reklamę. Dopóki reklamy są wyłączone (src/ustawienia.ts → REKLAMY), na stronie nic się nie pojawia.
+// Na Twoim komputerze (npm run dev) widać szarą ramkę, żeby było wiadomo, gdzie reklama stanie.
+import { type MiejsceReklamy, REKLAMY } from '../ustawienia';
+
+interface Props {
+	miejsce: MiejsceReklamy;
+}
+
+const { miejsce } = Astro.props;
+const slot = REKLAMY.sloty[miejsce];
+const wlaczona = REKLAMY.wlaczone && REKLAMY.klient !== '' && slot !== '';
+const podglad = !wlaczona && import.meta.env.DEV && REKLAMY.podgladLokalnie;
+const opis: Record<MiejsceReklamy, string> = {
+	bok: 'kolumna boczna, np. 300 × 250',
+	poziom: 'pasek na całą szerokość',
+	'w-tekscie': 'w tekście, między rozdziałami',
+};
+---
+
+{
+	(wlaczona || podglad) && (
+		<aside class={`reklama reklama--${miejsce}`} aria-label="Reklama">
+			<p class="reklama__etykieta">Reklama</p>
+			{wlaczona ? (
+				<>
+					<ins
+						class="adsbygoogle"
+						style="display:block"
+						data-ad-client={REKLAMY.klient}
+						data-ad-slot={slot}
+						data-ad-format="auto"
+						data-full-width-responsive="true"
+					/>
+					<script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+				</>
+			) : (
+				<div class="reklama__miejsce">
+					<span>Tu będzie reklama</span>
+					<small>{opis[miejsce]}</small>
+				</div>
+			)}
+		</aside>
+	)
+}

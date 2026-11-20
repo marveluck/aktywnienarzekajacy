@@ -1,98 +1,280 @@
 ---
-import { KATEGORIE } from '../ustawienia';
+// Winieta strony. Na stronie głównej duża (jak tytuł gazety), na pozostałych kompaktowa.
+import { HASLO, MENU, pozycjaMenu } from '../ustawienia';
+import PrzelacznikMotywu from './PrzelacznikMotywu.astro';
 
 interface Props {
 	aktywna?: string;
+	duzy?: boolean;
 }
 
-const { aktywna } = Astro.props;
+const { aktywna, duzy = false } = Astro.props;
+const podswietlona = pozycjaMenu(aktywna);
 const linki = [
-	...KATEGORIE.map((k) => ({ href: `/${k.slug}/`, nazwa: k.nazwa, klucz: k.slug })),
+	...MENU.map((m) => ({ href: `/${m.slug}/`, nazwa: m.nazwa, klucz: m.slug })),
 	{ href: '/o-mnie/', nazwa: 'O co chodzi', klucz: 'o-mnie' },
 ];
+const dzis = new Date();
+const formatDaty: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
 ---
 
-<header class="naglowek">
-	<div class="szeroki naglowek__wnetrze">
-		<a class="znak" href="/" aria-label="aktywnie narzekający, strona główna">
-			<span class="znak__aktywnie">aktywnie</span>
-			<span class="znak__narzekajacy">narzekający</span>
-		</a>
-		<nav aria-label="Zakładki">
-			<ul class="menu">
-				{
-					linki.map((l) => (
-						<li>
-							<a href={l.href} aria-current={aktywna === l.klucz ? 'page' : undefined}>
-								{l.nazwa}
-							</a>
-						</li>
-					))
-				}
-			</ul>
-		</nav>
+<header class:list={['naglowek', duzy ? 'naglowek--duzy' : 'naglowek--maly']}>
+	{
+		duzy && (
+			<div class="szeroki pasek">
+				<time class="pasek__data" data-dzis datetime={dzis.toISOString().slice(0, 10)}>
+					{dzis.toLocaleDateString('pl-PL', formatDaty)}
+				</time>
+				<span class="pasek__opis">Polityka, wydarzenia, AI, kultura, sport</span>
+				<span class="pasek__prawo">
+					<PrzelacznikMotywu />
+					<a class="pasek__rss" href="/rss.xml">
+						RSS
+					</a>
+				</span>
+			</div>
+		)
+	}
+	<div class="szeroki winieta">
+		{
+			duzy ? (
+				<h1 class="winieta__tytul">
+					<a class="znak" href="/" aria-label="aktywnie narzekający, strona główna">
+						<span class="znak__aktywnie">aktywnie</span>
+						<span class="znak__narzekajacy">narzekający</span>
+					</a>
+				</h1>
+			) : (
+				<a class="znak" href="/" aria-label="aktywnie narzekający, strona główna">
+					<span class="znak__aktywnie">aktywnie</span>
+					<span class="znak__narzekajacy">narzekający</span>
+				</a>
+			)
+		}
+		{duzy && <p class="winieta__haslo">{HASLO}</p>}
+		{
+			!duzy && (
+				<>
+					<nav class="menu-obok" aria-label="Działy">
+						<ul class="menu">
+							{linki.map((l) => (
+								<li>
+									<a href={l.href} aria-current={podswietlona === l.klucz ? 'page' : undefined}>
+										{l.nazwa}
+									</a>
+								</li>
+							))}
+						</ul>
+					</nav>
+					<span class="winieta__motyw">
+						<PrzelacznikMotywu />
+					</span>
+				</>
+			)
+		}
 	</div>
+	{
+		duzy && (
+			<nav class="menu-pas" aria-label="Działy">
+				<ul class="szeroki menu">
+					{linki.map((l) => (
+						<li>
+							<a href={l.href}>{l.nazwa}</a>
+						</li>
+					))}
+				</ul>
+			</nav>
+		)
+	}
 </header>
+
+{
+	!duzy && (
+		<script is:inline>
+			// Na telefonie menu przewija się w bok: pokaż od razu dział, w którym jesteś.
+			document.querySelectorAll('.menu-obok').forEach((nav) => {
+				const a = nav.querySelector('[aria-current]');
+				if (a) nav.scrollLeft = a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2;
+			});
+		</script>
+	)
+}
+
+{
+	duzy && (
+		<script is:inline>
+			document.querySelectorAll('[data-dzis]').forEach((el) => {
+				const d = new Date();
+				el.textContent = d.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+				el.setAttribute('datetime', d.toISOString().slice(0, 10));
+			});
+		</script>
+	)
+}
 
 <style>
 	.naglowek {
-		border-bottom: 1px solid var(--kreska);
 		background: var(--tlo);
 	}
-	.naglowek__wnetrze {
+
+	/* Pasek nad winietą: data, opis, kolor strony, RSS */
+	.pasek {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.75rem 2rem;
-		padding-block: 1.1rem;
+		gap: 1rem;
+		padding-block: 0.55rem;
+		font-family: var(--font-sans);
+		font-size: 0.75rem;
+		color: var(--tusz-cichy);
 	}
-	.znak {
+	.pasek__data::first-letter {
+		text-transform: uppercase;
+	}
+	.pasek__prawo {
 		display: inline-flex;
-		align-items: baseline;
-		gap: 0.35em;
-		font-family: var(--font-serif);
-		font-size: 1.45rem;
-		line-height: 1;
-		color: var(--tusz);
-		text-decoration: none;
-		letter-spacing: -0.01em;
+		align-items: center;
+		gap: 1.1rem;
 	}
-	.znak__narzekajacy {
-		font-weight: 700;
+	.pasek__rss {
+		color: var(--tusz-cichy);
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.pasek__rss:hover {
 		color: var(--akcent);
 	}
+
+	/* Duża winieta (strona główna) */
+	.naglowek--duzy .winieta {
+		padding-block: 1.6rem 1.4rem;
+		border-top: 3px solid var(--kreska-mocna);
+		text-align: center;
+	}
+	.naglowek--duzy .znak {
+		position: relative;
+		flex-direction: column;
+		align-items: center;
+		gap: 0;
+	}
+	.naglowek--duzy .znak__aktywnie {
+		align-self: flex-start;
+		margin: 0 0 -0.1em 0.15em;
+		font-size: clamp(1.15rem, 3.2vw, 2.1rem);
+	}
+	.naglowek--duzy .znak__narzekajacy {
+		font-size: clamp(3.3rem, 14.5vw, 8.6rem);
+		line-height: 0.92;
+	}
+	.winieta__tytul {
+		margin: 0;
+		font: inherit;
+	}
+	.winieta__haslo {
+		margin: 0.9rem 0 0;
+		font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+		font-style: italic;
+		color: var(--tusz-cichy);
+	}
+
 	.menu {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 1.4rem;
+		gap: 0.25rem 1.5rem;
 		margin: 0;
 		padding: 0;
 		list-style: none;
 		font-family: var(--font-sans);
-		font-size: 0.95rem;
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		white-space: nowrap;
 	}
 	.menu a {
 		display: inline-block;
-		padding-block: 0.35rem;
-		color: var(--tusz-cichy);
+		padding-block: 0.7rem;
+		color: var(--tusz);
 		text-decoration: none;
-		border-bottom: 2px solid transparent;
+		border-bottom: 3px solid transparent;
 	}
 	.menu a:hover {
-		color: var(--tusz);
+		color: var(--akcent);
 	}
 	.menu a[aria-current='page'] {
-		color: var(--tusz);
-		border-bottom-color: var(--akcent);
-		font-weight: 600;
+		border-bottom-color: var(--akcent-tlo);
 	}
-	@media (max-width: 640px) {
-		.naglowek__wnetrze {
-			gap: 0.6rem;
+
+	/* Pas z menu pod dużą winietą: podwójna linia jak w gazecie */
+	.menu-pas {
+		border-top: 1px solid var(--kreska-mocna);
+		border-bottom: 3px double var(--kreska-mocna);
+	}
+	.menu-pas .menu {
+		justify-content: safe center;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	/* Kompaktowa winieta (pozostałe strony): znak, menu, kolor strony */
+	.naglowek--maly {
+		border-bottom: 3px double var(--kreska-mocna);
+	}
+	.naglowek--maly .winieta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 1.5rem;
+		padding-top: 0.9rem;
+	}
+	.naglowek--maly .znak {
+		margin-right: auto;
+		padding-bottom: 0.7rem;
+	}
+	.naglowek--maly .znak__aktywnie {
+		font-size: 1.05rem;
+	}
+	.naglowek--maly .znak__narzekajacy {
+		font-size: 1.75rem;
+	}
+	.menu-obok {
+		max-width: 100%;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.menu-obok .menu {
+		gap: 0.25rem 1.2rem;
+	}
+	.menu-obok .menu a {
+		padding-block: 0.5rem 0.75rem;
+	}
+	.winieta__motyw {
+		padding-bottom: 0.7rem;
+	}
+
+	/* Średnie ekrany: menu w osobnym rzędzie pod znakiem */
+	@media (max-width: 1100px) {
+		.menu-obok {
+			order: 3;
+			flex-basis: 100%;
 		}
-		.znak {
-			font-size: 1.3rem;
+		.naglowek--maly .znak,
+		.winieta__motyw {
+			padding-bottom: 0.25rem;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.pasek__opis {
+			display: none;
+		}
+		.naglowek--duzy .winieta {
+			padding-block: 1.1rem 1rem;
+		}
+		.naglowek--maly .winieta {
+			padding-top: 0.75rem;
+		}
+		.naglowek--maly .znak__narzekajacy {
+			font-size: 1.5rem;
 		}
 		.menu {
 			gap: 0.25rem 1.1rem;

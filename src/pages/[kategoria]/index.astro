@@ -1,57 +1,207 @@
 ---
-// Strona zakładki: /ai/, /polityka/, /swiat/
+// Strona działu (/polityka/, /ai/, /polska/…) albo grupy działów (/wydarzenia/ z zakładkami Polska i Świat).
 import KartaWpisu from '../../components/KartaWpisu.astro';
+import Reklama from '../../components/Reklama.astro';
 import Baza from '../../layouts/Baza.astro';
-import { pobierzWpisy } from '../../lib/wpisy';
-import { KATEGORIE } from '../../ustawienia';
+import { odmiana, pobierzWpisy } from '../../lib/wpisy';
+import { dzialyGrupy, grupa, GRUPY, KATEGORIE, MENU } from '../../ustawienia';
 
 export function getStaticPaths() {
-	return KATEGORIE.map((k) => ({ params: { kategoria: k.slug }, props: { k } }));
+	return [
+		...KATEGORIE.map((k) => ({ params: { kategoria: k.slug } })),
+		...GRUPY.map((g) => ({ params: { kategoria: g.slug } })),
+	];
 }
 
-const { k } = Astro.props;
-const wpisy = await pobierzWpisy(k.slug);
+const { kategoria: slug } = Astro.params;
+const k = KATEGORIE.find((x) => x.slug === slug);
+const g = k ? (k.grupa ? grupa(k.grupa) : undefined) : grupa(slug);
+const czyGrupa = !k;
+const dzial = (k ?? g)!;
+const zakladki = g ? dzialyGrupy(g.slug) : [];
+const slugi = czyGrupa ? zakladki.map((z) => z.slug) : [dzial.slug];
+const wpisy = (await pobierzWpisy()).filter((w) => slugi.includes(w.data.kategoria));
+const inne = MENU.filter((m) => m.slug !== (g?.slug ?? dzial.slug));
+const opisInnego = (s: string) => KATEGORIE.find((x) => x.slug === s)?.opis ?? grupa(s)?.opis ?? '';
 ---
 
-<Baza tytul={k.nazwa} opis={k.opis} aktywna={k.slug}>
-	<div class="waski">
-		<header class={`dzial dzial--${k.slug}`}>
-			<h1>{k.nazwa}</h1>
-			<p>{k.opis}</p>
-		</header>
-		{
-			wpisy.length > 0 ? (
-				wpisy.map((w) => <KartaWpisu wpis={w} pokazKategorie={false} />)
-			) : (
-				<p class="pusto">W tej zakładce nie ma jeszcze wpisów.</p>
-			)
-		}
+<Baza tytul={g && !czyGrupa ? `${dzial.nazwa} · ${g.nazwa}` : dzial.nazwa} opis={dzial.opis} aktywna={dzial.slug}>
+	<header class={`czolo dzial--${dzial.slug}`}>
+		<div class="szeroki">
+			<p class="czolo__dzial">
+				{g && !czyGrupa ? <a href={`/${g.slug}/`}>{g.nazwa}</a> : 'Dział'}
+			</p>
+			<h1 class="czolo__nazwa">{dzial.nazwa}</h1>
+			<p class="czolo__opis">{dzial.opis}</p>
+			{
+				g && (
+					<nav class="czolo__zakladki" aria-label={`Zakładki: ${g.nazwa}`}>
+						<a href={`/${g.slug}/`} aria-current={czyGrupa ? 'page' : undefined}>
+							Wszystko
+						</a>
+						{zakladki.map((z) => (
+							<a href={`/${z.slug}/`} class={`dzial--${z.slug}`} aria-current={z.slug === slug ? 'page' : undefined}>
+								{z.nazwa}
+							</a>
+						))}
+					</nav>
+				)
+			}
+			<p class="czolo__licznik">{wpisy.length > 0 ? odmiana(wpisy.length, 'wpis', 'wpisy', 'wpisów') : 'Jeszcze bez wpisów'}</p>
+		</div>
+	</header>
+
+	<div class="szeroki uklad">
+		<section aria-label={`Wpisy: ${dzial.nazwa}`}>
+			{
+				wpisy.length > 0 ? (
+					wpisy.map((w, i) => (
+						<>
+							<KartaWpisu wpis={w} wariant="lista" pokazKategorie={czyGrupa} />
+							{i === 3 && wpisy.length > 4 && <Reklama miejsce="poziom" />}
+						</>
+					))
+				) : (
+					<p class="pusto">Jeszcze nic. Narzekanie w przygotowaniu.</p>
+				)
+			}
+		</section>
+		<aside class="uklad__bok">
+			<h2 class="naglowek-sekcji">Inne działy</h2>
+			{
+				inne.map((x) => (
+					<a class={`inny dzial--${x.slug}`} href={`/${x.slug}/`}>
+						<span class="inny__nazwa">{x.nazwa}</span>
+						<span class="inny__opis">{opisInnego(x.slug)}</span>
+					</a>
+				))
+			}
+			<Reklama miejsce="bok" />
+		</aside>
 	</div>
 </Baza>
 
 <style>
-	.dzial {
-		padding-block: 3rem 1.5rem;
-		margin-bottom: 1rem;
-		border-bottom: 3px solid var(--kolor-kat);
+	.czolo {
+		padding-block: 2.5rem 2rem;
+		border-bottom: 6px solid var(--kolor-kat);
+		background: color-mix(in srgb, var(--kolor-kat) 7%, var(--tlo));
 	}
-	.dzial h1 {
-		margin: 0 0 0.5rem;
-		font-size: clamp(2.2rem, 6vw, 3.2rem);
-		line-height: 1.05;
-	}
-	.dzial p {
+	.czolo__dzial {
 		margin: 0;
-		font-size: 1.15rem;
+		font-family: var(--font-sans);
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
 		color: var(--tusz-cichy);
 	}
-	.dzial--ai {
-		--kolor-kat: var(--kat-ai);
+	.czolo__dzial a {
+		color: var(--tusz-cichy);
+		text-decoration: none;
 	}
-	.dzial--polityka {
-		--kolor-kat: var(--kat-polityka);
+	.czolo__dzial a::after {
+		content: ' ›';
 	}
-	.dzial--swiat {
-		--kolor-kat: var(--kat-swiat);
+	.czolo__dzial a:hover {
+		color: var(--tusz);
+	}
+	.czolo__nazwa {
+		margin: 0.2rem 0 0.75rem;
+		font-family: var(--font-display), Impact, sans-serif;
+		font-size: clamp(3.5rem, 11vw, 7rem);
+		font-weight: 400;
+		line-height: 0.95;
+		letter-spacing: 0.01em;
+		text-transform: uppercase;
+		color: var(--kolor-kat);
+	}
+	.czolo__opis {
+		max-width: 52ch;
+		margin: 0;
+		font-size: 1.2rem;
+		font-style: italic;
+		color: var(--tusz-cichy);
+	}
+	.czolo__zakladki {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-top: 1.25rem;
+		font-family: var(--font-sans);
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+	.czolo__zakladki a {
+		padding: 0.4rem 0.85rem;
+		border: 1.5px solid var(--tusz);
+		color: var(--tusz);
+		text-decoration: none;
+	}
+	.czolo__zakladki a:hover {
+		background: var(--tlo);
+	}
+	.czolo__zakladki a[aria-current='page'] {
+		background: var(--tusz);
+		color: var(--tlo);
+	}
+	.czolo__licznik {
+		margin: 1rem 0 0;
+		font-family: var(--font-sans);
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--tusz-cichy);
+	}
+
+	.uklad {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 18rem;
+		gap: 3.5rem;
+		padding-top: 1rem;
+	}
+	.uklad > section > :global(.karta:first-child) {
+		border-top: 0;
+	}
+	.uklad__bok {
+		padding-top: 1.4rem;
+	}
+	.inny {
+		display: grid;
+		gap: 0.2rem;
+		padding-block: 0.8rem;
+		border-bottom: 1px solid var(--kreska);
+		text-decoration: none;
+	}
+	.inny__nazwa {
+		font-family: var(--font-display), Impact, sans-serif;
+		font-size: 1.45rem;
+		line-height: 1.05;
+		text-transform: uppercase;
+		color: var(--kolor-kat);
+	}
+	.inny__opis {
+		font-size: 0.9rem;
+		line-height: 1.4;
+		color: var(--tusz-cichy);
+	}
+	.inny:hover .inny__nazwa {
+		color: var(--tusz);
+	}
+
+	@media (max-width: 900px) {
+		.uklad {
+			grid-template-columns: 1fr;
+			gap: 2rem;
+		}
+		.uklad__bok :global(.reklama) {
+			display: none;
+		}
+	}
+	@media (max-width: 640px) {
+		.czolo {
+			padding-block: 1.75rem 1.5rem;
+		}
 	}
 </style>

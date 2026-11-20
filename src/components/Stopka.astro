@@ -1,43 +1,121 @@
 ---
-import { AUTOR, HASLO, NAZWA } from '../ustawienia';
+import { AUTOR, HASLO, KATEGORIE } from '../ustawienia';
 
 const rok = new Date().getFullYear();
 ---
 
 <footer class="stopka">
-	<div class="szeroki stopka__wnetrze">
-		<p class="stopka__haslo">{HASLO}</p>
-		<p class="stopka__info">
-			© {rok} {NAZWA} · pisze {AUTOR} ·{' '}
-			<a href="/o-mnie/">O co chodzi</a> ·{' '}
-			<a href="/rss.xml">RSS</a>
-		</p>
+	<div class="szeroki stopka__gora">
+		<div class="stopka__marka">
+			<a class="znak" href="/" aria-label="aktywnie narzekający, strona główna">
+				<span class="znak__aktywnie">aktywnie</span>
+				<span class="znak__narzekajacy">narzekający</span>
+			</a>
+			<p class="stopka__haslo">{HASLO}</p>
+		</div>
+		<nav aria-label="Działy w stopce">
+			<p class="stopka__tytul">Działy</p>
+			<ul class="stopka__dzialy">
+				{
+					KATEGORIE.map((k) => (
+						<li>
+							<a href={`/${k.slug}/`}>{k.nazwa}</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+		<nav aria-label="O stronie">
+			<p class="stopka__tytul">Strona</p>
+			<ul>
+				<li><a href="/o-mnie/">O co chodzi</a></li>
+				<li><a href="/rss.xml">RSS</a></li>
+			</ul>
+		</nav>
+	</div>
+	<div class="szeroki stopka__dol">
+		<p>© {rok} · pisze {AUTOR}</p>
+		<p>Źródła pod każdym tekstem. Opinie podpisane jako opinie.</p>
 	</div>
 </footer>
 
 <style>
 	.stopka {
 		margin-top: 5rem;
-		border-top: 1px solid var(--kreska);
-		background: var(--tlo-wnek);
+		background: var(--stopka-tlo);
+		color: var(--stopka-tusz);
+		border-top: 6px solid var(--akcent-tlo);
 	}
-	.stopka__wnetrze {
-		padding-block: 2rem 3rem;
+	.stopka__gora {
+		display: grid;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1fr);
+		gap: 2rem;
+		padding-block: 2.75rem 2rem;
+	}
+	.stopka .znak {
+		color: var(--stopka-tusz);
+	}
+	.stopka .znak__aktywnie {
+		font-size: 1.25rem;
+	}
+	.stopka .znak__narzekajacy {
+		font-size: 2.3rem;
 	}
 	.stopka__haslo {
-		margin: 0 0 0.5rem;
-		font-family: var(--font-serif);
+		margin: 0.75rem 0 0;
 		font-style: italic;
-		font-size: 1.1rem;
-		color: var(--tusz);
+		color: var(--stopka-cichy);
 	}
-	.stopka__info {
-		margin: 0;
+	.stopka__tytul {
+		margin: 0 0 0.6rem;
 		font-family: var(--font-sans);
-		font-size: 0.875rem;
-		color: var(--tusz-cichy);
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--stopka-cichy);
 	}
-	.stopka__info a {
-		color: inherit;
+	.stopka ul {
+		display: grid;
+		gap: 0.35rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-family: var(--font-sans);
+		font-size: 0.95rem;
+	}
+	.stopka nav a {
+		color: var(--stopka-tusz);
+		text-decoration: none;
+	}
+	.stopka nav a:hover {
+		text-decoration: underline;
+		text-decoration-color: var(--akcent-tlo);
+	}
+	.stopka__dzialy {
+		grid-template-columns: repeat(2, max-content);
+		column-gap: 2rem;
+	}
+	.stopka__dol {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.25rem 2rem;
+		padding-block: 1rem 2rem;
+		border-top: 1px solid color-mix(in srgb, var(--stopka-tusz) 18%, transparent);
+		font-family: var(--font-sans);
+		font-size: 0.8rem;
+		color: var(--stopka-cichy);
+	}
+	.stopka__dol p {
+		margin: 0;
+	}
+	@media (max-width: 720px) {
+		.stopka__gora {
+			grid-template-columns: 1fr 1fr;
+		}
+		.stopka__marka {
+			grid-column: 1 / -1;
+		}
 	}
 </style>

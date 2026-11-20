@@ -12,7 +12,7 @@ Prywatny blog publicystyczny Mateusza. To osobny projekt: nie ma nic wspólnego 
 
 Plik `src/content/wpisy/<adres-wpisu>.md`. Pola we frontmatterze (schemat w `src/content.config.ts`, ściąga w `szablony/wzor-wpisu.md`):
 
-- `tytul`, `zajawka`, `data` (RRRR-MM-DD), `kategoria` (`ai` | `polityka` | `swiat`), `szkic` (true = ukryty na stronie)
+- `tytul`, `zajawka`, `data` (RRRR-MM-DD), `kategoria` (`polityka` | `polska` | `swiat` | `ai` | `kultura` | `showbiznes` | `sport`; `polska` i `swiat` to grupa Wydarzenia), `szkic` (true = ukryty na stronie)
 - `interesy`: lista `{kto, mowi, zyskuje}`, od 2 do 5 stron
 - `moj_interes`: jedno zdanie albo „brak”
 - `zrodla`: lista `{tytul, wydawca, url}`
@@ -28,6 +28,17 @@ Treść ma cztery rozdziały: `## Co się stało`, `## Co mówi każda strona`, 
 4. Nie obiecujesz zasięgów ani przychodów z reklam bez danych.
 5. Nie dodajesz skryptów śledzących, ciasteczek ani zewnętrznych fontów bez pytania (RODO). Fonty są pobierane przy budowaniu i serwowane z naszej domeny.
 6. Commit i push robisz tylko na prośbę Mateusza. Push na `main` publikuje stronę (Cloudflare Pages buduje ją automatycznie).
+
+## Wygląd
+
+Styl gazety: winieta „aktywnie NARZEKAJĄCY” (Anton), tekst i tytuły w Newsreader (grubości 400, 600 i 800), etykiety w Inter. Kolory są w `src/styles/global.css` (jasny i ciemny motyw).
+
+- `src/components/MapaInteresow.astro`: znak rozpoznawczy strony, czyli strony sprawy (A, B, C…) z liniami zbiegającymi się w „środku”. Wariant `pelna` jest pod tytułem wpisu, `mini` na listach.
+- `src/lib/rozdzialy.mjs`: wtyczka do procesora Markdown (Sätteri, domyślny w Astro 7), która opakowuje każdy rozdział `## …` w `<section data-rozdzial="…">`. Style wyróżniają `gdzie-lezy-srodek` (żółte tło) i `moje-narzekanie` (podpis „Opinia autora”).
+- Działy i grupy (Wydarzenia → Polska, Świat) są w `src/ustawienia.ts`. Kolory działów: `--kat-<slug>` w `global.css`.
+- Motywy: papier (domyślny), biały z żółtymi akcentami i ciemny, przełączane kółkami w nagłówku (`PrzelacznikMotywu.astro`, atrybut `data-theme` na `<html>`, wybór zapisany w `localStorage` na prośbę czytelnika). W białym motywie żółty jest tylko tłem i linią (`--akcent-tlo`), a tekst akcentu jest czarny (`--akcent`), bo żółty tekst na białym byłby nieczytelny.
+- Reklamy: `REKLAMY` w `src/ustawienia.ts` (domyślnie wyłączone) i komponent `src/components/Reklama.astro`. Na telefonie zostaje jedna reklama w kolumnie, żeby nie stały dwie pod rząd. Etykieta nad reklamą to „Reklama” (AdSense dopuszcza tylko neutralne podpisy).
+- Nie uruchamiaj `npx astro check`, bo próbuje doinstalować pakiet. Test to `npm run build`.
 
 ## Komendy
 

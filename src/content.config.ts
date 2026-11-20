@@ -15,7 +15,7 @@ const wpisy = defineCollection({
 		zajawka: z.string(),
 		data: z.coerce.date(),
 		aktualizacja: z.preprocess(pusteNaBrak, z.coerce.date().optional()),
-		kategoria: z.enum(['ai', 'polityka', 'swiat']),
+		kategoria: z.enum(['polityka', 'polska', 'swiat', 'ai', 'kultura', 'showbiznes', 'sport']),
 		szkic: z.boolean().default(false),
 		okladka: z.preprocess(pusteNaBrak, z.string().optional()),
 		okladka_opis: z.preprocess(pusteNaBrak, z.string().optional()),

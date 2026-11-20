@@ -1,11 +1,13 @@
 ---
 interface Props {
 	data: Date;
+	krotka?: boolean;
 }
 
-const { data } = Astro.props;
+const { data, krotka = false } = Astro.props;
+const format: Intl.DateTimeFormatOptions = krotka
+	? { day: 'numeric', month: 'short', year: 'numeric' }
+	: { day: 'numeric', month: 'long', year: 'numeric' };
 ---
 
-<time datetime={data.toISOString().slice(0, 10)}>
-	{data.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' })}
-</time>
+<time datetime={data.toISOString().slice(0, 10)}>{data.toLocaleDateString('pl-PL', format)}</time>

@@ -2,6 +2,7 @@
 // Strona „O co chodzi”. Treść edytujesz w src/content/strony/o-mnie.md (albo w panelu).
 import { getEntry, render } from 'astro:content';
 import Baza from '../layouts/Baza.astro';
+import { AUTOR, HASLO } from '../ustawienia';
 
 const strona = await getEntry('strony', 'o-mnie');
 if (!strona) throw new Error('Brak pliku src/content/strony/o-mnie.md');
@@ -10,8 +11,13 @@ const { Content } = await render(strona);
 
 <Baza tytul={strona.data.tytul} opis={strona.data.opis} aktywna="o-mnie">
 	<article class="waski strona">
-		<h1>{strona.data.tytul}</h1>
-		<div class="tresc">
+		<header class="strona__glowa">
+			<p class="kicker">Od autora</p>
+			<h1>{strona.data.tytul}</h1>
+			<p class="strona__haslo">{HASLO}</p>
+			<p class="strona__podpis">Pisze <strong>{AUTOR}</strong></p>
+		</header>
+		<div class="tresc tresc--inicjal">
 			<Content />
 		</div>
 	</article>
@@ -19,11 +25,33 @@ const { Content } = await render(strona);
 
 <style>
 	.strona {
-		padding-top: 3rem;
+		padding-top: 2.75rem;
+	}
+	.strona__glowa {
+		margin-bottom: 2.25rem;
 	}
 	.strona h1 {
-		margin: 0 0 1.5rem;
-		font-size: clamp(2.2rem, 6vw, 3.2rem);
-		line-height: 1.05;
+		margin: 0.6rem 0 0.75rem;
+		font-size: clamp(2.4rem, 6.5vw, 4rem);
+		font-weight: 800;
+		line-height: 1.02;
+		letter-spacing: -0.025em;
+	}
+	.strona__haslo {
+		margin: 0 0 1.25rem;
+		font-size: 1.3rem;
+		font-style: italic;
+		color: var(--tusz-cichy);
+	}
+	.strona__podpis {
+		margin: 0;
+		padding-top: 0.7rem;
+		border-top: 1px solid var(--kreska-mocna);
+		font-family: var(--font-sans);
+		font-size: 0.82rem;
+		color: var(--tusz-cichy);
+	}
+	.strona__podpis strong {
+		color: var(--tusz);
 	}
 </style>
