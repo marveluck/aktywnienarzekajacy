@@ -1,0 +1,46 @@
+---
+// Polityka prywatności. Treść: src/content/strony/polityka-prywatnosci.md.
+// Część o reklamach (polityka-prywatnosci-reklamy.md) pokazuje się tylko przy włączonych reklamach,
+// więc dopóki ich nie ma, na stronie nie ma też nic o reklamach.
+import { getEntry, render } from 'astro:content';
+import Baza from '../layouts/Baza.astro';
+import { REKLAMY } from '../ustawienia';
+
+const strona = await getEntry('strony', 'polityka-prywatnosci');
+if (!strona) throw new Error('Brak pliku src/content/strony/polityka-prywatnosci.md');
+const { Content } = await render(strona);
+
+const reklamy = REKLAMY.wlaczone && REKLAMY.klient !== '' ? await getEntry('strony', 'polityka-prywatnosci-reklamy') : undefined;
+const Reklamy = reklamy ? (await render(reklamy)).Content : undefined;
+---
+
+<Baza tytul={strona.data.tytul} opis={strona.data.opis}>
+	<article class="waski strona">
+		<header class="strona__glowa">
+			<p class="kicker">Dokument</p>
+			<h1>{strona.data.tytul}</h1>
+		</header>
+		<div class="tresc">
+			<Content />
+			{Reklamy && <Reklamy />}
+		</div>
+	</article>
+</Baza>
+
+<style>
+	.strona {
+		padding-top: 2.75rem;
+	}
+	.strona__glowa {
+		margin-bottom: 2.25rem;
+		padding-bottom: 1rem;
+		border-bottom: 1px solid var(--kreska-mocna);
+	}
+	.strona h1 {
+		margin: 0.6rem 0 0;
+		font-size: clamp(2.2rem, 6vw, 3.4rem);
+		font-weight: 800;
+		line-height: 1.02;
+		letter-spacing: -0.025em;
+	}
+</style>

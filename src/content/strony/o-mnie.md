@@ -27,4 +27,4 @@ Teksty powstają z pomocą AI: szuka i porządkuje źródła, pisze pierwszą we
 
 ## Kontakt
 
-Uwagi, poprawki i brakujące strony sprawy są mile widziane. Adres kontaktowy pojawi się tu wkrótce.
+Uwagi, poprawki i brakujące strony sprawy są mile widziane. Napisz na kontakt@aktywnienarzekajacy.pl.

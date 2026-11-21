@@ -20,6 +20,7 @@ Czas: kroki 1–4 robisz raz, łącznie ok. 1,5–2 h. Potem dodanie wpisu w pan
 |---|---|
 | Wpisy (jeden plik to jeden wpis) | `src/content/wpisy/` |
 | Strona „O co chodzi” | `src/content/strony/o-mnie.md` |
+| Polityka prywatności (część o reklamach pokazuje się sama po ich włączeniu) | `src/content/strony/polityka-prywatnosci.md` i `polityka-prywatnosci-reklamy.md` |
 | Nazwa, hasło, działy i ich opisy, reklamy | `src/ustawienia.ts` |
 | Kolory strony (papier, biały, ciemny) i działów | `src/styles/global.css` |
 | Ściąga z układem wpisu | `szablony/wzor-wpisu.md` |
@@ -143,7 +144,7 @@ Otwórz Claude Code w folderze `~/Documents/aktywnienarzekajacy` i napisz na prz
 
 Kiedy strona będzie działać na własnej domenie i będzie miała kilkanaście własnych wpisów (Google nie podaje progu), potrzebne będą:
 
-1. **Polityka prywatności** i **baner zgód**. W UE AdSense wymaga platformy zgód (CMP) certyfikowanej przez Google. AdSense ma własną, darmową, w sekcji „Prywatność i wiadomości”.
+1. **Polityka prywatności** i **baner zgód**. Polityka jest na stronie `/polityka-prywatnosci/` (uzupełnij miejsca z ✏️). Część o reklamach Google pojawi się w niej sama po włączeniu reklam. W UE AdSense wymaga platformy zgód (CMP) certyfikowanej przez Google. AdSense ma własną, darmową, w sekcji „Prywatność i wiadomości”.
 2. **Włączenie reklam na stronie.** Miejsca na reklamy są już w projekcie, ale wyłączone: na stronie nic się nie pokazuje i nie ładuje się żaden skrypt reklamowy. Na Twoim komputerze (`npm run dev`) widać je jako szare ramki „Tu będzie reklama”. Są trzy: kolumna boczna, pasek na całą szerokość i reklama w tekście przed rozdziałem „Gdzie leży środek”. Włączasz je w `src/ustawienia.ts` w bloku `REKLAMY`: wpisujesz identyfikator wydawcy (`ca-pub-…`) i identyfikatory jednostek z AdSense, potem `wlaczone: true`. Plik `/ads.txt` utworzy się wtedy sam. Miejsce bez identyfikatora zostaje puste, więc możesz zacząć np. od jednej reklamy. To ok. 15 minut pracy z Claude'em.
 3. **Podatki:** przychód z AdSense przy JDG z VAT to usługa dla Google Ireland, więc w grę wchodzą m.in. VAT-UE i miejsce świadczenia usługi. Zanim złożysz wniosek, ustal z księgową, jak to rozliczać.
 4. Na stronie nie piszemy o reklamach (decyzja z 20.11.2026). Jeśli zmienisz zdanie, powiedz Claude'owi, a dopisze to w „O co chodzi”.
