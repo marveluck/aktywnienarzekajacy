@@ -23,7 +23,8 @@ Czas: kroki 1–4 robisz raz, łącznie ok. 1,5–2 h. Potem dodanie wpisu w pan
 | Nazwa, hasło, działy i ich opisy, reklamy | `src/ustawienia.ts` |
 | Kolory strony (papier, biały, ciemny) i działów | `src/styles/global.css` |
 | Ściąga z układem wpisu | `szablony/wzor-wpisu.md` |
-| Obrazki | `public/media/` |
+| Zdjęcia do wpisów (wolne licencje) | `public/media/zdjecia/` |
+| Własne okładki wpisów (generator `node narzedzia/okladki.mjs`) | `public/media/okladki/` |
 | Konfiguracja panelu edycji | `.pages.yml` |
 
 Wpis `wzor-tak-wyglada-wpis.md` to przykład. Ma ustawiony szkic, więc widać go tylko na Twoim komputerze. Możesz go usunąć, kiedy już nie będzie potrzebny.
@@ -113,6 +114,7 @@ Panel działa w przeglądarce, także na telefonie.
    - **Treść**
    - **Mój interes w tej sprawie**
    - **Źródła**
+   - **Obrazek u góry** (opcjonalnie): tylko zdjęcie na wolnej licencji (Wikimedia Commons, Openverse: CC0, CC BY, CC BY-SA), z autorem, licencją i adresem strony zdjęcia. Bez zdjęcia wpis i tak ma własną okładkę do udostępnień, gdy Claude uruchomi generator okładek.
 4. Treść pisz w czterech rozdziałach: *Co się stało*, *Co mówi każda strona*, *Gdzie leży środek*, *Moje narzekanie*. Nagłówki wpisuj dokładnie tak (jako „Nagłówek 2”). Strona sama je ponumeruje, „Gdzie leży środek” zaznaczy na żółto, a „Moje narzekanie” podpisze jako opinię autora.
 5. Zostaw zaznaczone pole **Szkic** i kliknij **Zapisz**. Wpis jest zapisany, ale nikt go jeszcze nie widzi.
 6. Gdy tekst jest gotowy, odznacz **Szkic** i zapisz ponownie. Po 1–2 minutach wpis jest na stronie.

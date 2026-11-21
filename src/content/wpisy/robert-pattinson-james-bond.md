@@ -11,6 +11,11 @@ w_skrocie:
   - "40-letni Robert Pattinson będzie siódmym aktorem w roli Jamesa Bonda. Według TheWrap zdjęcia próbne mieli też Callum Turner, Josh O’Connor i Jack Lowden."
   - "Według komunikatu Amazona w marcu 2025 roku Amazon MGM Studios zamknęło wspólne przedsięwzięcie z Barbarą Broccoli i Michaelem G. Wilsonem, które daje studiu kontrolę twórczą nad prawami do Bonda."
   - "Komunikat Amazon MGM Studios nie podaje tytułu ani daty premiery nowego filmu o Bondzie, a według Euronews film zobaczymy najwcześniej w drugiej połowie 2028 roku."
+okladka: "/media/zdjecia/robert-pattinson-james-bond.jpg"
+okladka_opis: "Robert Pattinson na premierze filmu „Woda dla słoni” w 2011 roku."
+okladka_autor: "Eva Rinaldi"
+okladka_licencja: "CC BY-SA 2.0"
+okladka_zrodlo: "https://www.flickr.com/photos/58820009@N05/5693461358"
 interesy:
   - kto: "Amazon MGM Studios"
     mowi: "To przełomowy moment dla studia, a Pattinson ma zakres, magnetyczną obecność na ekranie i cichą intensywność. Jeff Bezos mówi, że sam brał udział w wyborze."

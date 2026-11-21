@@ -10,6 +10,11 @@ w_skrocie:
   - "Po porażce Polski 1:2 z Rumunią w Lidze Narodów kibice zgłaszali pretensje prezesowi PZPN Cezaremu Kuleszy na lotnisku w Bukareszcie."
   - "Kulesza odpowiedział: „Ale my gramy?”."
   - "Pojawiła się policja, ale interwencja nie była potrzebna. Nagranie trafiło do mediów społecznościowych."
+okladka: "/media/zdjecia/kulesza-kontra-kibice-kto-wypuscil-nagranie.jpg"
+okladka_opis: "Cezary Kulesza w 2021 roku."
+okladka_autor: "Cezary Kulesza"
+okladka_licencja: "CC0"
+okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=148066433"
 interesy:
   - kto: "Cezary Kulesza i władze PZPN"
     mowi: "Ale my gramy?"

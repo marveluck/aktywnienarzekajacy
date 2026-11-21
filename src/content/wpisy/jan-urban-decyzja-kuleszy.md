@@ -11,6 +11,11 @@ w_skrocie:
   - "Selekcjoner Jan Urban ma kontrakt do końca eliminacji Euro 2028, a losowanie grup tych eliminacji odbędzie się 6 grudnia 2026 roku."
   - "Według Eurosportu z 18 listopada 2026 roku liderzy kadry Piotr Zieliński, Sebastian Szymański i Jan Bednarek po meczu ze Szwecją poparli selekcjonera Jana Urbana."
   - "W rozmowie opublikowanej przez WP SportoweFakty 18 listopada 2026 roku prezes PZPN Cezary Kulesza powiedział, że jeszcze nie rozmawiał z Janem Urbanem, i nie zagwarantował, że decyzję ogłosi przed losowaniem."
+okladka: "/media/zdjecia/jan-urban-decyzja-kuleszy.jpg"
+okladka_opis: "Jan Urban w 2025 roku."
+okladka_autor: "Polski Związek Piłki Nożnej"
+okladka_licencja: "CC0"
+okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=170154503"
 interesy:
   - kto: "Cezary Kulesza, prezes PZPN"
     mowi: "„Nawet jeszcze nie rozmawiałem z Janem Urbanem”. Nie chce decydować pod wpływem emocji, związek czeka na analizę pracy trenera."

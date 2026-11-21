@@ -10,6 +10,11 @@ w_skrocie:
   - "12 listopada 2026 roku Jensen Huang zrezygnował z funkcji prezesa Nvidii i z miejsca w zarządzie."
   - "Pełniącą obowiązki prezesa została dyrektor finansowa Colette Kress."
   - "Według NBC memo administracji USA o relacji Huanga z kobietą wiązaną z chińskim wywiadem krążyło od wiosny, a media opisały je na początku listopada."
+okladka: "/media/zdjecia/dlaczego-memo-o-szefie-nvidii-wyszlo-teraz.jpg"
+okladka_opis: "Jensen Huang w 2023 roku."
+okladka_autor: "Biuro Prezydenta Tajwanu"
+okladka_licencja: "CC BY 2.0"
+okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=148923909"
 interesy:
   - kto: "Jensen Huang"
     mowi: "Przyznał się do zdrady małżeńskiej i przeprosił rodzinę oraz pracowników."

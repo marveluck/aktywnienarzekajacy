@@ -10,6 +10,11 @@ w_skrocie:
   - "Najwięcej nominacji do Grammy 2027, 11, ma brytyjska wokalistka RAYE, w tym w kategoriach album, nagranie i piosenka roku."
   - "Harry Styles, który zgłosił album „Kiss All the Time. Disco, Occasionally”, nie dostał żadnej nominacji do Grammy 2027, a Noah Kahan ma jedną, za najlepszy współczesny album folkowy."
   - "Stella Lefty, której singiel „Boston” doszedł do 2. miejsca listy Billboard Hot 100, nie dostała nominacji do Grammy 2027."
+okladka: "/media/zdjecia/grammy-2027-nominacje-pominieci.jpg"
+okladka_opis: "RAYE na koncercie w Kingston upon Thames."
+okladka_autor: "Drew de F Fawkes"
+okladka_licencja: "CC BY 2.0"
+okladka_zrodlo: "https://www.flickr.com/photos/157106216@N08/52668582126"
 interesy:
   - kto: "Recording Academy"
     mowi: "Gratuluje nominowanym. Na krytykę pominiętych w otwartych źródłach nie odpowiada."

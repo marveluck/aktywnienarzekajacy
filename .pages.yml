@@ -131,6 +131,17 @@ content:
       - name: okladka_opis
         label: Opis obrazka
         type: string
+      - name: okladka_autor
+        label: Autor zdjęcia
+        type: string
+        description: "Tylko zdjęcia na wolnej licencji (Wikimedia Commons, Openverse). Bez zdjęć z portali i agencji."
+      - name: okladka_licencja
+        label: Licencja zdjęcia
+        type: string
+        description: "Np. CC BY-SA 2.0, CC BY 4.0, CC0. Bez NC i ND."
+      - name: okladka_zrodlo
+        label: Strona zdjęcia (adres)
+        type: string
       - name: aktualizacja
         label: Data aktualizacji (gdy poprawiasz opublikowany wpis)
         type: date

@@ -8,6 +8,7 @@ import MapaInteresow from '../components/MapaInteresow.astro';
 import Reklama from '../components/Reklama.astro';
 import Zrodla from '../components/Zrodla.astro';
 import { naAdres } from '../lib/rozdzialy.mjs';
+import { adresLicencji, obrazWpisu, wymiaryPliku } from '../lib/okladki';
 import { daneWpisu } from '../lib/seo';
 import { adresWpisu, minutyCzytania, odmiana, type Wpis } from '../lib/wpisy';
 import { AUTOR, kategoria as dzialWpisu } from '../ustawienia';
@@ -22,7 +23,12 @@ interface Props {
 const { wpis, naglowki, powiazane } = Astro.props;
 const { tytul, zajawka, data, aktualizacja, kategoria, szkic, okladka, okladka_opis, interesy, moj_interes, zrodla } =
 	wpis.data;
-const { tytul_seo, opis_seo, w_skrocie } = wpis.data;
+const { tytul_seo, opis_seo, w_skrocie, okladka_autor, okladka_licencja, okladka_zrodlo } = wpis.data;
+const obraz = obrazWpisu(wpis);
+const licencja = adresLicencji(okladka_licencja);
+// Pionowe zdjęcie (portret) pokazujemy w naturalnych proporcjach, poziome na całą szerokość.
+const wymiary = await wymiaryPliku(okladka);
+const pionowa = wymiary ? wymiary[1] > wymiary[0] : false;
 const maSrodek = naglowki.some((h) => naAdres(h.text) === 'gdzie-lezy-srodek');
 const dane = daneWpisu(wpis, adresWpisu(wpis));
 ---
@@ -30,8 +36,9 @@ const dane = daneWpisu(wpis, adresWpisu(wpis));
 <Baza
 	tytul={tytul_seo ?? tytul}
 	opis={opis_seo ?? zajawka}
-	obraz={okladka}
-	obrazOpis={okladka_opis}
+	obraz={obraz?.src}
+	obrazOpis={obraz?.opis}
+	obrazWymiary={obraz?.wymiary}
 	typ="article"
 	aktywna={kategoria}
 	artykul={{ opublikowano: data, zmieniono: aktualizacja, dzial: dzialWpisu(kategoria)?.nazwa }}
@@ -70,9 +77,36 @@ const dane = daneWpisu(wpis, adresWpisu(wpis));
 
 		{
 			okladka && (
-				<figure class="szeroki wpis__okladka">
-					<img src={okladka} alt={okladka_opis ?? ''} loading="eager" />
-					{okladka_opis && <figcaption>{okladka_opis}</figcaption>}
+				<figure class:list={['szeroki', 'wpis__okladka', { 'wpis__okladka--pionowa': pionowa }]}>
+					<img src={okladka} alt={okladka_opis ?? ''} width={wymiary?.[0]} height={wymiary?.[1]} loading="eager" />
+					{(okladka_opis || okladka_autor) && (
+						<figcaption>
+							{okladka_opis}
+							{okladka_autor && (
+								<span class="wpis__fot">
+									{okladka_opis && ' '}Fot. {okladka_autor}
+									{okladka_licencja && (
+										<>
+											{', '}
+											{licencja ? (
+												<a href={licencja} rel="license">
+													{okladka_licencja}
+												</a>
+											) : (
+												okladka_licencja
+											)}
+										</>
+									)}
+									{okladka_zrodlo && (
+										<>
+											{', '}
+											<a href={okladka_zrodlo}>źródło</a>
+										</>
+									)}
+								</span>
+							)}
+						</figcaption>
+					)}
 				</figure>
 			)
 		}
@@ -292,8 +326,20 @@ const dane = daneWpisu(wpis, adresWpisu(wpis));
 	.wpis__okladka img {
 		display: block;
 		width: 100%;
+		height: auto;
 		max-height: 34rem;
 		object-fit: cover;
+		object-position: 50% 15%;
+	}
+	.wpis__okladka--pionowa img {
+		width: auto;
+		max-width: 100%;
+		max-height: 30rem;
+		margin-inline: auto;
+		object-fit: contain;
+	}
+	.wpis__okladka--pionowa figcaption {
+		text-align: center;
 	}
 	.wpis__okladka figcaption {
 		margin-top: 0.5rem;

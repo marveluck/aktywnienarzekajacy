@@ -10,6 +10,11 @@ w_skrocie:
   - "17 listopada 2026 roku Sejm odrzucił konstruktywne wotum nieufności wobec rządu Donalda Tuska."
   - "Za wnioskiem głosowało 200 posłów, a przeciw 242. Potrzeba było co najmniej 231 głosów."
   - "Wniosek złożył klub Rozwój Plus Mateusza Morawieckiego, a na premiera zaproponował Marka Jurka."
+okladka: "/media/zdjecia/wotum-nieufnosci-bez-szans.jpg"
+okladka_opis: "Sala posiedzeń Sejmu we wrześniu 2024 roku."
+okladka_autor: "Marek Mróz"
+okladka_licencja: "CC BY 4.0"
+okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=152299467"
 interesy:
   - kto: "Rozwój Plus i Mateusz Morawiecki"
     mowi: "Dość duopolu. Rząd zaostrza konflikt i nie radzi sobie z gospodarką."

@@ -11,6 +11,11 @@ w_skrocie:
   - "20 listopada 2026 roku prezydent Karol Nawrocki odwołał z rządu minister funduszy i polityki regionalnej Katarzynę Pełczyńską-Nałęcz, a na jej miejsce powołał Agnieszkę Bartol, dotychczasową przedstawicielkę Polski przy UE."
   - "17 listopada 2026 roku szef Kancelarii Prezydenta Zbigniew Bogucki powiedział w Sejmie: „Nie ma terminu dla decyzji pana prezydenta”. Niespełna dwie godziny później rzecznik prezydenta Rafał Leśkiewicz napisał na X, że prezydent dokona zmian w rządzie w piątek o 11."
   - "Art. 161 Konstytucji stanowi, że prezydent „na wniosek Prezesa Rady Ministrów, dokonuje zmian w składzie Rady Ministrów”, ale nie podaje terminu."
+okladka: "/media/zdjecia/domanski-wicepremierem-po-miesiacu.jpg"
+okladka_opis: "Andrzej Domański w 2024 roku."
+okladka_autor: "Kancelaria Prezesa Rady Ministrów"
+okladka_licencja: "CC BY 3.0 PL"
+okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=148747485"
 interesy:
   - kto: "Prezydent Karol Nawrocki i jego Kancelaria"
     mowi: "Decyzja należy do prezydenta i nie ma dla niej terminu (Bogucki). Według money.pl zwłokę oficjalnie tłumaczono nadmiarem obowiązków, a Bogucki wiązał ją ze sporem o Trybunał Konstytucyjny."

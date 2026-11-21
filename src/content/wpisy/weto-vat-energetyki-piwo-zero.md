@@ -10,6 +10,11 @@ w_skrocie:
   - "18 listopada 2026 roku prezydent Karol Nawrocki zawetował podwyżkę VAT na energetyki i bezalkoholowe odpowiedniki alkoholu."
   - "Stawka miała wzrosnąć z 5 do 23 proc., a w gastronomii z 8 do 23 proc."
   - "Według prawo.pl budżet miał zyskać prawie 1,3 mld zł w 2027 roku i prawie 15,8 mld zł w ciągu dekady."
+okladka: "/media/zdjecia/weto-vat-energetyki-piwo-zero.jpg"
+okladka_opis: "Karol Nawrocki w 2022 roku."
+okladka_autor: "Kancelaria Prezesa Rady Ministrów"
+okladka_licencja: "CC BY 3.0 PL"
+okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=158776219"
 interesy:
   - kto: "Zwolennicy ustawy (większość sejmowa)"
     mowi: "Ustawa miała zlikwidować preferencyjną stawkę dla energetyków i napojów 0,0."

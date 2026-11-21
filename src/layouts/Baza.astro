@@ -10,19 +10,20 @@ interface Props {
 	obraz?: string;
 	typ?: 'website' | 'article';
 	obrazOpis?: string;
+	obrazWymiary?: [number, number];
 	aktywna?: string;
 	duzyNaglowek?: boolean;
 	artykul?: { opublikowano: Date; zmieniono?: Date; dzial?: string };
 	dane?: unknown[];
 }
 
-const { tytul, opis, obraz, obrazOpis, typ, aktywna, duzyNaglowek = false, artykul, dane } = Astro.props;
+const { tytul, opis, obraz, obrazOpis, obrazWymiary, typ, aktywna, duzyNaglowek = false, artykul, dane } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="pl">
 	<head>
-		<Glowa tytul={tytul} opis={opis} obraz={obraz} obrazOpis={obrazOpis} typ={typ} artykul={artykul} dane={dane} />
+		<Glowa tytul={tytul} opis={opis} obraz={obraz} obrazOpis={obrazOpis} obrazWymiary={obrazWymiary} typ={typ} artykul={artykul} dane={dane} />
 		<slot name="head" />
 	</head>
 	<body>

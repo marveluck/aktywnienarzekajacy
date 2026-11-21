@@ -10,6 +10,11 @@ w_skrocie:
   - "10 listopada 2026 roku Michel Houellebecq usłyszał we Francji zarzut współudziału w nawoływaniu do dyskryminacji, nienawiści lub przemocy."
   - "Chodzi o jego słowa o muzułmanach z wywiadu opublikowanego w listopadzie 2022 roku w piśmie „Front Populaire”."
   - "Sprawa toczy się ze skargi Związku Meczetów Francji. Wielki Meczet w Paryżu wycofał swoją skargę w 2023 roku."
+okladka: "/media/zdjecia/houellebecq-zarzut-po-czterech-latach.jpg"
+okladka_opis: "Michel Houellebecq w 2016 roku."
+okladka_autor: "Fronteiras do Pensamento"
+okladka_licencja: "CC BY-SA 2.0"
+okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=73137382"
 interesy:
   - kto: "Michel Houellebecq i jego adwokaci"
     mowi: "To wolność opinii i słowa. W wywiadzie nie było wezwania do czynu."

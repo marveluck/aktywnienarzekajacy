@@ -4,6 +4,7 @@ import { adresWpisu, minutyCzytania, odmiana, type Wpis } from '../lib/wpisy';
 import Data from './Data.astro';
 import Etykieta from './Etykieta.astro';
 import MapaInteresow from './MapaInteresow.astro';
+import { obrazWpisu } from '../lib/okladki';
 
 interface Props {
 	wpis: Wpis;
@@ -12,8 +13,9 @@ interface Props {
 }
 
 const { wpis, wariant = 'lista', pokazKategorie = true } = Astro.props;
-const { tytul, zajawka, data, kategoria, szkic, interesy, zrodla, okladka, okladka_opis } = wpis.data;
+const { tytul, zajawka, data, kategoria, szkic, interesy, zrodla } = wpis.data;
 const adres = adresWpisu(wpis);
+const obraz = wariant === 'czolowka' ? obrazWpisu(wpis) : undefined;
 const liczby = [
 	interesy.length > 0 ? `${odmiana(interesy.length, 'strona', 'strony', 'stron')} sprawy` : null,
 	zrodla.length > 0 ? odmiana(zrodla.length, 'źródło', 'źródła', 'źródeł') : null,
@@ -24,9 +26,9 @@ const liczby = [
 {
 	wariant === 'czolowka' && (
 		<article class="karta karta--czolowka">
-			{okladka && (
+			{obraz && (
 				<a class="karta__okladka" href={adres} tabindex="-1" aria-hidden="true">
-					<img src={okladka} alt={okladka_opis ?? ''} loading="eager" />
+					<img src={obraz.src} alt={obraz.opis} width={obraz.wymiary?.[0]} height={obraz.wymiary?.[1]} loading="eager" />
 				</a>
 			)}
 			<p class="meta">
@@ -122,6 +124,7 @@ const liczby = [
 		width: 100%;
 		aspect-ratio: 16 / 9;
 		object-fit: cover;
+		object-position: 50% 15%;
 	}
 	.karta--czolowka .karta__tytul {
 		font-size: clamp(2.1rem, 4.6vw, 3.7rem);

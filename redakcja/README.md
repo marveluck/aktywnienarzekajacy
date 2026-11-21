@@ -21,9 +21,9 @@ Agenci są opisani w `.claude/agents/` (reporter, redaktor, weryfikator, seo-geo
 
 1. `git pull --ff-only origin main` przed zmianami.
 2. We wpisach, które Mateusz kazał opublikować, ustaw `szkic: false`. W treści nie może być „✏️”.
-3. `npm run build` przechodzi bez błędów (nigdy `npx astro check`).
+3. `node narzedzia/okladki.mjs` (własne okładki, także dla nowych wpisów), potem `npm run build` bez błędów (nigdy `npx astro check`).
 4. W `dist/wpisy/<adres>/index.html` jest `application/ld+json` z `NewsArticle`, a wpis jest w `dist/news-sitemap.xml`.
-5. `git add` tylko tych wpisów i pliku tematów. Commit po polsku, potem `git push origin main`.
+5. `git add` tylko tych wpisów, ich okładek (`public/media/okladki/<adres>.png`), ewentualnych zdjęć zatwierdzonych przez Mateusza i pliku tematów. Commit po polsku, potem `git push origin main`.
 6. Poczekaj, aż check „Cloudflare Pages” zakończy się sukcesem (`gh api repos/marveluck/aktywnienarzekajacy/commits/<sha>/check-runs`).
 7. Sprawdź na żywo: adres wpisu zwraca 200, a strona główna i dział pokazują nowy wpis.
 8. W tabeli tematów ustaw „opublikowany” i adres. Podaj Mateuszowi linki.

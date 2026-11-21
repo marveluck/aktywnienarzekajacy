@@ -24,6 +24,10 @@ const wpisy = defineCollection({
 		w_skrocie: lista(z.string()),
 		okladka: z.preprocess(pusteNaBrak, z.string().optional()),
 		okladka_opis: z.preprocess(pusteNaBrak, z.string().optional()),
+		// Podpis zdjęcia na wolnej licencji: autor, licencja (np. „CC BY-SA 2.0”, „CC0”) i strona, z której pochodzi.
+		okladka_autor: z.preprocess(pusteNaBrak, z.string().optional()),
+		okladka_licencja: z.preprocess(pusteNaBrak, z.string().optional()),
+		okladka_zrodlo: z.preprocess(pusteNaBrak, z.string().url().optional()),
 		interesy: lista(
 			z.object({
 				kto: z.string(),

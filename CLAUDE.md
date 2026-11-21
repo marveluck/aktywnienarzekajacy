@@ -16,7 +16,7 @@ Plik `src/content/wpisy/<adres-wpisu>.md`. Pola we frontmatterze (schemat w `src
 - `interesy`: lista `{kto, mowi, zyskuje}`, od 2 do 5 stron
 - `moj_interes`: jedno zdanie albo „brak”
 - `zrodla`: lista `{tytul, wydawca, url}`
-- opcjonalnie `okladka` (`/media/plik.jpg`, plik w `public/media/`), `okladka_opis`, `aktualizacja`
+- opcjonalnie zdjęcie: `okladka` (`/media/zdjecia/<adres>.jpg`), `okladka_opis`, `okladka_autor`, `okladka_licencja`, `okladka_zrodlo` (adres strony zdjęcia); opcjonalnie `aktualizacja`
 - SEO/GEO (opcjonalnie): `tytul_seo` (do 60 znaków), `opis_seo` (120–155 znaków), `w_skrocie` (2–4 fakty z datą albo liczbą, widoczne nad mapą interesów)
 
 Treść ma cztery rozdziały: `## Co się stało`, `## Co mówi każda strona`, `## Gdzie leży środek`, `## Moje narzekanie`.
@@ -47,6 +47,14 @@ Styl gazety: winieta „aktywnie NARZEKAJĄCY” (Anton), tekst i tytuły w News
 - Mateusz akceptuje tematy około 9:30. Wtedy piszesz szkice (`szkic: true`) i sprawdzasz każde zdanie ze źródłami. Publikujesz (`szkic: false`, commit tylko tych plików, push) wyłącznie po jego „publikuj” dla wskazanych wpisów.
 - `## Moje narzekanie` to konstruktywne narzekanie redakcji na SPOSÓB PRZEKAZU, nie na strony sporu. Wskazuje, gdzie źródła podają za pewnik coś, co jest domysłem, przeciekiem, oskarżeniem, prognozą albo deklaracją jednej strony. Narzeka na brak domniemania niewinności, anonimowe źródła bez zastrzeżeń, nagłówki mocniejsze niż treść, pominiętą drugą stronę i brak danych. Każdy zarzut opiera się na konkretnym przykładzie: krótki cytat (do 15 słów) z nazwą wydawcy, który jest na liście źródeł. Kończy się tym, czego czytelnik powinien wymagać albo na co uważać. Nie wyraża poglądów politycznych Mateusza i nie rozstrzyga, kto ma rację. (Decyzja Mateusza z 21.11.2026: strona ma bardziej narzekać, konstruktywnie.) `moj_interes` piszesz tylko słowami Mateusza. Jeśli ich nie ma, pomijasz go.
 - Pion redakcji: reporter → redaktor → weryfikator → seo-geo → redaktor → wydawca. Opis kolejności i lista kontrolna wydawcy są w `redakcja/README.md`, agenci w `.claude/agents/`. Każdy wpis przechodzi przez wszystkie kroki.
+
+## Grafiki
+
+- **Własna okładka** dla każdego wpisu: `node narzedzia/okladki.mjs` (macOS) tworzy `public/media/okladki/<adres>.png` z działem i stronami sprawy. Strona używa jej do udostępnień, w JSON-LD i w czołówce, gdy wpis nie ma zdjęcia. Na samym wpisie jej nie pokazuje, bo jest tam mapa interesów.
+- **Zdjęcia** tylko na wolnej licencji: CC0, domena publiczna, CC BY, CC BY-SA (bez NC i ND), z Wikimedia Commons albo Openverse. Nigdy z portali, agencji (PAP, Reuters, Getty), Instagrama ani z Google Grafiki. Autora i licencję sprawdzasz na stronie pliku (dla Commons przez API). Podpis to „Fot. autor, licencja (link), źródło”.
+- Każde pobranie zdjęcia wymaga zgody Mateusza: przed pobraniem podajesz nazwę pliku, źródło, autora, licencję i rozmiar. Pobierasz do osobnego folderu w scratchpadzie, potem zmniejszasz do 1280 px (sharp) do `public/media/zdjecia/`.
+- Bez zdjęcia, gdy pasowałoby tylko zdjęcie z innego wydarzenia (wprowadzałoby w błąd) albo gdy nie ma wolnego. Nie generujemy fotorealistycznych obrazów prawdziwych ludzi.
+- Zdjęcie osoby, której dotyczy zarzut, tylko neutralne (portret, wystąpienie), bez kontekstu sugerującego winę.
 
 ## SEO i GEO: co robi strona sama
 
