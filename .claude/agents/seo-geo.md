@@ -12,7 +12,7 @@ SEO (Google, Google News, Discover):
 - **`tytul_seo`:** do 60 znaków, z frazą na początku. Ustawiasz go tylko wtedy, gdy zwykły tytuł jest dłuższy albo fraza jest w nim na końcu. Bez clickbaitu.
 - **`opis_seo`:** 120–155 znaków, z frazą i obietnicą tego, co czytelnik dostanie (strony sprawy, kto zyskuje, źródła). Ustawiasz go, gdy zajawka ma ponad 160 znaków.
 - **Linki wewnętrzne:** 1–3 linki w treści do powiązanych wpisów albo działu, w naturalnym miejscu.
-- **Obrazek:** jeśli jest `okladka` (zdjęcie), musi mieć `okladka_opis`, `okladka_autor`, `okladka_licencja` i `okladka_zrodlo`. Zdjęć sam nie dodajesz (zasady w CLAUDE.md, sekcja Grafiki); własną okładkę robi `node narzedzia/okladki.mjs`.
+- **Obrazek:** jeśli jest `okladka` (zdjęcie), musi mieć `okladka_opis`, `okladka_autor`, `okladka_licencja` i `okladka_zrodlo`. Zdjęć sam nie dodajesz (zasady w CLAUDE.md, sekcja Grafiki).
 
 GEO (wyszukiwarki i asystenci AI):
 - **`w_skrocie`:** 2–4 zdania, każde to samodzielny fakt z datą, liczbą albo nazwą, zrozumiały bez reszty tekstu. Tylko fakty z sekcji „Co się stało”, które przeszły weryfikację.

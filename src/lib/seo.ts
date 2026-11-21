@@ -1,7 +1,6 @@
 // Dane strukturalne (JSON-LD) i stałe SEO/GEO. Google i wyszukiwarki AI czytają je, żeby zrozumieć,
 // czym jest strona, kto ją wydaje, kiedy powstał tekst i na jakich źródłach się opiera.
 import { AUTOR, NAZWA, OPIS, grupa, kategoria } from '../ustawienia';
-import { karta } from './okladki';
 import type { Wpis } from './wpisy';
 
 export const SITE = 'https://aktywnienarzekajacy.pl';
@@ -83,10 +82,7 @@ export function daneWpisu(wpis: Wpis, adres: string) {
 		articleSection: k?.nazwa,
 		url: abs(adres),
 		mainEntityOfPage: abs(adres),
-		image: (() => {
-			const obrazy = [d.okladka, karta(wpis)].filter((o): o is string => Boolean(o));
-			return (obrazy.length > 0 ? obrazy : [OBRAZEK_DOMYSLNY]).map(abs);
-		})(),
+		image: [abs(d.okladka ?? OBRAZEK_DOMYSLNY)],
 		author: { '@type': 'Person', name: AUTOR, url: abs('/o-mnie/') },
 		publisher: wydawca,
 		isPartOf: { '@id': `${SITE}/#strona` },

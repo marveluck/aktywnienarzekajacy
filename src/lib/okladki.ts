@@ -1,21 +1,11 @@
-// Obrazki wpisu.
-// 1. Zdjęcie: pole `okladka` z autorem, licencją i źródłem. Stoi na górze wpisu z podpisem.
-//    Tylko na wolnej licencji (CC0, domena publiczna, CC BY, CC BY-SA), nigdy z portali ani agencji.
-// 2. Własna okładka z generatora (node narzedzia/okladki.mjs): public/media/okladki/<adres>.png.
-//    Pokazuje dział i strony sprawy. Używana do udostępnień i w czołówce, gdy wpis nie ma zdjęcia.
-//    Na samym wpisie jej nie wyświetlamy, bo pod tytułem jest już pełna mapa interesów.
+// Zdjęcie wpisu: pole `okladka` z autorem, licencją i źródłem. Stoi na górze wpisu z podpisem,
+// w czołówce i przy udostępnianiu. Tylko na wolnej licencji (CC0, domena publiczna, CC BY, CC BY-SA),
+// nigdy z portali ani agencji. Wpis bez zdjęcia nie ma grafiki (decyzja Mateusza z 21.11.2026),
+// a przy udostępnianiu dostaje domyślny obrazek strony.
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import type { Wpis } from './wpisy';
-
-export const WYMIARY_KARTY: [number, number] = [1200, 675];
-
-/** Adres własnej okładki, jeśli generator ją utworzył. */
-export function karta(wpis: Wpis): string | undefined {
-	const sciezka = `/media/okladki/${wpis.id}.png`;
-	return existsSync(join(process.cwd(), 'public', sciezka)) ? sciezka : undefined;
-}
 
 export interface ObrazWpisu {
 	src: string;
@@ -23,14 +13,10 @@ export interface ObrazWpisu {
 	wymiary?: [number, number];
 }
 
-/** Obrazek do udostępnień i czołówki: zdjęcie, a bez niego własna okładka. */
+/** Zdjęcie wpisu do czołówki i udostępnień, jeśli wpis je ma. */
 export function obrazWpisu(wpis: Wpis): ObrazWpisu | undefined {
 	const d = wpis.data;
-	if (d.okladka) return { src: d.okladka, opis: d.okladka_opis ?? d.tytul };
-	const k = karta(wpis);
-	if (!k) return undefined;
-	const kto = d.interesy.map((i) => i.kto).join('; ');
-	return { src: k, opis: `Mapa interesów: ${kto}. Gdzie leży środek?`, wymiary: WYMIARY_KARTY };
+	return d.okladka ? { src: d.okladka, opis: d.okladka_opis ?? d.tytul } : undefined;
 }
 
 /** Wymiary obrazka z public/ (szerokość, wysokość), odczytane przy budowaniu strony. */
