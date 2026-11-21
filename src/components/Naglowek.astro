@@ -76,13 +76,15 @@ const formatDaty: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric'
 	{
 		duzy && (
 			<nav class="menu-pas" aria-label="Działy">
-				<ul class="szeroki menu">
-					{linki.map((l) => (
-						<li>
-							<a href={l.href}>{l.nazwa}</a>
-						</li>
-					))}
-				</ul>
+				<div class="menu-pas__przewijanie">
+					<ul class="menu">
+						{linki.map((l) => (
+							<li>
+								<a href={l.href}>{l.nazwa}</a>
+							</li>
+						))}
+					</ul>
+				</div>
 			</nav>
 		)
 	}
@@ -209,10 +211,15 @@ const formatDaty: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric'
 		border-top: 1px solid var(--kreska-mocna);
 		border-bottom: 3px double var(--kreska-mocna);
 	}
-	.menu-pas .menu {
-		justify-content: safe center;
+	/* Wyśrodkowane, gdy się mieści; na wąskim ekranie przewijane w bok od lewej krawędzi. */
+	.menu-pas__przewijanie {
 		overflow-x: auto;
 		scrollbar-width: none;
+	}
+	.menu-pas .menu {
+		width: max-content;
+		margin-inline: auto;
+		padding-inline: var(--margines);
 	}
 
 	/* Kompaktowa winieta (pozostałe strony): znak, menu, kolor strony */
