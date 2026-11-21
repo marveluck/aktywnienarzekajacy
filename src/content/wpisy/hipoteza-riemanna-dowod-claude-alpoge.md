@@ -60,8 +60,6 @@ zrodla:
     url: "https://github.com/Deicyde/riemann-hypothesis"
 ---
 
-> **Konflikt interesów.** Ten tekst powstał z pomocą Claude'a, modelu firmy Anthropic. To pracownik Anthropic ogłosił dowód, a według niego Claude miał w nim udział. Fakty o weryfikacji opieramy na źródłach spoza firmy, słowa Alpögego i Anthropic podajemy jako ich deklaracje, a ocenę zostawiamy matematykom.
-
 ## Co się stało
 
 20 listopada 2026 roku Levent Alpöge, matematyk zatrudniony w Anthropic, opublikował na swojej stronie czterostronicową notkę. Pisze w niej: „Wierzę, że razem z Claude'em odkryłem dowód hipotezy Riemanna” (tłum. red.). Twierdzi też, że ta sama metoda rozstrzyga uogólnioną hipotezę Riemanna (GRH). Hipoteza z 1859 roku dotyczy zer funkcji dzeta i rozkładu liczb pierwszych, a Instytut Matematyczny Claya wyznaczył za jej dowód nagrodę 1 mln dolarów.

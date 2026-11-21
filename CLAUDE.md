@@ -53,6 +53,7 @@ Styl gazety: winieta „aktywnie NARZEKAJĄCY” (Anton), tekst i tytuły w News
 - **Własna okładka** dla każdego wpisu: `node narzedzia/okladki.mjs` (macOS) tworzy `public/media/okladki/<adres>.png` z działem i stronami sprawy. Strona używa jej do udostępnień, w JSON-LD i w czołówce, gdy wpis nie ma zdjęcia. Na samym wpisie jej nie pokazuje, bo jest tam mapa interesów.
 - **Zdjęcia** tylko na wolnej licencji: CC0, domena publiczna, CC BY, CC BY-SA (bez NC i ND), z Wikimedia Commons albo Openverse. Nigdy z portali, agencji (PAP, Reuters, Getty), Instagrama ani z Google Grafiki. Autora i licencję sprawdzasz na stronie pliku (dla Commons przez API). Podpis to „Fot. autor, licencja (link), źródło”.
 - Każde pobranie zdjęcia wymaga zgody Mateusza: przed pobraniem podajesz nazwę pliku, źródło, autora, licencję i rozmiar. Pobierasz do osobnego folderu w scratchpadzie, potem zmniejszasz do 1280 px (sharp) do `public/media/zdjecia/`.
+- Pionowe zdjęcie (portret) strona pokazuje sama w naturalnej wielkości na środku pasa, a boki wypełnia rozmyta kopia tego samego zdjęcia (CSS, plik się nie zmienia). Nie rozszerzamy tła przez AI.
 - Bez zdjęcia, gdy pasowałoby tylko zdjęcie z innego wydarzenia (wprowadzałoby w błąd) albo gdy nie ma wolnego. Nie generujemy fotorealistycznych obrazów prawdziwych ludzi.
 - Zdjęcie osoby, której dotyczy zarzut, tylko neutralne (portret, wystąpienie), bez kontekstu sugerującego winę.
 

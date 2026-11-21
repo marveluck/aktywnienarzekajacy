@@ -4,7 +4,7 @@ import { adresWpisu, minutyCzytania, odmiana, type Wpis } from '../lib/wpisy';
 import Data from './Data.astro';
 import Etykieta from './Etykieta.astro';
 import MapaInteresow from './MapaInteresow.astro';
-import { obrazWpisu } from '../lib/okladki';
+import { obrazWpisu, wymiaryPliku } from '../lib/okladki';
 
 interface Props {
 	wpis: Wpis;
@@ -16,6 +16,9 @@ const { wpis, wariant = 'lista', pokazKategorie = true } = Astro.props;
 const { tytul, zajawka, data, kategoria, szkic, interesy, zrodla } = wpis.data;
 const adres = adresWpisu(wpis);
 const obraz = wariant === 'czolowka' ? obrazWpisu(wpis) : undefined;
+const wymiary = obraz ? (obraz.wymiary ?? (await wymiaryPliku(obraz.src))) : undefined;
+// Portret w polu 16:9: w naturalnych proporcjach, boki wypełnia rozmyta kopia zdjęcia.
+const pionowa = wymiary ? wymiary[1] > wymiary[0] : false;
 const liczby = [
 	interesy.length > 0 ? `${odmiana(interesy.length, 'strona', 'strony', 'stron')} sprawy` : null,
 	zrodla.length > 0 ? odmiana(zrodla.length, 'źródło', 'źródła', 'źródeł') : null,
@@ -27,8 +30,14 @@ const liczby = [
 	wariant === 'czolowka' && (
 		<article class="karta karta--czolowka">
 			{obraz && (
-				<a class="karta__okladka" href={adres} tabindex="-1" aria-hidden="true">
-					<img src={obraz.src} alt={obraz.opis} width={obraz.wymiary?.[0]} height={obraz.wymiary?.[1]} loading="eager" />
+				<a
+					class:list={['karta__okladka', { 'karta__okladka--pionowa': pionowa }]}
+					href={adres}
+					tabindex="-1"
+					aria-hidden="true"
+					style={pionowa ? `--tlo: url('${obraz.src}')` : undefined}
+				>
+					<img src={obraz.src} alt={obraz.opis} width={wymiary?.[0]} height={wymiary?.[1]} loading="eager" />
 				</a>
 			)}
 			<p class="meta">
@@ -125,6 +134,29 @@ const liczby = [
 		aspect-ratio: 16 / 9;
 		object-fit: cover;
 		object-position: 50% 15%;
+	}
+	.karta__okladka--pionowa {
+		position: relative;
+		display: flex;
+		justify-content: center;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		isolation: isolate;
+		background: var(--tusz);
+	}
+	.karta__okladka--pionowa::before {
+		content: '';
+		position: absolute;
+		inset: -3rem;
+		z-index: -1;
+		background: var(--tlo) center / cover no-repeat;
+		filter: blur(28px) saturate(1.1) brightness(0.85);
+	}
+	.karta__okladka--pionowa img {
+		width: auto;
+		height: 100%;
+		aspect-ratio: auto;
+		object-fit: contain;
 	}
 	.karta--czolowka .karta__tytul {
 		font-size: clamp(2.1rem, 4.6vw, 3.7rem);

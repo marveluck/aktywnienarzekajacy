@@ -26,7 +26,8 @@ const { tytul, zajawka, data, aktualizacja, kategoria, szkic, okladka, okladka_o
 const { tytul_seo, opis_seo, w_skrocie, okladka_autor, okladka_licencja, okladka_zrodlo } = wpis.data;
 const obraz = obrazWpisu(wpis);
 const licencja = adresLicencji(okladka_licencja);
-// Pionowe zdjęcie (portret) pokazujemy w naturalnych proporcjach, poziome na całą szerokość.
+// Poziome zdjęcie stoi na całą szerokość. Pionowe (portret) w naturalnej wielkości na środku pasa,
+// a boki wypełnia rozmyta kopia tego samego zdjęcia (tylko wyświetlanie, plik się nie zmienia).
 const wymiary = await wymiaryPliku(okladka);
 const pionowa = wymiary ? wymiary[1] > wymiary[0] : false;
 const maSrodek = naglowki.some((h) => naAdres(h.text) === 'gdzie-lezy-srodek');
@@ -78,7 +79,9 @@ const dane = daneWpisu(wpis, adresWpisu(wpis));
 		{
 			okladka && (
 				<figure class:list={['szeroki', 'wpis__okladka', { 'wpis__okladka--pionowa': pionowa }]}>
-					<img src={okladka} alt={okladka_opis ?? ''} width={wymiary?.[0]} height={wymiary?.[1]} loading="eager" />
+					<div class="wpis__okladka-ramka" style={pionowa ? `--tlo: url('${okladka}')` : undefined}>
+						<img src={okladka} alt={okladka_opis ?? ''} width={wymiary?.[0]} height={wymiary?.[1]} loading="eager" />
+					</div>
 					{(okladka_opis || okladka_autor) && (
 						<figcaption>
 							{okladka_opis}
@@ -331,15 +334,29 @@ const dane = daneWpisu(wpis, adresWpisu(wpis));
 		object-fit: cover;
 		object-position: 50% 15%;
 	}
+	.wpis__okladka--pionowa .wpis__okladka-ramka {
+		position: relative;
+		display: flex;
+		justify-content: center;
+		overflow: hidden;
+		isolation: isolate;
+		background: var(--tusz);
+	}
+	.wpis__okladka--pionowa .wpis__okladka-ramka::before {
+		content: '';
+		position: absolute;
+		inset: -3rem;
+		z-index: -1;
+		background: var(--tlo) center / cover no-repeat;
+		filter: blur(28px) saturate(1.1) brightness(0.85);
+	}
 	.wpis__okladka--pionowa img {
 		width: auto;
 		max-width: 100%;
-		max-height: 30rem;
-		margin-inline: auto;
+		height: auto;
+		max-height: 34rem;
 		object-fit: contain;
-	}
-	.wpis__okladka--pionowa figcaption {
-		text-align: center;
+		box-shadow: 0 0 2.5rem rgb(0 0 0 / 0.25);
 	}
 	.wpis__okladka figcaption {
 		margin-top: 0.5rem;
