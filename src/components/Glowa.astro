@@ -19,8 +19,9 @@ interface Props {
 }
 
 const { tytul, opis, obraz, obrazOpis, obrazWymiary, typ = 'website', artykul, dane = [] } = Astro.props;
-// Wpisy bez dopisku z nazwą strony: tytuł mieści się w wynikach Google, a nazwę strony Google bierze z danych WebSite.
-const pelnyTytul = tytul === NAZWA || typ === 'article' ? tytul : `${tytul} · ${NAZWA}`;
+// Tytuły bez dopisku z nazwą strony (decyzja Mateusza z 22.11.2026). Google i tak pokazuje nazwę strony
+// osobno nad adresem, bierze ją z danych WebSite.
+const pelnyTytul = tytul;
 const obrazek = new URL(obraz ?? OBRAZEK_DOMYSLNY, Astro.site);
 const domyslny = !obraz;
 const wymiary = domyslny ? [1200, 630] : obrazWymiary;

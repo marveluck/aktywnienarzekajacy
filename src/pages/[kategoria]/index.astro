@@ -27,7 +27,7 @@ const opisInnego = (s: string) => KATEGORIE.find((x) => x.slug === s)?.opis ?? g
 ---
 
 <Baza
-	tytul={g && !czyGrupa ? `${dzial.nazwa} · ${g.nazwa}` : dzial.nazwa}
+	tytul={dzial.tytul_seo ?? (g && !czyGrupa ? `${dzial.nazwa} · ${g.nazwa}` : dzial.nazwa)}
 	opis={dzial.opis}
 	aktywna={dzial.slug}
 	dane={daneDzialu(dzial.slug, dzial.nazwa, dzial.opis)}

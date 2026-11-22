@@ -11,41 +11,50 @@ export const AUTOR = 'Mateusz';
 // 3) opcja w polu `kategoria` w pliku .pages.yml (panel edycji),
 // 4) kolor `--kat-<slug>` i klasy w src/styles/global.css.
 // `grupa` łączy działy pod wspólną zakładką w menu (np. Wydarzenia → Polska, Świat).
+// `tytul_seo` to tytuł strony działu w Google i w karcie przeglądarki (do 60 znaków, fraza na początku,
+// bez nazwy strony). Zaproponował go dział SEO 22.11.2026.
 export const KATEGORIE: readonly Kategoria[] = [
 	{
 		slug: 'polityka',
+		tytul_seo: 'Polska polityka: spory z kilku stron, fakty i źródła',
 		nazwa: 'Polityka',
 		opis: 'Polska polityka z kilku stron naraz. Co mówią strony sporu i na czym każda z nich zyskuje.',
 	},
 	{
 		slug: 'polska',
+		tytul_seo: 'Wydarzenia w Polsce bez jednej słusznej wersji',
 		nazwa: 'Polska',
 		grupa: 'wydarzenia',
 		opis: 'Wydarzenia z kraju bez jednej słusznej wersji. Co się stało, kto o tym opowiada i co z tego ma.',
 	},
 	{
 		slug: 'swiat',
+		tytul_seo: 'Wydarzenia ze świata: co mówi każda strona i skąd to wiemy',
 		nazwa: 'Świat',
 		grupa: 'wydarzenia',
 		opis: 'Wydarzenia ze świata bez jednego słusznego przekazu. Interesy państw, firm i mediów, które o nich opowiadają.',
 	},
 	{
 		slug: 'ai',
+		tytul_seo: 'AI: sztuczna inteligencja bez zachwytów i straszenia',
 		nazwa: 'AI',
 		opis: 'Sztuczna inteligencja bez zachwytów i bez straszenia. Kto sprzedaje, kto traci, kto pisze o tym, bo mu się to opłaca.',
 	},
 	{
 		slug: 'kultura',
+		tytul_seo: 'Kultura: spory o filmy, książki i muzykę z kilku stron',
 		nazwa: 'Kultura',
 		opis: 'Filmy, książki, muzyka i spory wokół nich. Kto nagradza, kto krytykuje i kto na tym zarabia.',
 	},
 	{
 		slug: 'showbiznes',
+		tytul_seo: 'Showbiznes: gwiazdy i afery, fakty oddzielone od plotek',
 		nazwa: 'Showbiznes',
 		opis: 'Gwiazdy, afery i budowanie wizerunku. Kto robi szum i komu się to opłaca.',
 	},
 	{
 		slug: 'sport',
+		tytul_seo: 'Sport: transfery, pieniądze i spory poza boiskiem',
 		nazwa: 'Sport',
 		opis: 'Wyniki, transfery i pieniądze w tle. Kto wygrywa na boisku, a kto poza nim.',
 	},
@@ -55,6 +64,7 @@ export const KATEGORIE: readonly Kategoria[] = [
 export const GRUPY: readonly Grupa[] = [
 	{
 		slug: 'wydarzenia',
+		tytul_seo: 'Wydarzenia w Polsce i na świecie: sprawy z kilku stron',
 		nazwa: 'Wydarzenia',
 		opis: 'Co się dzieje w Polsce i na świecie. Kilka stron każdej sprawy i interesy tych, którzy o niej mówią.',
 	},
@@ -70,6 +80,7 @@ export const MENU = KATEGORIE.reduce<{ slug: string; nazwa: string }[]>((menu, k
 export interface Kategoria {
 	slug: string;
 	nazwa: string;
+	tytul_seo?: string;
 	opis: string;
 	grupa?: string;
 }
@@ -77,6 +88,7 @@ export interface Kategoria {
 export interface Grupa {
 	slug: string;
 	nazwa: string;
+	tytul_seo?: string;
 	opis: string;
 }
 
