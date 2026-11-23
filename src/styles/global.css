@@ -513,27 +513,33 @@ a.etykieta:hover {
 	border-top: 0;
 }
 
-/* „Moje narzekanie”: wyraźnie podpisane jako opinia */
+/* Opinia autora: ostatni rozdział z własnym tytułem (klasę dodaje src/lib/rozdzialy.mjs).
+   Spokojny podpis „Moim zdaniem” zamiast plakietki i bez numeru (decyzja Mateusza z 23.11.2026). */
+/* [data-rozdzial='moje-narzekanie'] zostaje jako zapas dla starych wpisów, gdyby budowanie
+   wzięło ich treść z pamięci podręcznej sprzed dodania klasy. */
+.tresc .rozdzial--opinia,
 .tresc [data-rozdzial='moje-narzekanie'] {
-	position: relative;
 	padding-left: 1.4rem;
-	border-left: 4px solid var(--akcent-tlo);
+	border-left: 3px solid var(--akcent);
 }
+.tresc .rozdzial--opinia::before,
 .tresc [data-rozdzial='moje-narzekanie']::before {
-	content: 'Opinia autora';
+	content: 'Moim zdaniem';
 	display: block;
-	margin-bottom: 0.4rem;
+	margin-bottom: 0.3rem;
 	font-family: var(--font-sans), system-ui, sans-serif;
-	font-size: 0.7rem;
-	font-weight: 700;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
-	color: var(--akcent);
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: var(--tusz-cichy);
 }
+.tresc .rozdzial--opinia > h2,
 .tresc [data-rozdzial='moje-narzekanie'] > h2 {
 	border-top: 0;
 	padding-top: 0;
-	font-style: italic;
+}
+.tresc .rozdzial--opinia > h2::before,
+.tresc [data-rozdzial='moje-narzekanie'] > h2::before {
+	content: none;
 }
 
 /* Inicjał: pierwsza litera tekstu duża i czerwona */
@@ -602,12 +608,6 @@ a.etykieta:hover {
 	background: linear-gradient(transparent 52%, var(--akcent-tlo) 52% 94%, transparent 94%);
 }
 :root[data-theme='bialy'] .kicker {
-	display: inline-block;
-	padding: 0.15em 0.45em;
-	background: var(--akcent-tlo);
-	color: var(--na-zakreslaczu);
-}
-:root[data-theme='bialy'] .tresc [data-rozdzial='moje-narzekanie']::before {
 	display: inline-block;
 	padding: 0.15em 0.45em;
 	background: var(--akcent-tlo);

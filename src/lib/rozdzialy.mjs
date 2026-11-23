@@ -1,6 +1,7 @@
 // Dzieli treść wpisu na rozdziały według nagłówków „## …”.
 // Każdy rozdział dostaje <section class="rozdzial" data-rozdzial="…">, np. data-rozdzial="gdzie-lezy-srodek",
-// dzięki czemu wygląd (global.css) może wyróżnić „środek” i podpisać „Moje narzekanie” jako opinię.
+// dzięki czemu wygląd (global.css) może wyróżnić „środek”, a ostatni rozdział z własnym tytułem
+// (klasa rozdzial--opinia) podpisać jako opinię.
 // Jeśli wtyczka kiedyś przestanie działać, strona dalej się zbuduje, tylko bez tych wyróżnień.
 
 /** Zamienia tekst na adres bez polskich znaków: „Gdzie leży środek” → „gdzie-lezy-srodek”. */
@@ -13,6 +14,9 @@ export function naAdres(tekst) {
 		.replace(/[^a-z0-9]+/g, '-')
 		.replace(/^-|-$/g, '');
 }
+
+/** Rozdziały o stałych tytułach. Każdy inny tytuł na końcu wpisu oznacza opinię autora. */
+const STALE = new Set(['co-sie-stalo', 'co-mowi-kazda-strona', 'gdzie-lezy-srodek']);
 
 /** Wtyczka dla procesora Markdown Sätteri (domyślnego w Astro 7). */
 export const wtyczkaRozdzialy = {
@@ -35,6 +39,11 @@ export const wtyczkaRozdzialy = {
 			} else {
 				wynik.push(wezel);
 			}
+		}
+		// Ostatni rozdział z własnym tytułem (nie jednym ze stałych) to opinia autora,
+		// np. „Moje narzekanie” albo tytuł-pytanie pisany pod konkretną sprawę.
+		if (rozdzial && !STALE.has(rozdzial.properties.dataRozdzial)) {
+			rozdzial.properties.className.push('rozdzial--opinia');
 		}
 		if (rozdzial) ctx.setField(korzen, 'children', wynik);
 	},
