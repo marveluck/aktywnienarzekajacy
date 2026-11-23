@@ -19,7 +19,7 @@ Plik `src/content/wpisy/<adres-wpisu>.md`. Pola we frontmatterze (schemat w `src
 - opcjonalnie zdjęcie: `okladka` (`/media/zdjecia/<adres>.jpg`), `okladka_opis`, `okladka_autor`, `okladka_licencja`, `okladka_zrodlo` (adres strony zdjęcia); opcjonalnie `aktualizacja`
 - SEO/GEO (opcjonalnie): `tytul_seo` (do 60 znaków), `opis_seo` (120–155 znaków), `w_skrocie` (2–4 fakty z datą albo liczbą, widoczne nad mapą interesów)
 
-Treść ma cztery rozdziały: `## Co się stało`, `## Co mówi każda strona`, `## Gdzie leży środek`, `## Moje narzekanie`.
+Treść ma trzy rozdziały: `## Co się stało`, `## Co mówi każda strona` i na końcu rozdział opinii z własnym tytułem (zasady niżej, w „Redakcja”). Tak od 23.11.2026. Starsze wpisy mają jeszcze `## Gdzie leży środek` i `## Moje narzekanie` i zostają bez zmian.
 
 ## Zasady przy pomocy w pisaniu
 
@@ -35,7 +35,7 @@ Treść ma cztery rozdziały: `## Co się stało`, `## Co mówi każda strona`, 
 Styl gazety: winieta „aktywnie NARZEKAJĄCY” (Anton), tekst i tytuły w Newsreader (grubości 400, 600 i 800), etykiety w Inter. Kolory są w `src/styles/global.css` (jasny i ciemny motyw).
 
 - `src/components/MapaInteresow.astro`: znak rozpoznawczy strony, czyli strony sprawy (A, B, C…) z liniami zbiegającymi się w „środku”. Wariant `pelna` jest pod tytułem wpisu, `mini` na listach.
-- `src/lib/rozdzialy.mjs`: wtyczka do procesora Markdown (Sätteri, domyślny w Astro 7), która opakowuje każdy rozdział `## …` w `<section data-rozdzial="…">`. Style wyróżniają `gdzie-lezy-srodek` (żółte tło) i `moje-narzekanie` (podpis „Opinia autora”).
+- `src/lib/rozdzialy.mjs`: wtyczka do procesora Markdown (Sätteri, domyślny w Astro 7), która opakowuje każdy rozdział `## …` w `<section data-rozdzial="…">`. Style wyróżniają `gdzie-lezy-srodek` (żółte tło, starsze wpisy). Ostatni rozdział z tytułem innym niż stałe dostaje klasę `rozdzial--opinia`: linię z boku i podpis „Moim zdaniem”, bez numeru.
 - Działy i grupy (Wydarzenia → Polska, Świat) są w `src/ustawienia.ts`. Kolory działów: `--kat-<slug>` w `global.css`.
 - Motywy: papier (domyślny), biały z żółtymi akcentami i ciemny, przełączane kółkami w nagłówku (`PrzelacznikMotywu.astro`, atrybut `data-theme` na `<html>`, wybór zapisany w `localStorage` na prośbę czytelnika). W białym motywie żółty jest tylko tłem i linią (`--akcent-tlo`), a tekst akcentu jest czarny (`--akcent`), bo żółty tekst na białym byłby nieczytelny.
 - Reklamy: `REKLAMY` w `src/ustawienia.ts` (domyślnie wyłączone) i komponent `src/components/Reklama.astro`. Na telefonie zostaje jedna reklama w kolumnie, żeby nie stały dwie pod rząd. Etykieta nad reklamą to „Reklama” (AdSense dopuszcza tylko neutralne podpisy).
@@ -45,7 +45,15 @@ Styl gazety: winieta „aktywnie NARZEKAJĄCY” (Anton), tekst i tytuły w News
 
 - W dni robocze o 8:40 zadanie „Redakcja aktywnienarzekajacy.pl: tematy dnia” (`~/.claude/scheduled-tasks/redakcja-aktywnie-narzekajacy/SKILL.md`) przygotowuje po 1 temacie na każdy z 7 działów w `pomysly/RRRR-MM-DD-tematy.md`. Tabelę na górze pliku (Nr, Dział, Temat, Status, Wpis) czyta Miasteczko agentów (`~/Documents/Centrala/miasteczko`, budynek „Redakcja”), więc trzymaj jej format. Statusy: do akceptacji, przyjęty, szkic, opublikowany, odrzucony.
 - Mateusz akceptuje tematy około 9:30. Wtedy piszesz szkice (`szkic: true`) i sprawdzasz każde zdanie ze źródłami. Publikujesz (`szkic: false`, commit tylko tych plików, push) wyłącznie po jego „publikuj” dla wskazanych wpisów.
-- `## Moje narzekanie` to konstruktywne narzekanie redakcji na SPOSÓB PRZEKAZU, nie na strony sporu. Wskazuje, gdzie źródła podają za pewnik coś, co jest domysłem, przeciekiem, oskarżeniem, prognozą albo deklaracją jednej strony. Narzeka na brak domniemania niewinności, anonimowe źródła bez zastrzeżeń, nagłówki mocniejsze niż treść, pominiętą drugą stronę i brak danych. Każdy zarzut opiera się na konkretnym przykładzie: krótki cytat (do 15 słów) z nazwą wydawcy, który jest na liście źródeł. Kończy się tym, czego czytelnik powinien wymagać albo na co uważać. Nie wyraża poglądów politycznych Mateusza i nie rozstrzyga, kto ma rację. (Decyzja Mateusza z 21.11.2026: strona ma bardziej narzekać, konstruktywnie.) `moj_interes` piszesz tylko słowami Mateusza. Jeśli ich nie ma, pomijasz go.
+- **Rozdział opinii** (decyzja Mateusza z 23.11.2026, zastępuje „Gdzie leży środek” i „Moje narzekanie”, wzór: wpis `huang-wraca-do-nvidii-kto-zarobil`):
+  - Tytuł: naturalne pytanie albo krótkie zdanie pod tę sprawę, takie, jakie zadałby czytelnik, np. „Szopka, żeby ktoś zarobił?”. Nigdy „Moje narzekanie”, „Opinia” ani „Komentarz”. Podpis „Moim zdaniem” strona dodaje sama.
+  - Głos: pierwsza osoba (Mateusz), naturalnie, jak rozmowa przy stole. Krótkie zdania, pytania retoryczne, potocznie. Bez przekleństw, obelg i patosu, bez słów „narzekam” i „narzekanie”.
+  - Początek: pierwsze podejrzenie (słowami Mateusza, jeśli je podał), potem uczciwy test: co za nim przemawia, a co przeciw. Jeśli fakty mu przeczą, piszesz to wprost.
+  - Szkielet: 3–5 pytań pasujących do sprawy. Każde to pogrubione zdanie na początku akapitu, a po nim fakty, czego nie wiemy i ocena podpisana jako ocena („Moim zdaniem…”, „Stawiam na…”). Pytania do wyboru: Na kogo chce wyjść? Po co naprawdę to robi i kto na tym zarabia? Dlaczego teraz? Czy chodziło o to, żeby było głośno? Czy oburzenie drugiej strony ma sens? Czy to szopka dla publiczności? Jak to podały media? To ostatnie pytanie tylko z konkretnym przykładem, czyli cytatem do 15 słów z wydawcą z listy źródeł.
+  - Domniemanie niewinności: nikogo z nazwiska nie oskarżasz o przestępstwo ani o ustawkę bez dowodu. Piszesz, co by podejrzenie potwierdziło albo osłabiło i gdzie czytelnik sam to sprawdzi.
+  - Fakty i liczby w opinii też mają źródło („według 8-K”, „według AP”). Oceniasz motywy i reakcje na podstawie faktów, nie agitujesz za partią ani przeciw niej.
+  - Koniec: 2–3 zdania o tym, co zostaje po odjęciu interesów, i na co patrzeć dalej.
+- `moj_interes` piszesz tylko słowami Mateusza. Jeśli ich nie ma, pomijasz go.
 - Pion redakcji: reporter → redaktor → weryfikator → seo-geo → redaktor → wydawca. Opis kolejności i lista kontrolna wydawcy są w `redakcja/README.md`, agenci w `.claude/agents/`. Każdy wpis przechodzi przez wszystkie kroki.
 
 ## Grafiki

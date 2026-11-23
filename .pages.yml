@@ -90,7 +90,7 @@ content:
       - name: body
         label: Treść
         type: rich-text
-        description: "Układ: ## Co się stało, ## Co mówi każda strona, ## Gdzie leży środek, ## Moje narzekanie. Pisz te nagłówki dokładnie tak: wtedy „środek” dostaje żółte tło, a „Moje narzekanie” podpis „Opinia autora”."
+        description: "Układ: ## Co się stało, ## Co mówi każda strona, a na końcu Twoja opinia pod własnym tytułem-pytaniem, np. ## Szopka, żeby ktoś zarobił? Pierwsze dwa nagłówki pisz dokładnie tak. Ostatni rozdział strona sama podpisze „Moim zdaniem”."
         options:
           format: markdown
       - name: moj_interes

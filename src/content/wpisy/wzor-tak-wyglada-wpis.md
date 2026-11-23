@@ -38,10 +38,12 @@ Dwa, trzy akapity samych faktów: kto, co, kiedy, gdzie. Bez ocen. Każdy fakt p
 
 > Możesz zacytować kluczowe zdanie jednej ze stron. Cytat zawsze z linkiem w źródłach.
 
-## Gdzie leży środek
+## Szopka, żeby ktoś zarobił?
 
-W czym obie strony mają rację, a w czym naciągają. Co jest pewne, a co jest tylko czyjąś interpretacją.
+Tu jest Twoja opinia pod własnym tytułem: pytaniem, które czytelnik sam by zadał. Strona podpisze ten rozdział „Moim zdaniem”. Piszesz w pierwszej osobie, naturalnie. Zaczynasz od pierwszego podejrzenia i uczciwie je sprawdzasz.
 
-## Moje narzekanie
+**Na kogo chce wyjść?** Co mówią fakty, czego nie wiemy i co o tym myślisz („Moim zdaniem…”).
 
-Tu jest miejsce na Twoją opinię. Wyraźnie oddzielona od faktów, z Twoim tonem: na co narzekasz i dlaczego.
+**Po co naprawdę to robi i kto na tym zarabia?** Tak samo: fakty, niewiadome, ocena. Nikogo nie oskarżasz bez dowodu.
+
+Na koniec dwa, trzy zdania: co zostaje po odjęciu interesów i na co patrzeć dalej.

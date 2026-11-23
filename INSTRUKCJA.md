@@ -115,7 +115,7 @@ Panel działa w przeglądarce, także na telefonie.
    - **Mój interes w tej sprawie**
    - **Źródła**
    - **Obrazek u góry** (opcjonalnie): tylko zdjęcie na wolnej licencji (Wikimedia Commons, Openverse: CC0, CC BY, CC BY-SA), z autorem, licencją i adresem strony zdjęcia. Wpis bez zdjęcia nie ma grafiki.
-4. Treść pisz w czterech rozdziałach: *Co się stało*, *Co mówi każda strona*, *Gdzie leży środek*, *Moje narzekanie*. Nagłówki wpisuj dokładnie tak (jako „Nagłówek 2”). Strona sama je ponumeruje, „Gdzie leży środek” zaznaczy na żółto, a „Moje narzekanie” podpisze jako opinię autora.
+4. Treść pisz w trzech rozdziałach (jako „Nagłówek 2”): *Co się stało*, *Co mówi każda strona* i na końcu Twoja opinia pod własnym tytułem, najlepiej pytaniem, które czytelnik sam by zadał, np. *Szopka, żeby ktoś zarobił?*. Pierwsze dwa nagłówki wpisuj dokładnie tak. Strona je ponumeruje, a ostatni rozdział podpisze „Moim zdaniem”. W opinii pytaj, na kogo ktoś chce wyjść, po co to robi i kto zarabia, dlaczego teraz, czy oburzenie ma sens. Nikogo nie oskarżaj bez dowodu.
 5. Zostaw zaznaczone pole **Szkic** i kliknij **Zapisz**. Wpis jest zapisany, ale nikt go jeszcze nie widzi.
 6. Gdy tekst jest gotowy, odznacz **Szkic** i zapisz ponownie. Po 1–2 minutach wpis jest na stronie.
 

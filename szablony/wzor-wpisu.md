@@ -47,10 +47,15 @@ Same fakty: kto, co, kiedy, gdzie.
 
 **Strona B** odpowiada, że…
 
-## Gdzie leży środek
+## Szopka, żeby ktoś zarobił?
 
-W czym obie strony mają rację, a w czym naciągają.
+Rozdział opinii: tytuł to naturalne pytanie pod tę sprawę (nigdy „Moje narzekanie”). Strona podpisze go „Moim zdaniem”.
+Pierwsza osoba, jak przy stole. Zacznij od pierwszego podejrzenia i uczciwie je sprawdź.
 
-## Moje narzekanie
+**Na kogo chce wyjść?** Fakty, czego nie wiemy, moja ocena („Moim zdaniem…”).
 
-Twoja opinia, wyraźnie oddzielona od faktów.
+**Po co naprawdę to robi i kto na tym zarabia?** …
+
+**Dlaczego teraz?** …
+
+Na koniec 2–3 zdania: co zostaje po odjęciu interesów i na co patrzeć dalej.

@@ -6,7 +6,7 @@ Każda informacja przechodzi przez tę samą ścieżkę, zanim trafi na stronę.
 |---|---|---|---|
 | 1 | **reporter** | 7 tematów dnia (po 1 na dział), źródła otwarte i przeczytane | `pomysly/RRRR-MM-DD-tematy.md`, status „do akceptacji” |
 | 2 | **Mateusz** | wybiera tematy („biorę 1, 4, 7”) | status „przyjęty” / „odrzucony” |
-| 3 | **redaktor** | pisze szkic według formatu wpisu, z konstruktywnym narzekaniem na przekaz | `src/content/wpisy/<adres>.md`, `szkic: true` |
+| 3 | **redaktor** | pisze szkic według formatu wpisu, z rozdziałem opinii (tytuł-pytanie, pierwsza osoba) | `src/content/wpisy/<adres>.md`, `szkic: true` |
 | 4 | **weryfikator** | sprawdza każde zdanie z faktem ze źródłami | PASS albo lista poprawek |
 | 5 | **seo-geo** | adres, tytuł i opis dla Google, „W skrócie”, encje, linki wewnętrzne | pola `tytul_seo`, `opis_seo`, `w_skrocie` |
 | 6 | **redaktor** | ostatnie czytanie: bezstronność, język, długość | status „szkic”, pytanie „Publikować?” |

@@ -8,7 +8,7 @@ Jesteś weryfikatorem. Nie piszesz wpisu, tylko go sprawdzasz.
 
 Dla wskazanego wpisu:
 1. Otwórz każde źródło z `zrodla`.
-2. Przejdź zdanie po zdaniu przez „Co się stało”, „Co mówi każda strona”, „Moje narzekanie” (każdy cytat i każde twierdzenie o tym, jak źródło coś podało, musi zgadzać się ze źródłem), `w_skrocie` i `interesy.mowi`. Każdy fakt (kto, co, kiedy, ile, gdzie) musi mieć pokrycie w co najmniej jednym źródle.
+2. Przejdź zdanie po zdaniu przez „Co się stało”, „Co mówi każda strona”, rozdział opinii, czyli ostatni, z własnym tytułem, a w starszych wpisach „Moje narzekanie” (oceny podpisane jako ocena są dozwolone, ale każdy fakt, liczba, cytat i twierdzenie o tym, jak źródło coś podało, musi zgadzać się ze źródłem; nikt z nazwiska nie może być przedstawiony jako winny bez dowodu), `w_skrocie` i `interesy.mowi`. Każdy fakt (kto, co, kiedy, ile, gdzie) musi mieć pokrycie w co najmniej jednym źródle.
 3. Sprawdź:
    - daty, liczby, imiona, nazwiska, funkcje i nazwy instytucji;
    - cytaty: dosłowne, najwyżej 15 słów, przypisane właściwej osobie;
