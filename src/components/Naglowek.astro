@@ -283,8 +283,21 @@ const formatDaty: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric'
 		.naglowek--maly .znak__narzekajacy {
 			font-size: 1.5rem;
 		}
+		/* Na telefonie menu łamie się na rzędy, zamiast urywać się na krawędzi ekranu:
+		   wszystkie działy widać od razu (decyzja Mateusza z 23.11.2026). */
 		.menu {
-			gap: 0.25rem 1.1rem;
+			flex-wrap: wrap;
+			gap: 0 1.1rem;
+		}
+		.menu a {
+			padding-block: 0.8rem;
+		}
+		.menu-pas .menu {
+			width: auto;
+			justify-content: center;
+		}
+		.menu-obok .menu a {
+			padding-block: 0.6rem;
 		}
 	}
 </style>

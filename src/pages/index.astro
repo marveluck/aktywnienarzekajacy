@@ -10,10 +10,13 @@ import { grupa, KATEGORIE, NAZWA, OPIS } from '../ustawienia';
 const wpisy = await pobierzWpisy();
 const [czolowka, ...reszta] = wpisy;
 const najnowsze = reszta.slice(0, 4);
+// Kolumny działów pokazują wpisy, których nie ma już wyżej (czołówka i „Najnowsze”),
+// żeby czytelnik nie przewijał tych samych tytułów dwa razy (decyzja Mateusza z 23.11.2026).
+const dalsze = reszta.slice(najnowsze.length);
 const dzialy = KATEGORIE.map((k) => ({
 	k,
 	nadrzedny: k.grupa ? grupa(k.grupa) : undefined,
-	wpisy: reszta.filter((w) => w.data.kategoria === k.slug).slice(0, 3),
+	wpisy: dalsze.filter((w) => w.data.kategoria === k.slug).slice(0, 3),
 }));
 // Działy z wpisami dostają kolumnę z tytułami, pozostałe trafiają do spisu działów niżej.
 const pelne = dzialy.filter((d) => d.wpisy.length > 0);
