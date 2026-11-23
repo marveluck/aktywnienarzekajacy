@@ -103,7 +103,7 @@ Same pytania, bez rozstrzygnięć:
 - Bahrajn żąda od Iranu pełnego odszkodowania. Kto i na podstawie jakich danych ustali, co wywołało pożar w Sitrze: irańska rakieta lub dron, odłamki z przechwyceń czy pocisk obrony, jak podają media irańskie?
 - Atak przypada na dni, gdy według Euronews irańskie tankowce szykują się do przełamania blokady. Czy to odpowiedź na drony, jak mówi IRGC, sygnał dla USA przed rejsem tankowców, czy jedno i drugie?
 
-## Moje narzekanie
+## Kto to sprawdził, a kto tylko powtórzył?
 
 Euronews tytułuje tekst z 21 listopada „Iran attacks US bases in Bahrain” („Iran atakuje bazy USA w Bahrajnie”, tłum. red.). W treści cztery bazy podaje Fars, a sam Euronews zaznacza: „Bahrain and the US military did not confirm the claims”. Tytuł przyjmuje więc za fakt cel podany przez stronę atakującą, a zastrzeżenie zostaje w akapicie, do którego część czytelników nie dotrze. Da się inaczej: Reuters tytułuje „Bahrain says Iran strikes industrial facility” („Bahrajn: Iran uderzył w zakład przemysłowy”, tłum. red.), a RFE/RL 13 listopada „CENTCOM Denies Iranian Claim It Struck A US Radar In Bahrain”, więc od razu widać, kto co mówi.
 

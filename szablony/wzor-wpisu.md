@@ -49,7 +49,7 @@ Same fakty: kto, co, kiedy, gdzie.
 
 ## Szopka, żeby ktoś zarobił?
 
-Rozdział opinii: tytuł to naturalne pytanie pod tę sprawę (nigdy „Moje narzekanie”). Strona podpisze go „Moim zdaniem”.
+Rozdział opinii: tytuł to naturalne pytanie pod tę sprawę (nigdy „Moje narzekanie”). Strona podpisze go „Opinia autora”.
 Pierwsza osoba, jak przy stole. Zacznij od pierwszego podejrzenia i uczciwie je sprawdź.
 
 **Na kogo chce wyjść?** Fakty, czego nie wiemy, moja ocena („Moim zdaniem…”).

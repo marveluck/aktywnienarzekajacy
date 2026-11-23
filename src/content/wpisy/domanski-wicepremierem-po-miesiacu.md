@@ -91,7 +91,7 @@ Same pytania, bez rozstrzygnięć:
 - Szłapka mówi, że takiej sytuacji jeszcze nie było, a „Rzeczpospolita” przypomina Lecha Wałęsę z lat 90. Czy to porównanie coś mówi, skoro Wałęsa działał na podstawie małej konstytucji z 1992 roku, a nie obecnej?
 - money.pl wiąże sprawę z negocjacjami budżetu UE i KPO, a Pełczyńska-Nałęcz formalnie kierowała resortem do 20 listopada. Co konkretnie stanęło przez ten miesiąc i czy ktoś to policzył?
 
-## Moje narzekanie
+## Skąd wiadomo, dlaczego nominacja czekała miesiąc?
 
 „Rzeczpospolita” pisze, że prezydent „kazał ministrowi Andrzejowi Domańskiemu czekać miesiąc na nominację”. Miesiąc to fakt, ale słowo „kazał” zakłada zamiar, a tekst nie podaje nikogo z nazwiska, kto by go potwierdził. Ten sam artykuł pyta w śródtytule: „Prezydenckie animozje powodem zwlekania z nominacją dla Andrzeja Domańskiego?”, i na to pytanie nie odpowiada. money.pl zaznacza, że motywy prezydenta to informacje nieoficjalne, ale czytelnik dostaje je z drugiej ręki: od portalu, który streszcza gazetę, która rozmawiała z osobami bez nazwisk.
 

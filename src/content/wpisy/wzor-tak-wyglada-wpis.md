@@ -40,7 +40,7 @@ Dwa, trzy akapity samych faktów: kto, co, kiedy, gdzie. Bez ocen. Każdy fakt p
 
 ## Szopka, żeby ktoś zarobił?
 
-Tu jest Twoja opinia pod własnym tytułem: pytaniem, które czytelnik sam by zadał. Strona podpisze ten rozdział „Moim zdaniem”. Piszesz w pierwszej osobie, naturalnie. Zaczynasz od pierwszego podejrzenia i uczciwie je sprawdzasz.
+Tu jest Twoja opinia pod własnym tytułem: pytaniem, które czytelnik sam by zadał. Strona podpisze ten rozdział „Opinia autora”. Piszesz w pierwszej osobie, naturalnie. Zaczynasz od pierwszego podejrzenia i uczciwie je sprawdzasz.
 
 **Na kogo chce wyjść?** Co mówią fakty, czego nie wiemy i co o tym myślisz („Moim zdaniem…”).
 

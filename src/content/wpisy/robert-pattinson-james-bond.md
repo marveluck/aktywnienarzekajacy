@@ -84,7 +84,7 @@ Same pytania, bez rozstrzygnięć:
 - Film zapowiada szef Prime Video i Amazon MGM Studios, a komunikat nie mówi, gdzie film trafi najpierw. Do kin czy do Prime Video?
 - Broccoli i Wilson pozostają współwłaścicielami, ale w źródłach milczą. Czy ten wybór ma ich poparcie?
 
-## Moje narzekanie
+## Burza w sieci czy kilka wpisów na Reddicie?
 
 The Blast tytułuje tekst: „Ogłoszenie Pattinsona jako Bonda wywołuje sprzeciw: »za duży« na 007” (tłum. red.). W treści ten sprzeciw to kilka komentarzy z dwóch forów Reddita, opisanych jako „jeden popularny komentarz” i „inny użytkownik” (tłum. red.). W tym samym wątku fani chwalą Pattinsona za „Tenet” i zakres ról, ale w nagłówku zostaje sama krytyka. Nagłówek zapowiada falę, a tekst pokazuje garść wpisów.
 

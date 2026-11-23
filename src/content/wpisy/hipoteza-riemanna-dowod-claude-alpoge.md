@@ -94,7 +94,7 @@ Same pytania, bez rozstrzygnięć:
 - Ile w tym dowodzie jest pracy Alpögego, a ile Claude'a? Komu przypadnie zasługa, a w przyszłości może i nagroda?
 - Tego samego dnia pojawiły się dwa ogłoszone dowody: jeden z AI, w Lean i bez czytelnego tekstu, drugi ludzki, w tekście i bez Lean. Który łatwiej sprawdzić, a który zrozumieć?
 
-## Moje narzekanie
+## Rozwiązana czy na razie tylko się kompiluje?
 
 Najmocniejszy nagłówek dnia dał Scientific American: „Dowód hipotezy Riemanna od AI jest prawie na pewno prawdziwy, potwierdzają niezależni matematycy” (tłum. red.). W treści tego samego tekstu czytamy, że komparator nie skończył pracy i nie wiadomo jeszcze, czy twierdzenie w kodzie wiernie oddaje hipotezę. „Prawie na pewno” opiera się więc na kompilacji kodu i opiniach ludzi z kręgu Lean, a nie na lekturze dowodu przez matematyków. Tytuł mówi więcej niż treść.
 

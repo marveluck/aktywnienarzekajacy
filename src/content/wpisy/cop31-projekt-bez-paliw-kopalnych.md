@@ -93,7 +93,7 @@ Same pytania, bez rozstrzygnięć:
 - Wyspy chcą zapisu o paliwach, kraje najsłabiej rozwinięte naciskają na pieniądze, a żadna z tych grup nie zapowiedziała, że odrzuci porozumienie razem z UE. Na kogo UE może naprawdę liczyć?
 - Hoekstra woli brak porozumienia od złego. Kto więcej traci, jeśli nie będzie żadnego: kraje, które chcą pieniędzy na adaptację, czy te, które chcą zapisu o paliwach?
 
-## Moje narzekanie
+## Porażka szczytu, zanim cokolwiek przyjęto?
 
 Nagłówki z naszej listy, jeśli piszą o tekście, nazywają go „draft”, czyli projektem, i trzeba im to oddać. Gorzej w treści: National Herald pisze, że drugi projekt „porzucił zobowiązanie do wycofania paliw kopalnych” (tłum. red.). Takiego zobowiązania nikt nie przyjął: na COP28 kraje zgodziły się na odchodzenie od paliw kopalnych, a ich wycofanie było tylko propozycją w poniedziałkowym projekcie. Kto przeczyta jedno zdanie, może uznać, że świat wycofał się z czegoś już uzgodnionego.
 

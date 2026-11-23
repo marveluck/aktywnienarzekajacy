@@ -83,7 +83,7 @@ Same pytania, bez rozstrzygnięć:
 - Prokuratura czeka na opinię biegłych. Kiedy będzie gotowa i czy jej wnioski poznają mieszkańcy?
 - KPRM i Tusk mówią o możliwej intencjonalnej prowokacji, ale związek z ćwiczeniami w Nowej Dębie premier nazywa na razie hipotezą, a Kreml milczy. Jakie dowody musiałyby się pojawić, żeby rozstrzygnąć, czy to było celowe działanie, czy skutek ataku na Ukrainę?
 
-## Moje narzekanie
+## Skąd od razu było wiadomo, co spadło?
 
 RMF24 20 listopada o 10:57 zatytułowało tekst „Wiadomo, co spadło w Nowym Lipowcu”. Wiedza w tytule pochodziła z jednej wypowiedzi ministra, a wcześniej tego samego ranka wojsko mówiło o rakiecie albo dronie. Tego samego dnia „Rzeczpospolita” pisała: „Trwa ustalanie dokładnej liczby oraz charakteru obiektów”. Prokuratura potwierdziła później wersję MON, ale tytuł powinien mówić, kto to wie, zamiast ogłaszać, że wiadomo.
 

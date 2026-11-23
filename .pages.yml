@@ -90,7 +90,7 @@ content:
       - name: body
         label: Treść
         type: rich-text
-        description: "Układ: ## Co się stało, ## Co mówi każda strona, a na końcu Twoja opinia pod własnym tytułem-pytaniem, np. ## Szopka, żeby ktoś zarobił? Pierwsze dwa nagłówki pisz dokładnie tak. Ostatni rozdział strona sama podpisze „Moim zdaniem”."
+        description: "Układ: ## Co się stało, ## Co mówi każda strona, a na końcu Twoja opinia pod własnym tytułem-pytaniem, np. ## Szopka, żeby ktoś zarobił? Pierwsze dwa nagłówki pisz dokładnie tak. Ostatni rozdział strona sama podpisze „Opinia autora”."
         options:
           format: markdown
       - name: moj_interes

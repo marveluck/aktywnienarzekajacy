@@ -93,7 +93,7 @@ Same pytania, bez rozstrzygnięć:
 - Brownlee przyznaje, że ograniczenie do stref Robotaxi nie było w warunkach. Czy auto, które jeździ tylko w strefach Robotaxi w Teksasie, spełnia obietnicę z 2024 roku o aucie dla klientów prywatnych?
 - Co znaczy „duch zakładu”, który Brownlee obiecał uszanować: przyjęcie zaproszenia, odbiór auta czy ogolenie głowy?
 
-## Moje narzekanie
+## Zakup, zamówienie czy tysiąc dolarów zaliczki?
 
 Najmocniejszy nagłówek dał Supercar Blondie: Brownlee „płaci 30 tys. dolarów, żeby zamówić Teslę Cybercab” (tłum. red.). Treść nie podaje, że Brownlee cokolwiek zapłacił, i nie wspomina o zaliczce. Brownlee sam mówi o 1000 dolarów bezzwrotnej zaliczki (Stocktwits), a Tesla North wpisuje tę kwotę do tytułu. Serwis podaje, że tekst zaktualizował 20 listopada, ale 23 listopada tytuł nadal mówi o 30 tys. dolarów.
 

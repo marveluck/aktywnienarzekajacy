@@ -109,7 +109,7 @@ Same pytania, bez rozstrzygnięć:
 - Czy 6 grudnia to termin decyzji, czy tylko data losowania?
 - Czy zmiana trenera przed marcowymi eliminacjami pomoże kadrze, czy zabierze jej czas?
 
-## Moje narzekanie
+## Kto naprawdę wskazał następców Urbana?
 
 Meczyki zatytułowały tekst „Wskazał następców Urbana”, choć lead zaczyna się od zdania „PZPN nie podjął jeszcze decyzji w sprawie dalszych losów Jana Urbana”. Następców nie wskazał związek, tylko dziennikarz Piotr Koźmiński, i to warunkowo: „Jeśli selekcjoner Jan Urban zostanie zwolniony, a obawiam się, że tak będzie”. Z tytułu zniknęły „jeśli” i „moim zdaniem”, a w cudzysłowie zostało „Między nimi się to rozegra”, choć Koźmiński mówi „moim zdaniem kwestia trenera kadry rozegra się między dwoma nazwiskami”.
 

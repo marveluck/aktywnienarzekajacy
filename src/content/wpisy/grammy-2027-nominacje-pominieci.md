@@ -114,7 +114,7 @@ Same pytania, bez rozstrzygnięć:
 - Summit chce osobnej kategorii dla DJ-ów. Czy więcej kategorii zmniejszy liczbę sporów, czy tylko przesunie granicę, o którą się toczą?
 - Kto najwięcej zyskuje na tym, że o nominacjach mówi się przez pominiętych: Akademia przed galą, media czy sami pominięci?
 
-## Moje narzekanie
+## Kto powiedział, że nominacja im się należała?
 
 Kłopot zaczyna się od słowa „snub”, które zakłada, że nominacja się należała. Paste otwiera listę zdaniem „Where there are the Grammys (or awards, generally), there are snubs” („Gdzie są Grammy, a w ogóle nagrody, tam są pominięcia”, tłum. red.). VICE pisze w tytule, że Kahan został „Snubbed From Three Major Categories” („pominięty w trzech głównych kategoriach”, tłum. red.), ale nie podaje, czy się do nich zgłosił. Faktem jest brak nominacji w głosowaniu około 16 tysięcy członków Akademii, a „pominięcie” to już ocena.
 
