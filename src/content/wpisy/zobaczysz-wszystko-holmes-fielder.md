@@ -11,6 +11,11 @@ w_skrocie:
   - "Według TheWrap i CinemaBlend pomysł filmu „Zobaczysz wszystko” wyszedł od Elizabeth Holmes i jej partnera Billy'ego Evansa, którzy sami zwrócili się do studia A24. Reżyserzy Nathan Fielder i Lance Oppenheim zachowali kontrolę twórczą i prawo, by w każdej chwili przerwać projekt (W Magazine)."
   - "3 stycznia 2022 roku ława przysięgłych uznała założycielkę Theranosa Elizabeth Holmes winną w 4 z 11 zarzutów, wszystkich dotyczących oszukania inwestorów, a uniewinniła ją z 4 zarzutów, w tym z tych dotyczących pacjentów (STAT). Według rejestru Federalnego Biura Więziennictwa (BOP) Holmes ma wyjść z więzienia 22 lutego 2030 roku. W styczniu 2026 roku biuro prokuratora do spraw ułaskawień (Pardon Attorney) potwierdziło, że Holmes wystąpiła o złagodzenie kary."
   - "Według The Hollywood Reporter film „Zobaczysz wszystko” zarobił na rynku północnoamerykańskim 89 mln dol. (stan na 20 listopada 2026 roku). Plansza na końcu filmu mówi, że partner Holmes Billy Evans zrezygnował z prawa do zysków, ale według THR jego udział wypłacono nienazwanej organizacji charytatywnej dla dzieci."
+okladka: "/media/zdjecia/zobaczysz-wszystko-holmes-fielder.jpg"
+okladka_opis: "Elizabeth Holmes za kulisami konferencji TechCrunch Disrupt w San Francisco, 8 września 2014 roku."
+okladka_autor: "Max Morse (TechCrunch)"
+okladka_licencja: "CC BY 2.0"
+okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=45609023"
 interesy:
   - kto: "Elizabeth Holmes"
     mowi: "Razem z partnerem z własnej inicjatywy zgłosiła się do A24 po film. Jej konto na X promowało zwiastun hasłem „I'm always being real”."
