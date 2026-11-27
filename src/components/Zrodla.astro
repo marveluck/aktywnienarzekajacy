@@ -6,6 +6,10 @@ interface Props {
 }
 
 const { zrodla } = Astro.props;
+// Przy wielu źródłach lista jest zwinięta z wygaszeniem na dole (decyzja Mateusza z 27.11.2026).
+// Bez JavaScriptu widać wszystkie, bo zwija ją dopiero skrypt poniżej.
+const ZWIJAJ_OD = 6;
+const zwijana = zrodla.length > ZWIJAJ_OD;
 
 function domena(url: string) {
 	try {
@@ -16,13 +20,13 @@ function domena(url: string) {
 }
 ---
 
-<section class="zrodla" id="zrodla" aria-labelledby="zrodla-tytul">
+<section class="zrodla" id="zrodla" aria-labelledby="zrodla-tytul" data-zwijana={zwijana ? '' : undefined}>
 	<h2 id="zrodla-tytul" class="naglowek-sekcji">
 		Źródła <span class="zrodla__licznik">{zrodla.length > 0 ? zrodla.length : ''}</span>
 	</h2>
 	{
 		zrodla.length > 0 ? (
-			<ol>
+			<ol id="zrodla-lista">
 				{zrodla.map((z) => (
 					<li>
 						<a href={z.url} rel="noopener" target="_blank">
@@ -36,12 +40,62 @@ function domena(url: string) {
 			<p class="zrodla__brak">Ten wpis nie ma jeszcze źródeł.</p>
 		)
 	}
+	{
+		zwijana && (
+			<button class="zrodla__wiecej" type="button" aria-controls="zrodla-lista" aria-expanded="false" hidden>
+				Pokaż wszystkie źródła ({zrodla.length})
+			</button>
+		)
+	}
 	<p class="zrodla__uwaga">
 		Widzisz błąd albo brakuje którejś strony sprawy? <a href="/o-mnie/#rozdzial-kontakt">Daj znać</a>.
 	</p>
 </section>
 
+<script>
+	const sekcja = document.querySelector<HTMLElement>('.zrodla[data-zwijana]');
+	const przycisk = sekcja?.querySelector<HTMLButtonElement>('.zrodla__wiecej');
+	if (sekcja && przycisk) {
+		const tekst = przycisk.textContent?.trim() ?? '';
+		sekcja.classList.add('zrodla--zwiniete');
+		przycisk.hidden = false;
+		przycisk.addEventListener('click', () => {
+			const zwin = !sekcja.classList.contains('zrodla--zwiniete');
+			sekcja.classList.toggle('zrodla--zwiniete', zwin);
+			przycisk.setAttribute('aria-expanded', String(!zwin));
+			przycisk.textContent = zwin ? tekst : 'Zwiń źródła';
+			if (zwin) sekcja.scrollIntoView({ block: 'start' });
+		});
+	}
+</script>
+
 <style>
+	.zrodla--zwiniete ol {
+		max-height: 19rem;
+		overflow: hidden;
+		-webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+		mask-image: linear-gradient(to bottom, #000 55%, transparent);
+	}
+	.zrodla__wiecej {
+		display: block;
+		width: 100%;
+		min-height: 44px;
+		margin-top: 0.5rem;
+		padding: 0.6rem 1rem;
+		border: 1px solid var(--kreska);
+		background: transparent;
+		color: var(--tusz);
+		font-family: var(--font-sans);
+		font-size: 0.9rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.zrodla__wiecej:hover {
+		border-color: var(--tusz);
+	}
+	.zrodla__wiecej[hidden] {
+		display: none;
+	}
 	.zrodla {
 		margin-top: 3rem;
 	}

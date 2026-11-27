@@ -1,0 +1,238 @@
+---
+// Strona „Wszystkie wpisy” w stylu Apple (decyzja Mateusza z 27.11.2026). Na razie bez linku w menu i z noindex.
+// Samodzielna strona: własne style, czcionka systemowa, bez global.css i plików czcionek.
+import { Font } from 'astro:assets';
+import { KATEGORIE, NAZWA, HASLO } from '../../ustawienia';
+import { adresWpisu, minutyCzytania, odmiana, pobierzWpisy, type Wpis } from '../../lib/wpisy';
+
+const wpisy = (await pobierzWpisy()).filter((w) => !w.data.szkic);
+const STALE = new Set(['co się stało', 'co mówi każda strona', 'gdzie leży środek']);
+
+/** Tytuł rozdziału opinii: ostatni nagłówek ## o własnym tytule. */
+function tytulOpinii(w: Wpis): string | undefined {
+	const naglowki = [...(w.body ?? '').matchAll(/^## (.+)$/gm)].map((m) => m[1].trim());
+	const ostatni = naglowki.at(-1);
+	if (!ostatni || STALE.has(ostatni.toLowerCase()) || ostatni.toLowerCase().startsWith('sprawdzam')) return undefined;
+	return ostatni;
+}
+
+const nazwaKat = Object.fromEntries(KATEGORIE.map((k) => [k.slug, k.nazwa]));
+const liczbaKat = Object.fromEntries(KATEGORIE.map((k) => [k.slug, wpisy.filter((w) => w.data.kategoria === k.slug).length]));
+const zrodelRazem = wpisy.reduce((s, w) => s + w.data.zrodla.length, 0);
+
+const miesiac = new Intl.DateTimeFormat('pl-PL', { month: 'long', year: 'numeric', timeZone: 'Europe/Warsaw' });
+const dzien = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', timeZone: 'Europe/Warsaw' });
+const [czolowka, ...reszta] = wpisy;
+const grupy = new Map<string, Wpis[]>();
+for (const w of reszta) {
+	const k = miesiac.format(w.data.data);
+	grupy.set(k, [...(grupy.get(k) ?? []), w]);
+}
+const duza = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+---
+
+<!doctype html>
+<html lang="pl">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<title>Wszystkie wpisy</title>
+		<link rel="icon" href="/favicon.svg" />
+		<Font cssVariable="--font-display" preload />
+		<Font cssVariable="--font-serif" />
+		<style>
+			:root {
+				--tlo: #fbfbfd;
+				--tlo-pas: #f5f5f7;
+				--karta: #ffffff;
+				--tekst: #1d1d1f;
+				--tekst-2: #6e6e73;
+				--linia: rgba(0, 0, 0, 0.08);
+				--akcent: #0071e3;
+				--cien: 0 2px 6px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.06);
+				--polityka: #b25000; --polska: #c4183f; --swiat: #0a7d6e; --ai: #4b4fd1;
+				--kultura: #8944b8; --showbiznes: #c42a78; --sport: #2f8a1c;
+				color-scheme: light;
+			}
+			@media (prefers-color-scheme: dark) {
+				:root {
+					--tlo: #000; --tlo-pas: #0d0d0f; --karta: #1c1c1e; --tekst: #f5f5f7; --tekst-2: #a1a1a6;
+					--linia: rgba(255, 255, 255, 0.1); --akcent: #2997ff; --cien: none;
+					--polityka: #ffad5c; --polska: #ff7d97; --swiat: #5fd4c0; --ai: #a8acff;
+					--kultura: #d2a8f5; --showbiznes: #ff8ac8; --sport: #8fdc7a;
+					color-scheme: dark;
+				}
+			}
+			* { box-sizing: border-box; }
+			body {
+				margin: 0; background: var(--tlo); color: var(--tekst);
+				font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+				-webkit-font-smoothing: antialiased; line-height: 1.47; letter-spacing: -0.01em;
+			}
+			a { color: inherit; text-decoration: none; }
+			.pasek {
+				position: sticky; top: 0; z-index: 10; height: 48px; display: flex; align-items: center;
+				justify-content: space-between; padding: 0 max(16px, calc((100% - 1120px) / 2));
+				background: rgba(22, 22, 23, 0.82); color: #f5f5f7;
+				backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+				font-size: 14px;
+			}
+			/* Logo jak na stronie głównej (Newsreader + Anton), w bieli. */
+			.znak { display: inline-flex; align-items: baseline; gap: 0.3em; color: #fff; line-height: 1; }
+			.znak__aktywnie { font-family: var(--font-serif), Georgia, serif; font-style: italic; font-size: 15px; }
+			.znak__narzekajacy { font-family: var(--font-display), Impact, sans-serif; font-size: 22px; letter-spacing: 0.01em; text-transform: uppercase; }
+			.pasek a.wroc { color: #a1a1a6; }
+			.pasek a.wroc:hover { color: #fff; }
+			.ramka { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+			.bohater { text-align: center; padding: 88px 0 40px; }
+			.bohater h1 {
+				margin: 0; font-size: clamp(44px, 8vw, 80px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.05;
+			}
+			.bohater p { margin: 16px auto 0; max-width: 560px; font-size: clamp(19px, 2.4vw, 24px); color: var(--tekst-2); line-height: 1.35; }
+			.bohater .liczby { margin-top: 20px; font-size: 14px; color: var(--tekst-2); }
+			.filtry {
+				position: sticky; top: 48px; z-index: 9; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
+				padding: 14px 16px; background: color-mix(in srgb, var(--tlo) 78%, transparent);
+				backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+			}
+			.filtry button {
+				font: inherit; font-size: 14px; border: 0; cursor: pointer; padding: 8px 16px; min-height: 44px; border-radius: 999px;
+				background: var(--tlo-pas); color: var(--tekst); transition: background 0.2s, color 0.2s;
+			}
+			.filtry button span { color: var(--tekst-2); margin-left: 4px; }
+			.filtry button[aria-pressed='true'] { background: var(--tekst); color: var(--tlo); }
+			.filtry button[aria-pressed='true'] span { color: inherit; opacity: 0.6; }
+			.kat { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; }
+			.kat[data-k='polityka'] { color: var(--polityka); } .kat[data-k='polska'] { color: var(--polska); }
+			.kat[data-k='swiat'] { color: var(--swiat); } .kat[data-k='ai'] { color: var(--ai); }
+			.kat[data-k='kultura'] { color: var(--kultura); } .kat[data-k='showbiznes'] { color: var(--showbiznes); }
+			.kat[data-k='sport'] { color: var(--sport); }
+			.czolowka {
+				display: grid; grid-template-columns: 1.25fr 1fr; margin: 24px 0 0; border-radius: 28px; overflow: hidden;
+				background: var(--karta); box-shadow: var(--cien); transition: transform 0.3s ease;
+			}
+			.czolowka:hover, .karta:hover { transform: translateY(-3px); }
+			.czolowka img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 10; display: block; }
+			.czolowka .opis { padding: clamp(24px, 4vw, 48px); display: flex; flex-direction: column; justify-content: center; }
+			.czolowka h2 { margin: 10px 0 12px; font-size: clamp(26px, 3.2vw, 38px); line-height: 1.12; letter-spacing: -0.03em; font-weight: 700; }
+			.czolowka p { margin: 0; color: var(--tekst-2); font-size: 17px; }
+			.miesiac { margin: 72px 0 20px; font-size: 28px; font-weight: 700; letter-spacing: -0.03em; }
+			.siatka { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+			.karta {
+				display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; background: var(--karta);
+				box-shadow: var(--cien); transition: transform 0.3s ease;
+			}
+			.karta img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+			.karta .opis { padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+			.karta h3 { margin: 0; font-size: 21px; line-height: 1.2; letter-spacing: -0.022em; font-weight: 600; }
+			.karta p.zaj {
+				margin: 0; color: var(--tekst-2); font-size: 15px;
+				display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+			}
+			.opinia { margin: 4px 0 0; font-size: 15px; font-style: italic; color: var(--tekst); }
+			.stopka-karty { margin-top: auto; padding-top: 12px; font-size: 13px; color: var(--tekst-2); }
+			.ukryty { display: none !important; }
+			footer { margin: 96px 0 0; padding: 32px 16px 48px; text-align: center; font-size: 12px; color: var(--tekst-2); border-top: 1px solid var(--linia); background: var(--tlo-pas); }
+			@media (max-width: 900px) { .siatka { grid-template-columns: repeat(2, 1fr); } }
+			@media (max-width: 700px) {
+				.czolowka { grid-template-columns: 1fr; }
+				.siatka { grid-template-columns: 1fr; }
+				.bohater { padding: 56px 0 24px; }
+				.filtry { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+				.filtry button { flex: none; }
+			}
+			@media (prefers-reduced-motion: reduce) { .czolowka, .karta { transition: none; } }
+		</style>
+	</head>
+	<body>
+		<nav class="pasek">
+			<a class="znak" href="/" aria-label={`${NAZWA}, strona główna`}>
+				<span class="znak__aktywnie">aktywnie</span>
+				<span class="znak__narzekajacy">narzekający</span>
+			</a>
+			<a class="wroc" href="/">Strona główna</a>
+		</nav>
+
+		<header class="bohater ramka">
+			<h1>Wszystkie wpisy.</h1>
+			<p>{HASLO}</p>
+			<div class="liczby">{odmiana(wpisy.length, 'wpis', 'wpisy', 'wpisów')} · {odmiana(zrodelRazem, 'źródło', 'źródła', 'źródeł')}</div>
+		</header>
+
+		<div class="filtry" role="toolbar" aria-label="Działy">
+			<button type="button" data-filtr="" aria-pressed="true">Wszystkie<span>{wpisy.length}</span></button>
+			{
+				KATEGORIE.filter((k) => liczbaKat[k.slug] > 0).map((k) => (
+					<button type="button" data-filtr={k.slug} aria-pressed="false">
+						{k.nazwa}
+						<span>{liczbaKat[k.slug]}</span>
+					</button>
+				))
+			}
+		</div>
+
+		<main class="ramka">
+			{
+				czolowka && (
+					<a class="czolowka" href={adresWpisu(czolowka)} data-k={czolowka.data.kategoria}>
+						{czolowka.data.okladka && <img src={czolowka.data.okladka} alt={czolowka.data.okladka_opis ?? ''} />}
+						<div class="opis">
+							<span class="kat" data-k={czolowka.data.kategoria}>Najnowszy · {nazwaKat[czolowka.data.kategoria]}</span>
+							<h2>{czolowka.data.tytul}</h2>
+							<p>{czolowka.data.zajawka}</p>
+							<div class="stopka-karty">{dzien.format(czolowka.data.data)} · {minutyCzytania(czolowka)} min czytania</div>
+						</div>
+					</a>
+				)
+			}
+
+			{
+				[...grupy].map(([nazwa, lista]) => (
+					<section data-grupa>
+						<h2 class="miesiac">{duza(nazwa)}</h2>
+						<div class="siatka">
+							{lista.map((w) => {
+								const op = tytulOpinii(w);
+								return (
+									<a class="karta" href={adresWpisu(w)} data-k={w.data.kategoria}>
+										{w.data.okladka && <img src={w.data.okladka} alt={w.data.okladka_opis ?? ''} loading="lazy" />}
+										<div class="opis">
+											<span class="kat" data-k={w.data.kategoria}>{nazwaKat[w.data.kategoria]}</span>
+											<h3>{w.data.tytul}</h3>
+											<p class="zaj">{w.data.zajawka}</p>
+											{op && <p class="opinia">„{op}”</p>}
+											<div class="stopka-karty">
+												{dzien.format(w.data.data)} · {minutyCzytania(w)} min
+											</div>
+										</div>
+									</a>
+								);
+							})}
+						</div>
+					</section>
+				))
+			}
+		</main>
+
+		<footer>{NAZWA} · {HASLO}</footer>
+
+		<script is:inline>
+			(() => {
+				const przyciski = document.querySelectorAll('.filtry button');
+				przyciski.forEach((b) =>
+					b.addEventListener('click', () => {
+						const f = b.dataset.filtr;
+						przyciski.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+						document.querySelectorAll('[data-k].karta, a.czolowka').forEach((el) => {
+							el.classList.toggle('ukryty', !!f && el.dataset.k !== f);
+						});
+						document.querySelectorAll('[data-grupa]').forEach((s) => {
+							s.classList.toggle('ukryty', !s.querySelector('.karta:not(.ukryty)'));
+						});
+					}),
+				);
+			})();
+		</script>
+	</body>
+</html>

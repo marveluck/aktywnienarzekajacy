@@ -3,6 +3,11 @@ tytul: "Pracownik Anthropic ogłasza dowód hipotezy Riemanna. Czy kompilacja ko
 zajawka: "Levent Alpöge z Anthropic twierdzi, że z Claude'em znalazł dowód hipotezy Riemanna, i pokazał tylko kod w Lean. Kod się kompiluje, ale czy to już przyjęty dowód?"
 data: 2026-11-21
 kategoria: ai
+okladka: "/media/zdjecia/hipoteza-riemanna-dowod-claude-alpoge.jpg"
+okladka_opis: "Bernhard Riemann, matematyk, autor hipotezy z 1859 roku. Portret z 1863 roku."
+okladka_autor: "autor nieznany"
+okladka_licencja: "domena publiczna"
+okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=27383"
 szkic: false
 tytul_seo: "Hipoteza Riemanna: pracownik Anthropic ogłasza dowód"
 opis_seo: "Hipoteza Riemanna: Levent Alpöge z Anthropic twierdzi, że z Claude'em znalazł dowód. Kod w Lean się kompiluje. Co sprawdzono, a co nie? Strony i źródła."

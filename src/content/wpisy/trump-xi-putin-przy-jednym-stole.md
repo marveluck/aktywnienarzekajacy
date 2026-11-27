@@ -3,6 +3,11 @@ tytul: "Trump, Xi i Putin przy jednym stole. Kto potrzebował tego zdjęcia?"
 zajawka: "Pierwsze trójstronne spotkanie przywódców USA, Chin i Rosji. Trump daje mu 12 na 10, Putin zaraz potem wyklucza rozmowy z Ukrainą. Co z tego wynika i dla kogo?"
 data: 2026-11-20
 kategoria: swiat
+okladka: "/media/zdjecia/trump-xi-putin-przy-jednym-stole.jpg"
+okladka_opis: "Donald Trump, Władimir Putin i Xi Jinping na trójstronnym spotkaniu w Shenzhen, 19 listopada 2026 roku."
+okladka_autor: "Biały Dom"
+okladka_licencja: "domena publiczna"
+okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=203485340"
 szkic: false
 tytul_seo: "Trump, Xi i Putin w Shenzhen: kto zyskał na spotkaniu?"
 opis_seo: "Pierwsze spotkanie Trumpa, Xi i Putina w Shenzhen: oświadczenie o ropie, gazie i MTK, a zaraz potem Putin wyklucza rozmowy z Ukrainą. Kto zyskał?"

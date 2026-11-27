@@ -3,6 +3,11 @@ tytul: "Paliwa kopalne zniknęły z projektu COP31. Kto zyska, jeśli tak zostan
 zajawka: "Drugi projekt z COP31 w Antalyi nie wspomina o paliwach kopalnych ani o 120 mld dolarów na adaptację. To wciąż projekt: rozmowy przedłużono, a komisarz UE woli brak porozumienia od złego."
 data: 2026-11-21
 kategoria: swiat
+okladka: "/media/zdjecia/cop31-projekt-bez-paliw-kopalnych.jpg"
+okladka_opis: "Protest na szczycie klimatycznym COP31 w Antalyi, 21 listopada 2026 roku."
+okladka_autor: "Xuthoria"
+okladka_licencja: "CC BY-SA 4.0"
+okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=203617471"
 szkic: false
 tytul_seo: "COP31: paliwa kopalne zniknęły z projektu. Kto zyska?"
 opis_seo: "COP31 w Antalyi: drugi projekt porozumienia nie wspomina wprost o paliwach kopalnych ani o 120 mld dolarów na adaptację. Kto zyska? Strony i źródła."

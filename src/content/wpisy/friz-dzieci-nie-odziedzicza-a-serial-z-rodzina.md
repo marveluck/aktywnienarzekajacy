@@ -3,6 +3,11 @@ tytul: "Friz: „Moje dzieci nie odziedziczą właściwie nic”. Osiem dni pó�
 zajawka: "Milioner z YouTube’a mówi, że nie da dzieciom majątku, bo mają same zapracować. Tydzień później Prime Video pokazuje serial o jego rodzinie. Przypadek?"
 data: 2026-11-20
 kategoria: showbiznes
+okladka: "/media/zdjecia/friz-dzieci-nie-odziedzicza-a-serial-z-rodzina.jpg"
+okladka_opis: "Karol „Friz” Wiśniewski w 2023 roku."
+okladka_autor: "Hi_5"
+okladka_licencja: "CC BY 3.0"
+okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=198788897"
 szkic: false
 tytul_seo: "Friz o majątku dla dzieci i serial w Prime Video"
 opis_seo: "Friz mówi, że jego dzieci nie odziedziczą majątku. Osiem dni później Prime Video pokazuje serial o jego rodzinie. Przypadek czy promocja?"
