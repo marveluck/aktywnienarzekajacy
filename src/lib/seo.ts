@@ -16,6 +16,8 @@ export const wydawca = {
 	name: NAZWA,
 	url: `${SITE}/`,
 	logo: { '@type': 'ImageObject', url: abs(LOGO), width: 512, height: 512 },
+	// Profile strony w innych serwisach: pomagają Google i AI połączyć markę z kontami.
+	sameAs: ['https://x.com/narzekajacy'],
 };
 
 export function daneStrony() {
