@@ -12,6 +12,7 @@ const { aktywna, duzy = false } = Astro.props;
 const podswietlona = pozycjaMenu(aktywna);
 const linki = [
 	...MENU.map((m) => ({ href: `/${m.slug}/`, nazwa: m.nazwa, klucz: m.slug })),
+	{ href: '/wpisy/', nazwa: 'Wszystkie', klucz: 'wpisy' },
 	{ href: '/o-mnie/', nazwa: 'O co chodzi', klucz: 'o-mnie' },
 ];
 const dzis = new Date();

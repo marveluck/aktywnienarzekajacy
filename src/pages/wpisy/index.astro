@@ -1,5 +1,5 @@
 ---
-// Strona „Wszystkie wpisy” w stylu Apple (decyzja Mateusza z 27.11.2026). Na razie bez linku w menu i z noindex.
+// Strona „Wszystkie wpisy” w stylu Apple (decyzja Mateusza z 27.11.2026). Link „Wszystkie” w menu, widoczna dla Google.
 // Samodzielna strona: własne style, czcionka systemowa, bez global.css i plików czcionek.
 import { Font } from 'astro:assets';
 import { KATEGORIE, NAZWA, HASLO } from '../../ustawienia';
@@ -36,8 +36,13 @@ const duza = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="robots" content="noindex" />
-		<title>Wszystkie wpisy</title>
+		<title>Wszystkie wpisy: polityka, świat, AI, kultura i sport</title>
+		<meta name="description" content={`Wszystkie wpisy strony ${NAZWA}: ${wpisy.length} tekstów z kilku stron sprawy, z mapą interesów i źródłami. Filtr według działów.`} />
+		<link rel="canonical" href={new URL('/wpisy/', Astro.site)} />
+		<meta property="og:title" content="Wszystkie wpisy" />
+		<meta property="og:url" content={new URL('/wpisy/', Astro.site)} />
+		<meta property="og:image" content={new URL('/og-domyslny.png', Astro.site)} />
+		<link rel="alternate" type="application/rss+xml" title={NAZWA} href="/rss.xml" />
 		<link rel="icon" href="/favicon.svg" />
 		<Font cssVariable="--font-display" preload />
 		<Font cssVariable="--font-serif" />
