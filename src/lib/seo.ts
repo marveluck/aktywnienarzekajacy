@@ -36,7 +36,7 @@ export function daneStrony() {
 	];
 }
 
-function okruszki(elementy: { nazwa: string; url: string }[]) {
+export function okruszki(elementy: { nazwa: string; url: string }[]) {
 	return {
 		'@context': 'https://schema.org',
 		'@type': 'BreadcrumbList',

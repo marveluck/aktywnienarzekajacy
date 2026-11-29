@@ -31,6 +31,11 @@ export default defineConfig({
 		sitemap({
 			serialize(element) {
 				const sciezka = new URL(element.url).pathname;
+				// Pogoda zmienia się przy każdym budowaniu (codziennie rano).
+				if (sciezka === '/pogoda/') {
+					element.lastmod = new Date().toISOString();
+					return element;
+				}
 				const data = DATY.get(sciezka) ?? (sciezka.startsWith('/wpisy/') ? undefined : NAJNOWSZA);
 				if (data) element.lastmod = new Date(`${data}T00:00:00Z`).toISOString();
 				return element;

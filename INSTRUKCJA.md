@@ -142,7 +142,8 @@ Otwórz Claude Code w folderze `~/Documents/aktywnienarzekajacy` i napisz na prz
 
 ## Pogoda (/pogoda/)
 
-- **Komentarz i „Portale kontra modele”:** panel Pages CMS, zakładka „Pogoda”. Puste pola nie są widoczne.
+- **Komentarz i „Portale kontra modele”:** panel Pages CMS, zakładka „Pogoda”. Puste pola nie są widoczne. Komentarz ma własny tytuł (pytanie albo krótkie zdanie) i datę; liczby w nim są z dnia, którego dotyczy, więc przy nowej sytuacji pogodowej trzeba go odświeżyć (Claude może to zrobić na prośbę).
+- **Niebo w tle karty i „W skrócie”:** liczą się same. W dzień błękit i słońce, w nocy gwiazdy i księżyc w prawdziwej fazie (według pory dnia w danym mieście u czytelnika). Chmury, deszcz i śnieg są z prognozy na ten dzień. Kto ma w systemie ograniczenie ruchu, dostaje niebo bez animacji.
 - **Odświeżanie:** raz dziennie rano zadanie „Pogoda: codzienne odświeżanie” w GitHub Actions zapisuje prognozę (plik `src/dane/pogoda-zapisy.json`), robi commit i push. Cloudflare buduje wtedy stronę z nowymi danymi. Koszt 0 zł.
 - **Przed własnym pushem z komputera** pobierz zmiany: `git pull --rebase`.
 - **Wyłączenie:** GitHub → Actions → „Pogoda: codzienne odświeżanie” → „Disable workflow”. Strona zostanie, a po 36 godzinach pokaże ostrzeżenie o starych danych.

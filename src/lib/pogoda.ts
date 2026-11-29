@@ -9,6 +9,7 @@
 //
 // Plik ma być zwykłym TypeScriptem bez importów z projektu, bo czyta go też narzedzia/pogoda-zapisz.mjs.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { wschodZachod } from './niebo';
 
 export interface Miasto {
 	slug: string;
@@ -51,6 +52,8 @@ export interface Dzien {
 	opad: number | null;
 	/** Jaka część wariantów (0–100) daje co najmniej 1 cm śniegu. Brak w starszych danych. */
 	snieg?: number | null;
+	/** Środek wariantów dla średniego zachmurzenia w ciągu doby (0–100%). Brak w starszych danych. */
+	chmury?: number | null;
 }
 
 export interface Tydzien {
@@ -116,7 +119,7 @@ function widelki(v: number[]): Widelki {
 
 async function pobierzDni(): Promise<DanePogody['dni']> {
 	const odp = await pobierzJson(
-		`https://ensemble-api.open-meteo.com/v1/ensemble?${wspolrzedne()}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum&forecast_days=16&models=ecmwf_ifs025&timezone=${STREFA}`,
+		`https://ensemble-api.open-meteo.com/v1/ensemble?${wspolrzedne()}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,cloud_cover_mean&forecast_days=16&models=ecmwf_ifs025&timezone=${STREFA}`,
 	);
 	if (!odp || odp.length !== MIASTA.length) return null;
 	const wynik: Record<string, Dzien[]> = {};
@@ -133,7 +136,9 @@ async function pobierzDni(): Promise<DanePogody['dni']> {
 				v.length >= 20 ? Math.round((v.filter((o) => o >= prog).length / v.length) * 100) : null;
 			const opad = udzial(opady, 1);
 			const snieg = udzial(przebiegi(daily, 'snowfall_sum', i), 1);
-			return [{ data, dzien: widelki(dzien), noc: widelki(noc), opad, snieg }];
+			const zachm = przebiegi(daily, 'cloud_cover_mean', i);
+			const chmury = zachm.length >= 20 ? Math.round(percentyl(zachm, 0.5)) : null;
+			return [{ data, dzien: widelki(dzien), noc: widelki(noc), opad, snieg, chmury }];
 		});
 		if (wynik[m.slug].length === 0) return null;
 	}
@@ -511,6 +516,29 @@ export function zazalenie(miasto: Miasto, dni: Dzien[] | undefined, tygodnie: Ty
 	if (ladne.length >= 2) {
 		dodaj('ladnie', 50, ladne[ladne.length - 1].data, [
 			[`${ladne.length} ${ladne.length >= 5 ? 'ładnych' : 'ładne'} dni, od ${zeZnakiem(T(max(ladne, (d) => -T(d))))} do ${zeZnakiem(T(max(ladne, T)))}.`, 'Podejrzanie ładnie. Nie ma się do czego przyczepić, więc przyczepiamy się do tego.'],
+		]);
+	}
+
+	const szare = tydzien.filter((d) => (d.chmury ?? 0) >= 85).length;
+	if (szare >= 4) {
+		dodaj('szaro', 72, tydzien[tydzien.length - 1].data, [
+			[`W ${szare} z ${tydzien.length} dni chmury zakryją średnio ponad 85% nieba.`, 'Niebo w kolorze betonu. Bez fug i bez szans na remont.'],
+			[`${szare} z ${tydzien.length} dni pod chmurami, średnio ponad 85% nieba.`, 'Słońce zostaje na zdjęciach z wakacji i w tabletkach z witaminą D.'],
+		]);
+	}
+
+	const slonce = wschodZachod(miasto.lat, miasto.lon, tydzien[0].data);
+	const dlugosc = slonce ? Math.round((slonce.zachod - slonce.wschod) / 60_000) : 24 * 60;
+	if (slonce && dlugosc < 9 * 60) {
+		const g = (t: number) => new Date(t).toLocaleTimeString('pl-PL', { timeZone: 'Europe/Warsaw', hour: 'numeric', minute: '2-digit' });
+		const ile = `${Math.floor(dlugosc / 60)} h ${dlugosc % 60} min`;
+		const przedPrzesileniem = tydzien[0].data.slice(5) >= '11-01' && tydzien[0].data.slice(5) < '12-21';
+		dodaj('krotki-dzien', 30, tydzien[0].data, [
+			[`Słońce dziś od ${g(slonce.wschod)} do ${g(slonce.zachod)}.`, 'Pół etatu, bez nadgodzin, a i tak wychodzi wcześniej.'],
+			[`Dzień trwa dziś ${ile}.`, 'Do pracy po ciemku, z pracy po ciemku. Słońce oglądasz przez okno biura, jeśli masz okno.'],
+			przedPrzesileniem
+				? [`Dzień trwa dziś ${ile}, a do 21 grudnia jeszcze się skurczy.`, 'Witamina D przechodzi na tabletki.']
+				: [`Dzień trwa dziś ${ile}.`, 'Rośnie, ale w tempie podwyżki: po kilka minut i nikt tego nie czuje.'],
 		]);
 	}
 

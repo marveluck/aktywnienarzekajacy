@@ -1,0 +1,971 @@
+---
+// Widżet pogody w stylu aplikacji (decyzja Mateusza z 29.11.2026); reszta strony zostaje gazetowa.
+// Jeden pasek na dzień, od nocy do dnia, w kolorze temperatury. Poświata wokół paska to rozrzut
+// wariantów: im mniej model wie, tym szerzej się rozmywa. Od 8. dnia zostaje sama poświata,
+// a liczby po bokach to jej granice, nie prognoza.
+import {
+	DNI_Z_LICZBA,
+	dalszeTygodnie,
+	dzienKrotko,
+	dzienMiesiac,
+	dzienTygodnia,
+	nazwaDnia,
+	stopnie,
+	werdykt,
+	zakres,
+	type Dzien,
+	type Miasto,
+	type Punkt,
+	type Tydzien,
+} from '../../lib/pogoda';
+import { fazaKsiezyca, sciezkaKsiezyca, wschodZachod } from '../../lib/niebo';
+
+interface Props {
+	miasto: Miasto;
+	dni?: Dzien[];
+	tygodnie?: Tydzien[];
+	punkty: Punkt[];
+	dataPisma: string;
+}
+
+const { miasto, dni = [], tygodnie = [], punkty, dataPisma } = Astro.props;
+
+// Skala paska: od najzimniejszej nocy do najcieplejszego dnia (8 na 10 wariantów) z zapasem 1°.
+const wartosci = dni.flatMap((d) => [d.noc.p10, d.dzien.p90]);
+const dol = wartosci.length ? Math.floor(Math.min(...wartosci)) - 1 : 0;
+const gora = wartosci.length ? Math.ceil(Math.max(...wartosci)) + 1 : 10;
+const proc = (v: number) => +(((v - dol) / (gora - dol)) * 100).toFixed(1);
+
+// Kolor zależy od temperatury, nie od miejsca na pasku: −10° jest zawsze fioletowoniebieskie, 20° żółte.
+const BARWY: [number, string][] = [
+	[-20, '#8e8cff'],
+	[-10, '#5e8bff'],
+	[-3, '#4fb8ff'],
+	[3, '#6fdcff'],
+	[9, '#63e6be'],
+	[15, '#b5e35a'],
+	[20, '#ffd60a'],
+	[26, '#ff9f0a'],
+	[32, '#ff453a'],
+];
+const barwy = `linear-gradient(90deg, ${BARWY.map(([t, c]) => `${c} ${proc(t)}%`).join(', ')})`;
+
+function pasek(d: Dzien) {
+	let [b, c] = [proc(d.noc.srodek), proc(d.dzien.srodek)].sort((x, y) => x - y);
+	if (c - b < 3) c = Math.min(100, b + 3);
+	const a = Math.min(proc(d.noc.p10), b);
+	const dd = Math.max(proc(d.dzien.p90), c);
+	return `--a:${a};--b:${b};--c:${c};--d:${dd}`;
+}
+
+// Tło widżetu jak niebo: zależy od dzisiejszej temperatury i opadu.
+function niebo(d?: Dzien): [string, string] {
+	if (!d) return ['#2b3d55', '#5b7189'];
+	const t = Math.round(d.dzien.srodek);
+	const mokro = (d.opad ?? 0) >= 50;
+	if (t <= -5) return ['#121c33', '#34507a'];
+	if (t <= 3) return mokro ? ['#262f3b', '#4f5c69'] : ['#1d2d45', '#4a6787'];
+	if (t <= 12) return mokro ? ['#2c3846', '#57687a'] : ['#1b4573', '#4a7fb3'];
+	if (t <= 24) return mokro ? ['#334252', '#5f7487'] : ['#145396', '#3c86c7'];
+	return ['#9c3f14', '#d27a2c'];
+}
+const [n1, n2] = niebo(dni[0]);
+
+const opadDnia = (d: Dzien) => {
+	if ((d.snieg ?? 0) >= 20) return { rodzaj: 'snieg', p: d.snieg ?? 0 };
+	if ((d.opad ?? 0) >= 20) return { rodzaj: 'deszcz', p: d.opad ?? 0 };
+	return null;
+};
+const opisOpadu = (d: Dzien) => {
+	const o = opadDnia(d);
+	return !o ? 'raczej sucho' : o.rodzaj === 'snieg' ? `śnieg: ${o.p}% szans` : `opad: ${o.p}% szans`;
+};
+// Tło karty jak niebo w aplikacjach pogodowych: kolor nieba, chmury i opad zależą od prognozy na ten dzień,
+// słońce albo księżyc (z prawdziwą fazą) od pory dnia w tym mieście u czytelnika. Tylko CSS i SVG, bez obrazków.
+function losuj(ziarno: string) {
+	let h = 1779033703 ^ ziarno.length;
+	for (let i = 0; i < ziarno.length; i++) {
+		h = Math.imul(h ^ ziarno.charCodeAt(i), 3432918353);
+		h = (h << 13) | (h >>> 19);
+	}
+	return () => {
+		h = Math.imul(h ^ (h >>> 16), 2246822507);
+		h = Math.imul(h ^ (h >>> 13), 3266489909);
+		h ^= h >>> 16;
+		return (h >>> 0) / 4294967296;
+	};
+}
+type Niebo = 'czyste' | 'chmury' | 'pochmurno' | 'deszcz' | 'snieg';
+function scena(d: Dzien) {
+	const o = opadDnia(d);
+	const pada = o && o.p >= 50 ? (o.rodzaj as 'deszcz' | 'snieg') : null;
+	const ch = d.chmury ?? (pada ? 90 : 0);
+	const niebo: Niebo = pada ?? (ch >= 75 ? 'pochmurno' : ch >= 35 ? 'chmury' : 'czyste');
+	const los = losuj(`${miasto.slug}|${d.data}`);
+	const ile = { czyste: 1, chmury: 4, pochmurno: 7, deszcz: 7, snieg: 6 }[niebo];
+	const chmury = Array.from({ length: ile }, (_, k) => {
+		const w = 220 + los() * 320;
+		const o = niebo === 'czyste' ? 0.3 : 0.45 + los() * 0.4;
+		return `left:${(los() * 100 - 20).toFixed(1)}%;top:${Math.round(20 + los() * 280 + k * 14)}px;width:${Math.round(w)}px;height:${Math.round(w * (0.18 + los() * 0.14))}px;--o:${o.toFixed(2)};--czas:${Math.round(40 + los() * 50)}s`;
+	});
+	// Faza o 21:00 czasu polskiego tego dnia.
+	const faza = fazaKsiezyca(Date.parse(`${d.data}T20:00:00Z`));
+	return { niebo, pada, chmury, ksiezyc: sciezkaKsiezyca(faza, 50, 50, 40), id: `k-${miasto.slug}-${d.data}` };
+}
+const niebiosa = (d: Dzien) =>
+	d.chmury == null ? null : d.chmury >= 75 ? 'pochmurno' : d.chmury >= 35 ? 'trochę chmur' : 'pogodnie';
+function opisDnia(d: Dzien) {
+	const o = opadDnia(d);
+	const n = niebiosa(d);
+	const czesci = [`w nocy ${stopnie(d.noc.srodek)}`];
+	if (n && !(o && o.p >= 50)) czesci.push(n);
+	if (o || n !== 'pogodnie') czesci.push(opisOpadu(d));
+	return czesci.join(' · ');
+}
+const godzina = (t: number) =>
+	new Date(t).toLocaleTimeString('pl-PL', { timeZone: 'Europe/Warsaw', hour: 'numeric', minute: '2-digit' });
+function slonce(d: Dzien) {
+	const s = wschodZachod(miasto.lat, miasto.lon, d.data);
+	return s ? `wschód ${godzina(s.wschod)} · zachód ${godzina(s.zachod)}` : null;
+}
+// Gwiazdy i opad jako cienie jednego elementu (box-shadow): kilka elementów zamiast setek. Opad ma każdą
+// kroplę dwa razy (y i y − 640), więc przesuwanie warstwy o 640 px zapętla się bez szwu.
+const losG = losuj('gwiazdy');
+const kropki = (ile: number, wys: number, jasnosc: () => number) =>
+	Array.from({ length: ile }, () => {
+		const x = Math.round(losG() * 1600);
+		const y = Math.round(Math.pow(losG(), 1.4) * wys);
+		return `${x}px ${y}px rgba(255,255,255,${jasnosc().toFixed(2)})`;
+	}).join(',');
+const GWIAZDY = [kropki(80, 1100, () => 0.3 + losG() * 0.5), kropki(26, 900, () => 0.6 + losG() * 0.4), kropki(8, 600, () => 1)];
+const losO = losuj('opad');
+const opad = (ile: number, kolor: string) =>
+	Array.from({ length: ile }, () => {
+		const x = Math.round(losO() * 1600);
+		const y = Math.round(losO() * 640);
+		return `${x}px ${y}px ${kolor},${x}px ${y - 640}px ${kolor}`;
+	}).join(',');
+const SNIEG = [opad(160, 'rgba(255,255,255,.85)'), opad(100, 'rgba(255,255,255,.55)')];
+const DESZCZ = [opad(200, 'rgba(195,218,255,.5)'), opad(130, 'rgba(195,218,255,.3)')];
+const KRATERY: [number, number, number][] = [
+	[38, 36, 7],
+	[58, 28, 5],
+	[63, 55, 9],
+	[42, 63, 6],
+	[28, 50, 4],
+	[55, 73, 5],
+];
+
+
+const krotko = (d: string) => {
+	const s = dzienTygodnia(d);
+	return s.charAt(0).toUpperCase() + s.slice(1);
+};
+const etykieta = (i: number, d: string) => (i === 0 ? 'Dziś' : i === 1 ? 'Jutro' : nazwaDnia(d));
+
+const dalsze = dalszeTygodnie(dni, tygodnie);
+const OPISY = { cieplej: 'raczej cieplej', chlodniej: 'raczej chłodniej', niewiadomo: 'nie wiadomo' };
+---
+
+<div class="widzet" data-lat={miasto.lat} data-lon={miasto.lon} style={`--niebo-1:${n1};--niebo-2:${n2};--barwy:${barwy}`}>
+	<div class="teraz">
+		<h2 class="teraz__miasto">{miasto.nazwa}</h2>
+		{
+			dni.length > 0 && (
+				<div data-karty data-ile="1">
+					{dni.slice(0, 3).map((d, i) => {
+						const sc = scena(d);
+						const sl = slonce(d);
+						return (
+							<div data-karta data-do={d.data} hidden={i > 0}>
+								<div class="scena" data-niebo={sc.niebo} aria-hidden="true">
+									<div class="scena__gwiazdy">
+										{GWIAZDY.map((g, k) => (
+											<i class={`gw gw--${k + 1}`} style={`box-shadow:${g}`} />
+										))}
+									</div>
+									<div class="scena__slonce" />
+									<svg class="scena__ksiezyc" viewBox="0 0 100 100">
+										<defs>
+											<radialGradient id={`${sc.id}-g`} cx="42%" cy="38%" r="62%">
+												<stop offset="0" stop-color="#fffdf4" />
+												<stop offset="0.7" stop-color="#ebe5d0" />
+												<stop offset="1" stop-color="#c9c2ac" />
+											</radialGradient>
+											<clipPath id={`${sc.id}-c`}>
+												<path d={sc.ksiezyc} />
+											</clipPath>
+										</defs>
+										<circle class="ksiezyc__ciemna" cx="50" cy="50" r="40" />
+										<path d={sc.ksiezyc} fill={`url(#${sc.id}-g)`} />
+										<g class="ksiezyc__kratery" clip-path={`url(#${sc.id}-c)`}>
+											{KRATERY.map(([x, y, r]) => (
+												<circle cx={x} cy={y} r={r} />
+											))}
+										</g>
+									</svg>
+									<div class="scena__chmury">
+										{sc.chmury.map((st) => (
+											<i class="chmura" style={st} />
+										))}
+									</div>
+									{sc.pada && (
+										<div class={`scena__opad scena__opad--${sc.pada}`}>
+											{(sc.pada === 'snieg' ? SNIEG : DESZCZ).map((g, k) => (
+												<i class={`kr kr--${k + 1}`} style={`box-shadow:${g}`} />
+											))}
+										</div>
+									)}
+								</div>
+								<p class="teraz__kiedy">
+									<span data-etykieta={d.data}>{etykieta(i, d.data)}</span>, {dzienMiesiac(d.data)}
+								</p>
+								<p class="teraz__temp">
+									<span class="tylko-czytnik">w dzień </span>
+									{stopnie(d.dzien.srodek)}
+								</p>
+								<p class="teraz__opis">{opisDnia(d)}</p>
+								{sl && <p class="teraz__slonce">{sl}</p>}
+							</div>
+						);
+					})}
+				</div>
+			)
+		}
+	</div>
+
+	<div class="siatka">
+		{
+			dni.length > 0 && (
+				<section class="kafel" data-blok aria-labelledby={`d-${miasto.slug}`}>
+					<h3 class="kafel__tytul" id={`d-${miasto.slug}`}>
+						<span>Prognoza na {dni.length} dni</span>
+						<span class="kafel__pomoc">pasek: noc → dzień · poświata: niepewność</span>
+					</h3>
+					<ol class="lista">
+						{dni.map((d, i) => {
+							const blisko = i < DNI_Z_LICZBA;
+							const o = opadDnia(d);
+							const noc = blisko ? d.noc.srodek : d.noc.p10;
+							const dzien = blisko ? d.dzien.srodek : d.dzien.p90;
+							return (
+								<>
+									{i === DNI_Z_LICZBA && (
+										<li class="przerwa" data-do={d.data}>
+											Dalej model zgaduje. Liczby to granice, w których mieści się 8 na 10 wariantów.
+										</li>
+									)}
+									<li class:list={['wiersz', { 'wiersz--daleki': !blisko }]} data-do={d.data}>
+										<span class="wiersz__dzien" aria-hidden="true">
+											<span data-nazwa>{i === 0 ? 'Dziś' : i === 1 ? 'Jutro' : krotko(d.data)}</span>{' '}
+											<span class="wiersz__data">{dzienKrotko(d.data)}</span>
+										</span>
+										<span class="wiersz__opad" aria-hidden="true">
+											{o && (
+												<>
+													{o.rodzaj === 'snieg' ? (
+														<svg viewBox="0 0 12 12" class="ikona ikona--snieg">
+															<path d="M6 0v12M0.8 3l10.4 6M0.8 9l10.4-6" />
+														</svg>
+													) : (
+														<svg viewBox="0 0 10 14" class="ikona">
+															<path d="M5 0S0 6 0 9a5 5 0 0 0 10 0C10 6 5 0 5 0z" />
+														</svg>
+													)}
+													{o.p}%
+												</>
+											)}
+										</span>
+										<span class="wiersz__min" aria-hidden="true">
+											{stopnie(noc)}
+										</span>
+										<span class="pasek" style={pasek(d)} aria-hidden="true">
+											<span class="pasek__poswiata" />
+											{blisko && <span class="pasek__rdzen" />}
+										</span>
+										<span class="wiersz__max" aria-hidden="true">
+											{stopnie(dzien)}
+										</span>
+										<span class="tylko-czytnik">
+											{dzienMiesiac(d.data)}:{' '}
+											{blisko
+												? `w nocy ${stopnie(noc)}, w dzień ${stopnie(dzien)}`
+												: `w nocy od ${stopnie(noc)}, w dzień do ${stopnie(dzien)}`}
+											{o && `, ${o.rodzaj === 'snieg' ? 'śnieg' : 'opad'}: ${o.p}% szans`}.
+										</span>
+									</li>
+								</>
+							);
+						})}
+					</ol>
+				</section>
+			)
+		}
+
+		<div class="bok">
+			{
+				punkty.length > 0 && (
+					<section class="kafel zazalenie" data-blok aria-labelledby={`z-${miasto.slug}`}>
+						<h3 class="kafel__tytul" id={`z-${miasto.slug}`}>
+							<span>Zażalenie na pogodę</span>
+							<span class="kafel__pomoc">
+								{miasto.nazwa}, {dataPisma}
+							</span>
+						</h3>
+						<ol>
+							{punkty.map((p) => (
+								<li data-do={p.do}>
+									<strong>{p.mocne}</strong> {p.reszta}
+								</li>
+							))}
+						</ol>
+						<p class="zazalenie__rozpatrzenie">
+							Sposób rozpatrzenia: <span class="pieczatka">bez odpowiedzi</span>
+						</p>
+						<p class="kafel__stopka">Liczby z prognozy, złośliwości od autora.</p>
+					</section>
+				)
+			}
+
+			{
+				dalsze.length > 0 && (
+					<section class="kafel" data-blok aria-labelledby={`t-${miasto.slug}`}>
+						<h3 class="kafel__tytul" id={`t-${miasto.slug}`}>
+							<span>Dalsze tygodnie</span>
+							<span class="kafel__pomoc">szansa, że cieplej niż zwykle</span>
+						</h3>
+						<ol class="tygodnie">
+							{dalsze.map((t) => (
+								<li class="tydzien" data-do={t.do}>
+									<span class="tydzien__kiedy">{zakres(t.od, t.do)}</span>
+									<span class="tydzien__werdykt">{OPISY[werdykt(t)]}</span>
+									<span class="udzial" aria-hidden="true">
+										<span style={`width:${t.cieplej}%`} />
+									</span>
+									<span class="tydzien__proc">{t.cieplej}%</span>
+								</li>
+							))}
+						</ol>
+						<p class="kafel__stopka">
+							„Zwykle” to średnia z ostatnich 20–30 lat liczona tym samym modelem. Poniżej 70% w którąś stronę: nie
+							wiadomo.
+						</p>
+					</section>
+				)
+			}
+		</div>
+	</div>
+</div>
+
+<style>
+	.widzet {
+		--cichy: rgba(255, 255, 255, 0.74);
+		--kreska-w: rgba(255, 255, 255, 0.16);
+		margin-top: 1.5rem;
+		padding: 0.75rem clamp(0.6rem, 2.5vw, 1.6rem) clamp(0.6rem, 2.5vw, 1.6rem);
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+		border-radius: 1.75rem;
+		background: linear-gradient(170deg, var(--niebo-1), var(--niebo-2));
+		color: #fff;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		line-height: 1.35;
+	}
+	.widzet p {
+		margin: 0;
+	}
+	.widzet ::selection {
+		background: rgba(255, 255, 255, 0.85);
+		color: #111;
+	}
+
+	/* Dziś: duża, cienka liczba na środku */
+	.teraz {
+		padding: 1.25rem 0 1.75rem;
+		text-align: center;
+	}
+	.teraz__miasto {
+		margin: 0;
+		font-family: inherit;
+		font-size: clamp(1.7rem, 4vw, 2.2rem);
+		font-weight: 500;
+		letter-spacing: -0.01em;
+		color: inherit;
+	}
+	.teraz__kiedy {
+		font-size: 0.85rem;
+		color: var(--cichy);
+	}
+	.teraz__temp {
+		margin: 0.15rem 0 0.35rem !important;
+		font-size: clamp(5rem, 15vw, 7.5rem);
+		font-weight: 200;
+		line-height: 0.95;
+		letter-spacing: -0.05em;
+		font-variant-numeric: tabular-nums;
+		/* Znak stopnia wisi poza środkiem, jak w aplikacjach pogodowych. */
+		text-indent: 0.25em;
+	}
+	.teraz__opis {
+		font-size: 1.05rem;
+		font-weight: 500;
+	}
+	.teraz__slonce {
+		margin-top: 0.3rem !important;
+		font-size: 0.8rem;
+		color: var(--cichy);
+	}
+
+	/* Niebo w tle karty. Kolejność warstw: niebo, gwiazdy, słońce albo księżyc, chmury, opad, a nad tym tekst. */
+	.teraz__miasto,
+	.teraz__kiedy,
+	.teraz__temp,
+	.teraz__opis,
+	.teraz__slonce {
+		position: relative;
+		z-index: 2;
+	}
+	.scena {
+		--d1: #2a6fc4;
+		--d2: #4f95da;
+		--d3: #86bdea;
+		--n1: #0a0f1f;
+		--n2: #161f3a;
+		--n3: #2e3563;
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		overflow: hidden;
+		pointer-events: none;
+		background: linear-gradient(180deg, var(--d1), var(--d2) 40%, var(--d3));
+	}
+	.scena[data-niebo='chmury'] {
+		--d1: #3a6c9c;
+		--d2: #5f8fbd;
+		--d3: #94b8d8;
+		--n1: #10162a;
+		--n2: #1f2843;
+		--n3: #353d62;
+	}
+	.scena[data-niebo='pochmurno'] {
+		--d1: #56636f;
+		--d2: #76838f;
+		--d3: #9fa9b3;
+		--n1: #171b23;
+		--n2: #262c36;
+		--n3: #3a414d;
+	}
+	.scena[data-niebo='deszcz'] {
+		--d1: #46515d;
+		--d2: #626d78;
+		--d3: #86909a;
+		--n1: #14181f;
+		--n2: #222831;
+		--n3: #343b46;
+	}
+	.scena[data-niebo='snieg'] {
+		--d1: #66737f;
+		--d2: #8995a0;
+		--d3: #b3bcc5;
+		--n1: #1a1f28;
+		--n2: #2b313c;
+		--n3: #424a57;
+	}
+	.widzet[data-pora='noc'] .scena {
+		background: linear-gradient(180deg, var(--n1), var(--n2) 40%, var(--n3));
+	}
+	/* Mgiełka przy zachmurzeniu i ciepła poświata o zmierzchu. */
+	.scena[data-niebo='pochmurno']::before,
+	.scena[data-niebo='deszcz']::before,
+	.scena[data-niebo='snieg']::before {
+		content: '';
+		position: absolute;
+		inset: 0 0 auto;
+		height: 560px;
+		background: linear-gradient(180deg, rgba(190, 198, 210, 0.16), transparent);
+	}
+	.widzet[data-zmierzch] .scena::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(130% 26% at 50% 24%, rgba(255, 150, 80, 0.22), transparent 70%);
+	}
+
+	.scena__gwiazdy {
+		position: absolute;
+		inset: 0;
+		display: none;
+		-webkit-mask-image: linear-gradient(#000 30%, transparent 80%);
+		mask-image: linear-gradient(#000 30%, transparent 80%);
+	}
+	.widzet[data-pora='noc'] .scena__gwiazdy {
+		display: block;
+	}
+	.scena[data-niebo='chmury'] .scena__gwiazdy {
+		opacity: 0.55;
+	}
+	.scena[data-niebo='pochmurno'] .scena__gwiazdy,
+	.scena[data-niebo='deszcz'] .scena__gwiazdy,
+	.scena[data-niebo='snieg'] .scena__gwiazdy {
+		opacity: 0;
+	}
+	.gw {
+		position: absolute;
+		left: 0;
+		top: 0;
+		border-radius: 50%;
+	}
+	.gw--1 {
+		width: 1px;
+		height: 1px;
+	}
+	.gw--2 {
+		width: 1.6px;
+		height: 1.6px;
+		animation: migotanie 4.5s ease-in-out infinite alternate;
+	}
+	.gw--3 {
+		width: 2.3px;
+		height: 2.3px;
+		animation: migotanie 6.5s ease-in-out infinite alternate-reverse;
+	}
+	@keyframes migotanie {
+		to {
+			opacity: 0.35;
+		}
+	}
+
+	.scena__ksiezyc,
+	.scena__slonce {
+		position: absolute;
+		left: clamp(1rem, 9%, 7rem);
+		top: clamp(3.2rem, 6vw, 4.5rem);
+		width: clamp(58px, 8vw, 92px);
+		height: clamp(58px, 8vw, 92px);
+	}
+	.scena__ksiezyc {
+		display: none;
+		filter: drop-shadow(0 0 18px rgba(255, 248, 225, 0.35));
+	}
+	.widzet[data-pora='noc'] .scena__ksiezyc {
+		display: block;
+	}
+	.ksiezyc__ciemna {
+		fill: rgba(255, 255, 255, 0.07);
+	}
+	.ksiezyc__kratery {
+		fill: rgba(140, 128, 100, 0.22);
+	}
+	.scena[data-niebo='pochmurno'] .scena__ksiezyc {
+		opacity: 0.4;
+	}
+	.scena__slonce {
+		border-radius: 50%;
+		background: radial-gradient(
+			circle,
+			#fffef8 0 27%,
+			rgba(255, 251, 232, 0.9) 33%,
+			rgba(255, 248, 222, 0.35) 50%,
+			rgba(255, 248, 222, 0) 70%
+		);
+		box-shadow: 0 0 140px 60px rgba(255, 250, 230, 0.2);
+	}
+	.widzet[data-pora='noc'] .scena__slonce {
+		display: none;
+	}
+	.scena[data-niebo='chmury'] .scena__slonce {
+		opacity: 0.75;
+	}
+	.scena[data-niebo='pochmurno'] .scena__slonce {
+		opacity: 0.3;
+	}
+	.scena[data-niebo='deszcz'] .scena__slonce,
+	.scena[data-niebo='snieg'] .scena__slonce,
+	.widzet[data-pora='noc'] .scena[data-niebo='deszcz'] .scena__ksiezyc,
+	.widzet[data-pora='noc'] .scena[data-niebo='snieg'] .scena__ksiezyc {
+		display: none;
+	}
+
+	/* Chmury: miękkie plamy z gradientu, powoli dryfują. */
+	.scena__chmury {
+		position: absolute;
+		inset: 0;
+	}
+	.chmura {
+		--k: 255, 255, 255;
+		position: absolute;
+		border-radius: 50%;
+		background: radial-gradient(closest-side, rgba(var(--k), 0.9), rgba(var(--k), 0.35) 55%, rgba(var(--k), 0));
+		opacity: var(--o);
+		animation: dryf var(--czas) ease-in-out infinite alternate;
+	}
+	.widzet[data-pora='noc'] .chmura {
+		--k: 170, 182, 210;
+	}
+	.scena[data-niebo='pochmurno'] .chmura,
+	.scena[data-niebo='deszcz'] .chmura,
+	.scena[data-niebo='snieg'] .chmura {
+		--k: 210, 216, 224;
+	}
+	.widzet[data-pora='noc'] .scena[data-niebo='pochmurno'] .chmura,
+	.widzet[data-pora='noc'] .scena[data-niebo='deszcz'] .chmura,
+	.widzet[data-pora='noc'] .scena[data-niebo='snieg'] .chmura {
+		--k: 120, 130, 148;
+	}
+	@keyframes dryf {
+		from {
+			transform: translateX(-4%);
+		}
+		to {
+			transform: translateX(6%);
+		}
+	}
+
+	/* Śnieg i deszcz w górnej części karty. */
+	.scena__opad {
+		position: absolute;
+		inset: 0 0 auto;
+		height: 640px;
+		overflow: hidden;
+		-webkit-mask-image: linear-gradient(#000 55%, transparent);
+		mask-image: linear-gradient(#000 55%, transparent);
+	}
+	.scena__opad--deszcz {
+		transform: rotate(8deg) scale(1.15);
+	}
+	.kr {
+		position: absolute;
+		left: 0;
+		top: 0;
+		animation: spada 14s linear infinite;
+	}
+	.scena__opad--snieg .kr {
+		width: 3px;
+		height: 3px;
+		border-radius: 50%;
+	}
+	.scena__opad--snieg .kr--2 {
+		width: 2px;
+		height: 2px;
+		animation-duration: 22s;
+	}
+	.scena__opad--deszcz .kr {
+		width: 1px;
+		height: 16px;
+		border-radius: 1px;
+		animation-duration: 1.1s;
+	}
+	.scena__opad--deszcz .kr--2 {
+		animation-duration: 1.7s;
+	}
+	@keyframes spada {
+		to {
+			transform: translateY(640px);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.gw,
+		.chmura,
+		.kr {
+			animation: none;
+		}
+	}
+
+	.siatka {
+		position: relative;
+		z-index: 2;
+		display: grid;
+		gap: 0.75rem;
+	}
+	.bok {
+		display: grid;
+		gap: 0.75rem;
+		align-content: start;
+	}
+	@media (min-width: 1000px) {
+		.siatka {
+			grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+			align-items: start;
+		}
+	}
+	.kafel {
+		padding: 0.8rem 1rem 0.9rem;
+		border: 1px solid rgba(255, 255, 255, 0.12);
+		border-radius: 1.1rem;
+		background: rgba(6, 14, 30, 0.24);
+	}
+	.kafel__tytul {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.15rem 1rem;
+		margin: 0 0 0.2rem;
+		padding-bottom: 0.5rem;
+		border-bottom: 1px solid var(--kreska-w);
+		font-family: inherit;
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		line-height: 1.3;
+		text-transform: uppercase;
+		color: var(--cichy);
+	}
+	.kafel__pomoc {
+		font-weight: 400;
+		letter-spacing: 0;
+		text-transform: none;
+	}
+	.kafel__stopka {
+		margin-top: 0.6rem !important;
+		font-size: 0.72rem;
+		color: var(--cichy);
+	}
+
+	/* Lista dni */
+	.lista,
+	.tygodnie {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.wiersz {
+		display: grid;
+		grid-template-columns: 5.6rem 3rem 2.4rem minmax(0, 1fr) 2.4rem;
+		gap: 0 0.65rem;
+		align-items: center;
+		min-height: 2.8rem;
+		border-bottom: 1px solid var(--kreska-w);
+		font-size: 1.02rem;
+		font-variant-numeric: tabular-nums;
+	}
+	.wiersz:last-child {
+		border-bottom: 0;
+	}
+	.wiersz__dzien {
+		font-weight: 600;
+		white-space: nowrap;
+	}
+	.wiersz__data {
+		font-size: 0.72rem;
+		font-weight: 400;
+		color: var(--cichy);
+	}
+	.wiersz__opad {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.2rem;
+		font-size: 0.75rem;
+		font-weight: 600;
+		color: #8fdcff;
+	}
+	.ikona {
+		flex: none;
+		width: 0.55rem;
+		height: 0.75rem;
+		fill: currentColor;
+	}
+	.ikona--snieg {
+		width: 0.75rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.4;
+		stroke-linecap: round;
+	}
+	.wiersz__min,
+	.wiersz__max {
+		text-align: right;
+	}
+	.wiersz__min {
+		color: var(--cichy);
+	}
+	.wiersz__max {
+		font-weight: 600;
+	}
+	.wiersz--daleki .wiersz__dzien span:first-child,
+	.wiersz--daleki .wiersz__min,
+	.wiersz--daleki .wiersz__max {
+		font-weight: 400;
+		color: var(--cichy);
+	}
+
+	.pasek {
+		position: relative;
+		height: 0.32rem;
+		border-radius: 1rem;
+		background: rgba(0, 0, 0, 0.24);
+	}
+	.pasek__poswiata,
+	.pasek__rdzen {
+		position: absolute;
+		inset: 0;
+		border-radius: 1rem;
+		background: var(--barwy);
+	}
+	/* Poświata: od nocy (8 na 10 wariantów) do dnia, rozmyta tam, gdzie warianty się rozjeżdżają. */
+	.pasek__poswiata {
+		--maska: linear-gradient(
+			90deg,
+			transparent calc(var(--a) * 1%),
+			#000 calc(var(--b) * 1%),
+			#000 calc(var(--c) * 1%),
+			transparent calc(var(--d) * 1%)
+		);
+		opacity: 0.5;
+		-webkit-mask-image: var(--maska);
+		mask-image: var(--maska);
+	}
+	.wiersz--daleki .pasek__poswiata {
+		opacity: 0.85;
+	}
+	/* Rdzeń: środek wariantów, od nocy do dnia. */
+	.pasek__rdzen {
+		clip-path: inset(0 calc(100% - var(--c) * 1%) 0 calc(var(--b) * 1%) round 1rem);
+	}
+	.przerwa {
+		padding: 0.6rem 0.25rem;
+		border-bottom: 1px solid var(--kreska-w);
+		font-size: 0.74rem;
+		text-align: center;
+		color: var(--cichy);
+	}
+
+	/* Zażalenie */
+	.zazalenie ol {
+		margin: 0.55rem 0 0;
+		padding-left: 1.2rem;
+		font-size: 0.95rem;
+		line-height: 1.45;
+	}
+	.zazalenie li + li {
+		margin-top: 0.55rem;
+	}
+	.zazalenie li::marker {
+		font-weight: 600;
+		color: var(--cichy);
+	}
+	.zazalenie strong {
+		font-weight: 600;
+	}
+	.zazalenie__rozpatrzenie {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.6rem;
+		margin-top: 0.9rem !important;
+		font-size: 0.75rem;
+		color: var(--cichy);
+	}
+	.pieczatka {
+		display: inline-block;
+		padding: 0.15rem 0.55rem;
+		border: 2px solid #ff9585;
+		border-radius: 0.25rem;
+		color: #ff9585;
+		font-family: var(--font-display), Impact, sans-serif;
+		font-size: 1rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		transform: rotate(-4deg);
+	}
+
+	/* Dalsze tygodnie */
+	.tydzien {
+		display: grid;
+		grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.1fr) 3.5rem 2.4rem;
+		grid-template-areas: 'kiedy werdykt udzial proc';
+		gap: 0 0.65rem;
+		align-items: center;
+		min-height: 2.8rem;
+		border-bottom: 1px solid var(--kreska-w);
+		font-size: 0.95rem;
+	}
+	.tydzien__kiedy {
+		grid-area: kiedy;
+		font-weight: 600;
+	}
+	.tydzien__werdykt {
+		grid-area: werdykt;
+		color: var(--cichy);
+	}
+	.udzial {
+		grid-area: udzial;
+		position: relative;
+		height: 0.32rem;
+		overflow: hidden;
+		border-radius: 1rem;
+		background: rgba(111, 220, 255, 0.5);
+	}
+	.udzial span {
+		display: block;
+		height: 100%;
+		background: #ff9f0a;
+	}
+	.udzial::after {
+		content: '';
+		position: absolute;
+		inset-block: 0;
+		left: 50%;
+		width: 2px;
+		background: rgba(0, 0, 0, 0.35);
+	}
+	.tydzien__proc {
+		grid-area: proc;
+		text-align: right;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.tylko-czytnik {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	@media (max-width: 560px) {
+		.widzet {
+			border-radius: 1.4rem;
+		}
+		.kafel {
+			padding-inline: 0.8rem;
+		}
+		.wiersz {
+			grid-template-columns: 3.3rem 2.6rem 2.1rem minmax(0, 1fr) 2.1rem;
+			gap: 0 0.45rem;
+			font-size: 0.95rem;
+		}
+		.wiersz__dzien {
+			line-height: 1.15;
+		}
+		.wiersz__data {
+			display: block;
+		}
+		.tydzien {
+			grid-template-columns: minmax(0, 1fr) 3.2rem 2.3rem;
+			grid-template-areas:
+				'kiedy udzial proc'
+				'werdykt werdykt werdykt';
+			padding-block: 0.5rem;
+		}
+	}
+</style>
+
+<script>
+	// Słońce czy księżyc według pory dnia w danym mieście, w chwili oglądania. Liczone na miejscu, nic nie wysyła.
+	import { wysokoscSlonca } from '../../lib/niebo';
+
+	const ustaw = () => {
+		const teraz = Date.now();
+		document.querySelectorAll<HTMLElement>('.widzet[data-lat]').forEach((w) => {
+			const h = wysokoscSlonca(Number(w.dataset.lat), Number(w.dataset.lon), teraz);
+			w.dataset.pora = h > -0.833 ? 'dzien' : 'noc';
+			w.toggleAttribute('data-zmierzch', h > -6 && h < 3);
+		});
+	};
+	ustaw();
+	setInterval(ustaw, 5 * 60_000);
+</script>

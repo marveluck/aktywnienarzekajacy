@@ -61,6 +61,8 @@ const pogoda = defineCollection({
 		tytul: z.string(),
 		opis: z.string(),
 		komentarz_data: z.preprocess(pusteNaBrak, z.coerce.date().optional()),
+		// Tytuł komentarza: pytanie albo krótkie zdanie, jak w rozdziale opinii we wpisach.
+		komentarz_tytul: z.preprocess(pusteNaBrak, z.string().optional()),
 		interesy: lista(
 			z.object({
 				kto: z.string(),

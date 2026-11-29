@@ -181,6 +181,10 @@ content:
         description: "Puste = sekcji nie widać. Strona podpisze go „Opinia autora”."
         options:
           format: markdown
+      - name: komentarz_tytul
+        label: Tytuł komentarza
+        type: string
+        description: "Pytanie albo krótkie zdanie, np. „Czy naprawdę idzie mróz do −20?”. Puste = „Opinia autora”."
       - name: komentarz_data
         label: Data komentarza
         type: date

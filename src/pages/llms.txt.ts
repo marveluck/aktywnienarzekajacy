@@ -2,7 +2,7 @@
 import type { APIRoute } from 'astro';
 import { SITE } from '../lib/seo';
 import { adresWpisu, pobierzWpisy } from '../lib/wpisy';
-import { GRUPY, HASLO, KATEGORIE, NAZWA, OPIS } from '../ustawienia';
+import { GRUPY, HASLO, KATEGORIE, NAZWA, OPIS, POGODA_WLACZONA } from '../ustawienia';
 
 export const GET: APIRoute = async () => {
 	const wpisy = (await pobierzWpisy()).slice(0, 30);
@@ -11,7 +11,7 @@ export const GET: APIRoute = async () => {
 		'',
 		`> ${OPIS}`,
 		'',
-		`${HASLO} Polski serwis z komentarzem do bieżących spraw. Każdy wpis ma: „Mapę interesów” (kto bierze udział w sprawie, co mówi, co może zyskać), rozdział „Co się stało” z faktami i datami, „Co mówi każda strona” ze stanowiskami przypisanymi stronom, „Gdzie leży środek” z pytaniami bez rozstrzygnięć oraz listę źródeł. Opinia autora, jeśli jest, ma osobny rozdział „Moje narzekanie”.`,
+		`${HASLO} Polski serwis z komentarzem do bieżących spraw. Każdy wpis ma: „Mapę interesów” (kto bierze udział w sprawie, co mówi, co może zyskać), rozdział „Co się stało” z faktami i datami, „Co mówi każda strona” ze stanowiskami przypisanymi stronom oraz listę źródeł. Na końcu jest opinia autora: osobny rozdział podpisany „Opinia autora”, z własnym tytułem. Starsze wpisy (do 22.11.2026) mają zamiast niej rozdziały „Gdzie leży środek” i „Moje narzekanie”.`,
 		'',
 		'## Działy',
 		'',
@@ -28,6 +28,11 @@ export const GET: APIRoute = async () => {
 		'## O stronie',
 		'',
 		`- [O co chodzi](${SITE}/o-mnie/): jak tu piszę, mój interes, kontakt`,
+		...(POGODA_WLACZONA
+			? [
+					`- [Pogoda długoterminowa dla Polski](${SITE}/pogoda/): prognoza dla 10 miast z 51 wariantów modelu ECMWF (15 dni) i EC46 (tygodnie do ok. 6 tygodni). Do 7 dni liczby, dalej widełki i szanse, plus rozliczenie, ile prognoza trafiła. Dane Open-Meteo (CC BY 4.0), aktualizacja codziennie rano. Dane w JSON: ${SITE}/pogoda/dane.json`,
+				]
+			: []),
 		`- [RSS](${SITE}/rss.xml)`,
 		`- [Mapa strony](${SITE}/sitemap-index.xml)`,
 		'',

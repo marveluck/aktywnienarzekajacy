@@ -4,21 +4,21 @@
 import { getEntry, render } from 'astro:content';
 import MapaInteresow from '../../components/MapaInteresow.astro';
 import Rozliczenie from '../../components/pogoda/Rozliczenie.astro';
-import Termometr from '../../components/pogoda/Termometr.astro';
+import Widzet from '../../components/pogoda/Widzet.astro';
 import Baza from '../../layouts/Baza.astro';
 import {
+	DNI_Z_LICZBA,
 	dzienMiesiac,
 	MIASTA,
-	nazwaDnia,
-	opadOpis,
 	pobierzPogode,
 	rozlicz,
+	stopnie,
+	zakres,
 	zazalenie,
 	zeZnakiem,
-	type Dzien,
 	type Zapis,
 } from '../../lib/pogoda';
-import { SITE } from '../../lib/seo';
+import { okruszki, SITE } from '../../lib/seo';
 import { POGODA_WLACZONA } from '../../ustawienia';
 
 // Pusta lista = strona w ogóle nie powstaje (po włączeniu reklam, patrz POGODA_WLACZONA).
@@ -29,7 +29,7 @@ export function getStaticPaths() {
 const strona = await getEntry('pogoda', 'strona');
 if (!strona) throw new Error('Brak pliku src/content/pogoda/strona.md');
 const { Content } = await render(strona);
-const { tytul, opis, interesy, naglowki, komentarz_data } = strona.data;
+const { tytul, opis, interesy, naglowki, komentarz_data, komentarz_tytul } = strona.data;
 const jestKomentarz = Boolean(strona.body?.trim());
 
 // glob zamiast importu: brak pliku z zapisami nie wywala budowania.
@@ -53,27 +53,111 @@ const pobrano = new Date(dane.pobrano).toLocaleString('pl-PL', {
 const dataPisma = new Date(dane.pobrano).toLocaleDateString('pl-PL', { ...warszawa, day: 'numeric', month: 'long', year: 'numeric' });
 const dzienPierwszegoZapisu = zapisy[0] ? new Date(zapisy[0].wydano).toLocaleDateString('sv-SE', warszawa) : undefined;
 
-const etykieta = (i: number, d: Dzien) => (i === 0 ? 'Dziś' : i === 1 ? 'Jutro' : nazwaDnia(d.data));
-const opadKarta = (d: Dzien) => {
-	const o = opadOpis(d);
-	return o ? o.tekst.replace(/ (\d+)%$/, ': $1% szans') : 'raczej sucho';
-};
-
 // Przełącznik miast bez skryptu: widać tylko blok wybranego miasta.
 const css = `@supports selector(:has(*)){.pogoda [data-miasto]{display:none}${MIASTA.map(
 	(m) => `.pogoda:has(#m-${m.slug}:checked) [data-miasto="${m.slug}"]{display:block}`,
 ).join('')}}`;
 
+// „W skrócie” i pytania: samodzielne zdania z liczbami z dzisiejszych danych, każde z datą (SEO i GEO).
+const tydzien = MIASTA.flatMap((m) => (dane.dni?.[m.slug] ?? []).slice(0, DNI_Z_LICZBA).map((d) => ({ m, d })));
+const najzimniej = tydzien.length ? tydzien.reduce((a, b) => (b.d.noc.srodek < a.d.noc.srodek ? b : a)) : null;
+const najcieplej = tydzien.length ? tydzien.reduce((a, b) => (b.d.dzien.srodek > a.d.dzien.srodek ? b : a)) : null;
+const snieg = tydzien.filter((x) => (x.d.snieg ?? 0) >= 30).sort((a, b) => (b.d.snieg ?? 0) - (a.d.snieg ?? 0))[0];
+const wigilia = MIASTA.flatMap((m) => {
+	const t = dane.tygodnie?.[m.slug]?.find((t) => t.od <= `${t.od.slice(0, 4)}-12-24` && `${t.od.slice(0, 4)}-12-24` <= t.do);
+	return t ? [t] : [];
+});
+const wigiliaOd = wigilia.length === MIASTA.length ? Math.min(...wigilia.map((t) => t.cieplej)) : null;
+const wigiliaDo = wigilia.length === MIASTA.length ? Math.max(...wigilia.map((t) => t.cieplej)) : null;
+const rokWigilii = wigilia[0]?.od.slice(0, 4);
+
+const wSkrocie = [
+	najzimniej &&
+		`Najzimniejsza noc najbliższego tygodnia w 10 miastach: ${stopnie(najzimniej.d.noc.srodek)} ${najzimniej.m.w}, ${dzienMiesiac(najzimniej.d.data)} (środek z 51 wariantów modelu ECMWF).`,
+	najcieplej &&
+		`Najcieplejszy dzień tygodnia: ${zeZnakiem(Math.round(najcieplej.d.dzien.srodek))} ${najcieplej.m.w}, ${dzienMiesiac(najcieplej.d.data)}.`,
+	snieg && `Największa szansa na śnieg (co najmniej 1 cm): ${snieg.d.snieg}% ${snieg.m.w}, ${dzienMiesiac(snieg.d.data)}.`,
+	wigiliaOd != null &&
+		`Tydzień z Wigilią (${zakres(wigilia[0].od, wigilia[0].do)}): w 10 miastach od ${wigiliaOd}% do ${wigiliaDo}% wariantów modelu EC46 daje cieplej niż zwykle. To szansa dla całego tygodnia, a nie prognoza na 24 grudnia.`,
+].filter((x): x is string => Boolean(x));
+
+const pytania = [
+	{
+		p: 'Na ile dni naprzód prognoza pogody ma sens?',
+		o: 'Tu liczby są tylko na 7 dni. Od 8. do 15. dnia pokazuję widełki, w których mieści się 8 na 10 z 51 wariantów modelu ECMWF, bo z każdym dniem warianty bardziej się rozjeżdżają. Dalej, do około 6 tygodni, model EC46 mówi już tylko, czy tydzień będzie raczej cieplejszy, czy chłodniejszy niż zwykle. Ile to jest warte w praktyce, sprawdza rozliczenie na tej stronie.',
+	},
+	...(wigiliaOd != null
+		? [
+				{
+					p: `Jaka będzie pogoda na Wigilię ${rokWigilii}?`,
+					o: `Na konkretny dzień kilka tygodni naprzód nikt tego uczciwie nie powie. Model EC46 podaje szansę dla całego tygodnia: na ${zakres(wigilia[0].od, wigilia[0].do)} w 10 polskich miastach od ${wigiliaOd}% do ${wigiliaDo}% wariantów daje cieplej niż zwykle (dane z ${dataPisma}). Śniegu na Wigilię nie da się dziś ani obiecać, ani wykluczyć.`,
+				},
+			]
+		: []),
+	{
+		p: 'Skąd są dane i jak często się zmieniają?',
+		o: 'Z Open-Meteo, na licencji CC BY 4.0: zespół 51 wariantów modelu ECMWF IFS na 15 dni i prognoza tygodniowa EC46. Strona pobiera je codziennie rano, a godzina pobrania jest na górze strony.',
+	},
+	{
+		p: 'Dla jakich miast jest prognoza?',
+		o: `Dla 10 miast: ${MIASTA.map((m) => m.nazwa).join(', ')}. Model liczy pogodę w kratkach po kilkadziesiąt kilometrów, więc to prognoza dla okolicy, a nie dla konkretnej ulicy.`,
+	},
+	{
+		p: 'Czy to jest ostrzeżenie pogodowe?',
+		o: 'Nie. Ostrzeżenia przed mrozem, śnieżycą czy burzą wydaje IMGW. Ta strona pokazuje, co liczy model i jak bardzo jest pewny.',
+	},
+];
+
+const adres = `${SITE}/pogoda/`;
+const pierwszy = dane.dni?.[MIASTA[0].slug]?.[0]?.data;
+const tygodnieMiasta = dane.tygodnie?.[MIASTA[0].slug];
+const ostatni = tygodnieMiasta?.[tygodnieMiasta.length - 1]?.do;
 const jsonld = [
 	{
 		'@context': 'https://schema.org',
 		'@type': 'WebPage',
+		'@id': `${adres}#strona`,
 		name: tytul,
 		description: opis,
-		url: `${SITE}/pogoda/`,
+		url: adres,
 		inLanguage: 'pl-PL',
 		dateModified: dane.pobrano,
 		isPartOf: { '@id': `${SITE}/#strona` },
+		...(jestPrognoza ? { about: { '@id': `${adres}#dane` } } : {}),
+	},
+	okruszki([
+		{ nazwa: 'Strona główna', url: '/' },
+		{ nazwa: 'Pogoda', url: '/pogoda/' },
+	]),
+	...(jestPrognoza
+		? [
+				{
+					'@context': 'https://schema.org',
+					'@type': 'Dataset',
+					'@id': `${adres}#dane`,
+					name: 'Prognoza pogody dla 10 miast w Polsce: 51 wariantów ECMWF na 15 dni i tygodnie EC46',
+					description: `Przetworzona prognoza długoterminowa dla miast: ${MIASTA.map((m) => m.nazwa).join(', ')}. Dla każdego dnia (do 15 dni) temperatura w dzień i w nocy jako środek oraz widełki 8 na 10 z 51 wariantów modelu ECMWF IFS, szansa na opad i śnieg oraz zachmurzenie. Dla tygodni (do ok. 6 tygodni) szansa, że będzie cieplej niż zwykle, z modelu EC46. Źródło: Open-Meteo, licencja CC BY 4.0. Aktualizacja codziennie.`,
+					url: adres,
+					inLanguage: 'pl',
+					license: 'https://creativecommons.org/licenses/by/4.0/',
+					isBasedOn: 'https://open-meteo.com/',
+					creditText: 'Weather data by Open-Meteo.com',
+					creator: { '@id': `${SITE}/#wydawca` },
+					dateModified: dane.pobrano,
+					...(pierwszy && ostatni ? { temporalCoverage: `${pierwszy}/${ostatni}` } : {}),
+					spatialCoverage: { '@type': 'Place', name: 'Polska' },
+					distribution: {
+						'@type': 'DataDownload',
+						encodingFormat: 'application/json',
+						contentUrl: `${SITE}/pogoda/dane.json`,
+					},
+				},
+			]
+		: []),
+	{
+		'@context': 'https://schema.org',
+		'@type': 'FAQPage',
+		mainEntity: pytania.map((q) => ({ '@type': 'Question', name: q.p, acceptedAnswer: { '@type': 'Answer', text: q.o } })),
 	},
 ];
 const dev = import.meta.env.DEV;
@@ -83,8 +167,8 @@ const dev = import.meta.env.DEV;
 	<style is:inline set:html={css} slot="head" />
 	<article class="szeroki pogoda">
 		<header class="pogoda__glowa">
-			<p class="kicker">Pogoda długoterminowa</p>
-			<h1>Pogoda bez udawania</h1>
+			<p class="kicker">Prognoza dla 10 miast</p>
+			<h1>Pogoda długoterminowa bez udawania</h1>
 			<p class="pogoda__lead">
 				Na tydzień liczby, na dwa tygodnie widełki, dalej tylko szansa, że będzie cieplej niż zwykle. Tyle naprawdę
 				wiadomo. Reszta to zgadywanie.
@@ -128,67 +212,10 @@ const dev = import.meta.env.DEV;
 						const dni = dane.dni?.[m.slug];
 						const punkty = zazalenie(m, dni, dane.tygodnie?.[m.slug]);
 						return (
-							<div data-miasto={m.slug} class="miasto">
-								<div class="miasto__gora">
-									<div>
-										<h2 class="miasto__nazwa">{m.nazwa}</h2>
-										{dni && (
-											<ul class="karty" data-karty>
-												{dni.slice(0, 3).map((d, i) => (
-													<li class="karta" data-do={d.data} data-karta hidden={i === 2}>
-														<p class="karta__kiedy">
-															<span data-etykieta={d.data}>{etykieta(i, d)}</span>{' '}
-															<span class="karta__data">{dzienMiesiac(d.data)}</span>
-														</p>
-														<p class="karta__temp">
-															<span class="tylko-czytnik">w dzień </span>
-															{zeZnakiem(d.dzien.srodek)}
-														</p>
-														<p class="karta__noc">w nocy {zeZnakiem(d.noc.srodek)}</p>
-														<p class="karta__opad">{opadKarta(d)}</p>
-													</li>
-												))}
-											</ul>
-										)}
-									</div>
-									{punkty.length > 0 && (
-										<section class="zazalenie" data-blok aria-labelledby={`z-${m.slug}`}>
-											<p class="zazalenie__miejsce">
-												{m.nazwa}, {dataPisma}
-											</p>
-											<h3 class="zazalenie__tytul" id={`z-${m.slug}`}>
-												Zażalenie na pogodę
-											</h3>
-											<ol>
-												{punkty.map((p) => (
-													<li data-do={p.do}>
-														<strong>{p.mocne}</strong> {p.reszta}
-													</li>
-												))}
-											</ol>
-											<p class="zazalenie__rozpatrzenie">
-												Sposób rozpatrzenia: <span class="pieczatka">bez odpowiedzi</span>
-											</p>
-											<p class="zazalenie__skad">Liczby z prognozy poniżej, złośliwości od autora.</p>
-										</section>
-									)}
-								</div>
+							<div data-miasto={m.slug}>
 								{!dane.dni && <p class="pusto">Prognozy na pierwsze dwa tygodnie nie udało się dziś pobrać.</p>}
 								{!dane.tygodnie && <p class="pusto">Prognozy na dalsze tygodnie nie udało się dziś pobrać.</p>}
-								{dni && (
-									<p class="legenda-mini">
-										<span>
-											<span class="wzor wzor--cieplo" aria-hidden="true" /> dzień
-										</span>
-										<span>
-											<span class="wzor wzor--zimno" aria-hidden="true" /> noc
-										</span>
-										<span>gruby pasek: 8 na 10 wariantów prognozy</span>
-										<span>cienka kreska: wszystkie</span>
-										<a href="#jak-czytac">Jak to czytać</a>
-									</p>
-								)}
-								<Termometr dni={dni} tygodnie={dane.tygodnie?.[m.slug]} />
+								<Widzet miasto={m} dni={dni} tygodnie={dane.tygodnie?.[m.slug]} punkty={punkty} dataPisma={dataPisma} />
 							</div>
 						);
 					})}
@@ -196,113 +223,151 @@ const dev = import.meta.env.DEV;
 			)
 		}
 
+		{
+			wSkrocie.length > 0 && (
+				<section class="skrot" aria-labelledby="w-skrocie">
+					<h2 id="w-skrocie" class="skrot__tytul">
+						W skrócie <span>stan na {pobrano}</span>
+					</h2>
+					<ul>
+						{wSkrocie.map((z) => (
+							<li>{z}</li>
+						))}
+					</ul>
+				</section>
+			)
+		}
+
 		<div class="pogoda__dol">
-			{
-				jestPrognoza && (
-					<section class="legenda" id="jak-czytac">
-						<h2 class="naglowek-sekcji">Jak to czytać</h2>
-						<ul>
-							<li>
-								Model liczy przyszłość 51 razy, za każdym razem z minimalnie innym punktem startu. Każde przeliczenie to
-								jeden wariant. Gdy warianty się zgadzają, pasek jest krótki. Gdy się kłócą, długi.
-							</li>
-							<li>
-								Czerwony pasek to dzień, niebieski to noc. Gruby obejmuje 8 na 10 wariantów, cienka kreska wszystkie.
-								Poprzeczna kreska i duża liczba to środek: połowa wariantów daje więcej, połowa mniej.
-							</li>
-							<li>„Opad 40%”: w 4 na 10 wariantów spada co najmniej 1 mm. „Śnieg 60%”: w 6 na 10 co najmniej 1 cm śniegu.</li>
-							<li>
-								Przy tygodniach „zwykle” to średnia z ostatnich 20–30 lat liczona tym samym modelem, a nie z polskich
-								stacji. Poniżej 70% w którąś stronę piszę „nie wiadomo”.
-							</li>
-							<li>Model widzi okolicę w kratkach po kilkadziesiąt kilometrów. Twojego podwórka nie zna.</li>
-							<li>Link do wybranego miasta możesz wysłać dalej: adres strony zmienia się razem z wyborem.</li>
-						</ul>
-					</section>
-				)
-			}
-
-			{
-				jestKomentarz ? (
-					<section class="komentarz">
-						<h2 class="naglowek-sekcji">Opinia autora</h2>
-						{komentarz_data && <p class="komentarz__data">{dzienMiesiac(komentarz_data.toISOString().slice(0, 10))}</p>}
-						<div class="tresc">
-							<Content />
-						</div>
-					</section>
-				) : (
-					dev && (
-						<p class="miejsce">
-							Tu pojawi się Twój komentarz (panel: Pogoda). Widać tę ramkę tylko w podglądzie na Twoim komputerze.
-						</p>
-					)
-				)
-			}
-
-			{
-				naglowki.length > 0 ? (
-					<section class="portale">
-						<h2 class="naglowek-sekcji">Portale kontra modele</h2>
-						<ul>
-							{naglowki.map((n) => (
-								<li>
-									<blockquote>„{n.naglowek}”</blockquote>
-									<p class="portale__skad">
-										<a href={n.url} rel="nofollow">
-											{n.wydawca}
-										</a>
-										{n.data && `, ${dzienMiesiac(n.data.toISOString().slice(0, 10))}`}
-									</p>
-									{n.modele && (
-										<p>
-											<span class="portale__opinia">Opinia autora</span> {n.modele}
-										</p>
-									)}
-								</li>
-							))}
-						</ul>
-					</section>
-				) : (
-					dev && (
-						<p class="miejsce">
-							Tu pojawi się „Portale kontra modele”: nagłówek, link i Twoja ocena (panel: Pogoda). Widać tę ramkę tylko
-							w podglądzie na Twoim komputerze.
-						</p>
-					)
-				)
-			}
-
-			<section class="rozliczenie">
-				<h2 class="naglowek-sekcji">Rozliczenie</h2>
-				<p>
-					Prognozę łatwo ogłosić i o niej zapomnieć. Dlatego ją zapisuję, a potem porównuję z tym, co wyszło. Dobre
-					widełki powinny trafiać mniej więcej 8 razy na 10.
-				</p>
+			<div class="pogoda__kol">
 				{
-					saPorownania ? (
-						<>
-							{MIASTA.map((m) => (
-								<div data-miasto={m.slug}>
-									<Rozliczenie porownania={porownania![m.slug]} />
-								</div>
-							))}
-							<p class="rozliczenie__uwaga">
-								„Wyszło” to temperatura z archiwum Open-Meteo (reanaliza, czyli pogoda odtworzona z pomiarów dla kratki
-								modelu), a nie odczyt z jednego termometru.
+					jestKomentarz ? (
+						<section class="komentarz">
+							<h2 class="komentarz__tytul">{komentarz_tytul ?? 'Opinia autora'}</h2>
+							<p class="komentarz__data">
+								Opinia autora{komentarz_data && `, ${dzienMiesiac(komentarz_data.toISOString().slice(0, 10))}`}
 							</p>
-						</>
+							<div class="tresc">
+								<Content />
+							</div>
+						</section>
 					) : (
-						<p class="rozliczenie__czeka">
-							{porownania == null
-								? 'Nie udało się dziś pobrać archiwum, więc nie ma porównania.'
-								: dzienPierwszegoZapisu
-									? `Pierwszy zapis: ${dzienMiesiac(dzienPierwszegoZapisu)}. Porównanie pojawi się, gdy zapisane dni miną.`
-									: 'Pierwszego zapisu jeszcze nie ma.'}
-						</p>
+						dev && (
+							<p class="miejsce">
+								Tu pojawi się Twój komentarz (panel: Pogoda). Widać tę ramkę tylko w podglądzie na Twoim komputerze.
+							</p>
+						)
 					)
 				}
-			</section>
+
+				{
+					naglowki.length > 0 ? (
+						<section class="portale">
+							<h2 class="naglowek-sekcji">Portale kontra modele</h2>
+							<ul>
+								{naglowki.map((n) => (
+									<li>
+										<blockquote>„{n.naglowek}”</blockquote>
+										<p class="portale__skad">
+											<a href={n.url} rel="nofollow">
+												{n.wydawca}
+											</a>
+											{n.data && `, ${dzienMiesiac(n.data.toISOString().slice(0, 10))}`}
+										</p>
+										{n.modele && (
+											<p>
+												<span class="portale__opinia">Opinia autora</span> {n.modele}
+											</p>
+										)}
+									</li>
+								))}
+							</ul>
+						</section>
+					) : (
+						dev && (
+							<p class="miejsce">
+								Tu pojawi się „Portale kontra modele”: nagłówek, link i Twoja ocena (panel: Pogoda). Widać tę ramkę tylko
+								w podglądzie na Twoim komputerze.
+							</p>
+						)
+					)
+				}
+
+			</div>
+			<div class="pogoda__kol">
+				{
+					jestPrognoza && (
+						<section class="legenda" id="jak-czytac">
+							<h2 class="naglowek-sekcji">Jak czytać prognozę długoterminową</h2>
+							<ul>
+								<li>
+									Model liczy przyszłość 51 razy, za każdym razem z minimalnie innym punktem startu. Każde przeliczenie to
+									jeden wariant. Gdy warianty się zgadzają, pasek jest ostry. Gdy się kłócą, rozmywa się.
+								</li>
+								<li>
+									Pasek biegnie od temperatury w nocy do temperatury w dzień, a jego kolor zależy od temperatury: fioletowy
+									to mróz, żółty i pomarańczowy to ciepło. Ostra część i liczby po bokach to środek wariantów: połowa daje
+									więcej, połowa mniej. Poświata wokół sięga tam, gdzie mieści się 8 na 10 wariantów.
+								</li>
+								<li>
+									Od 8. dnia zostaje sama poświata, a liczby po bokach to jej granice: najzimniejsza noc i najcieplejszy
+									dzień, jakie są jeszcze prawdopodobne.
+								</li>
+								<li>„Opad 40%”: w 4 na 10 wariantów spada co najmniej 1 mm. „Śnieg 60%”: w 6 na 10 co najmniej 1 cm śniegu.</li>
+								<li>
+									Przy tygodniach „zwykle” to średnia z ostatnich 20–30 lat liczona tym samym modelem, a nie z polskich
+									stacji. Poniżej 70% w którąś stronę jest „nie wiadomo”.
+								</li>
+								<li>Model widzi okolicę w kratkach po kilkadziesiąt kilometrów. Twojego podwórka nie zna.</li>
+								<li>Link do wybranego miasta możesz wysłać dalej: adres strony zmienia się razem z wyborem.</li>
+							</ul>
+						</section>
+					)
+				}
+
+				<section class="rozliczenie">
+					<h2 class="naglowek-sekcji">Rozliczenie: ile prognoza trafiła</h2>
+					<p>
+						Prognozę łatwo ogłosić i o niej zapomnieć. Dlatego ją zapisuję, a potem porównuję z tym, co wyszło. Dobre
+						widełki powinny trafiać mniej więcej 8 razy na 10.
+					</p>
+					{
+						saPorownania ? (
+							<>
+								{MIASTA.map((m) => (
+									<div data-miasto={m.slug}>
+										<Rozliczenie porownania={porownania![m.slug]} />
+									</div>
+								))}
+								<p class="rozliczenie__uwaga">
+									„Wyszło” to temperatura z archiwum Open-Meteo (reanaliza, czyli pogoda odtworzona z pomiarów dla kratki
+									modelu), a nie odczyt z jednego termometru.
+								</p>
+							</>
+						) : (
+							<p class="rozliczenie__czeka">
+								{porownania == null
+									? 'Nie udało się dziś pobrać archiwum, więc nie ma porównania.'
+									: dzienPierwszegoZapisu
+										? `Pierwszy zapis: ${dzienMiesiac(dzienPierwszegoZapisu)}. Porównanie pojawi się, gdy zapisane dni miną.`
+										: 'Pierwszego zapisu jeszcze nie ma.'}
+							</p>
+						)
+					}
+				</section>
+
+				<section class="pytania">
+					<h2 class="naglowek-sekcji">Pytania o prognozę długoterminową</h2>
+					<dl>
+						{pytania.map((q) => (
+							<>
+								<dt>{q.p}</dt>
+								<dd>{q.o}</dd>
+							</>
+						))}
+					</dl>
+				</section>
+			</div>
 		</div>
 
 		<div class="pogoda__mapa">
@@ -310,7 +375,7 @@ const dev = import.meta.env.DEV;
 		</div>
 
 		<footer class="skad">
-			<h2 class="naglowek-sekcji">Skąd dane</h2>
+			<h2 class="naglowek-sekcji">Skąd dane: Open-Meteo i ECMWF</h2>
 			<p>
 				<a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>, licencja{' '}
 				<a href="https://creativecommons.org/licenses/by/4.0/deed.pl">CC BY 4.0</a>. Modele europejskiego centrum ECMWF:
@@ -349,9 +414,10 @@ const dev = import.meta.env.DEV;
 			if (x.dataset.do < dzis) x.hidden = true;
 		});
 		document.querySelectorAll('[data-karty]').forEach((k) => {
+			const limit = Number(k.dataset.ile || 2);
 			let ile = 0;
 			k.querySelectorAll('[data-karta]').forEach((c) => {
-				const pokaz = c.dataset.do >= dzis && ile < 2;
+				const pokaz = c.dataset.do >= dzis && ile < limit;
 				c.hidden = !pokaz;
 				if (pokaz) ile++;
 			});
@@ -360,12 +426,10 @@ const dev = import.meta.env.DEV;
 			if (e.dataset.etykieta === dzis) e.textContent = 'Dziś';
 			else if (e.dataset.etykieta === jutro) e.textContent = 'Jutro';
 		});
-		document.querySelectorAll('.pogoda .dzien').forEach((li) => {
-			const s = li.querySelector('.dzien__data span');
-			if (li.dataset.do === dzis) {
-				li.classList.add('dzien--dzis');
-				s.textContent = 'dziś';
-			} else if (li.dataset.do === jutro) s.textContent = 'jutro';
+		document.querySelectorAll('.pogoda [data-do] [data-nazwa]').forEach((s) => {
+			const d = s.closest('[data-do]').dataset.do;
+			if (d === dzis) s.textContent = 'Dziś';
+			else if (d === jutro) s.textContent = 'Jutro';
 		});
 		document.querySelectorAll('.pogoda [data-blok]').forEach((b) => {
 			const poz = b.querySelectorAll('[data-do]');
@@ -383,21 +447,6 @@ const dev = import.meta.env.DEV;
 </script>
 
 <style is:global>
-	/* Kolory termometru dla trzech motywów. */
-	.pogoda {
-		--cieplo: #c2261b;
-		--zimno: #2f6fb0;
-	}
-	@media (prefers-color-scheme: dark) {
-		:root:not([data-theme]) .pogoda {
-			--cieplo: #ff6b5b;
-			--zimno: #6fb3f2;
-		}
-	}
-	:root[data-theme='ciemny'] .pogoda {
-		--cieplo: #ff6b5b;
-		--zimno: #6fb3f2;
-	}
 	.pogoda [hidden] {
 		display: none !important;
 	}
@@ -448,8 +497,8 @@ const dev = import.meta.env.DEV;
 		color: var(--na-zakreslaczu);
 		font-size: 1rem;
 	}
-	.pogoda__dol > section,
-	.pogoda__dol > .miejsce,
+	.pogoda__kol > section,
+	.pogoda__kol > .miejsce,
 	.pogoda__mapa,
 	.skad {
 		margin-top: 3rem;
@@ -485,7 +534,8 @@ const dev = import.meta.env.DEV;
 	}
 	.miasta span {
 		display: block;
-		padding: 0.45rem 0.8rem;
+		padding: 0.45rem 0.9rem;
+		border-radius: 2rem;
 		border: 1px solid var(--kreska-mocna);
 		font-size: 0.82rem;
 		font-weight: 600;
@@ -503,168 +553,6 @@ const dev = import.meta.env.DEV;
 		outline-offset: 2px;
 	}
 
-	/* Góra miasta: dziś i jutro obok zażalenia */
-	.miasto__gora {
-		display: grid;
-		gap: 1.75rem 3rem;
-		margin: 1.75rem 0 2.5rem;
-	}
-	@media (min-width: 860px) {
-		.miasto__gora {
-			grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-			align-items: start;
-		}
-	}
-	.miasto__nazwa {
-		margin: 0 0 0.9rem;
-		font-size: 2.3rem;
-		font-weight: 800;
-		line-height: 1;
-	}
-	.karty {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1.25rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	.karta {
-		padding-top: 0.6rem;
-		border-top: 3px solid var(--kreska-mocna);
-	}
-	.karta p {
-		margin: 0;
-	}
-	.karta__kiedy {
-		font-family: var(--font-sans);
-		font-size: 0.75rem;
-		font-weight: 700;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-	}
-	.karta__data {
-		font-weight: 400;
-		letter-spacing: 0;
-		text-transform: none;
-		color: var(--tusz-cichy);
-	}
-	.karta__temp {
-		font-size: clamp(3rem, 8vw, 4.2rem);
-		font-weight: 800;
-		line-height: 1.05;
-		letter-spacing: -0.03em;
-		font-variant-numeric: tabular-nums;
-	}
-	.karta__noc {
-		font-size: 1.1rem;
-		color: var(--tusz-cichy);
-	}
-	.karta__opad {
-		margin-top: 0.3rem !important;
-		font-family: var(--font-sans);
-		font-size: 0.8rem;
-		color: var(--tusz-cichy);
-	}
-
-	/* Zażalenie na pogodę: pismo urzędowe z pieczątką */
-	.zazalenie {
-		padding: 1.15rem 1.35rem 1.1rem;
-		background: var(--srodek-tlo);
-		border-top: 3px solid var(--kreska-mocna);
-	}
-	.zazalenie__miejsce {
-		margin: 0;
-		text-align: right;
-		font-family: var(--font-sans);
-		font-size: 0.75rem;
-		color: var(--tusz-cichy);
-	}
-	.zazalenie__tytul {
-		margin: 0.2rem 0 0.7rem;
-		font-family: var(--font-display), Impact, sans-serif;
-		font-size: 1.55rem;
-		font-weight: 400;
-		letter-spacing: 0.02em;
-		text-transform: uppercase;
-	}
-	.zazalenie ol {
-		margin: 0;
-		padding-left: 1.4rem;
-	}
-	.zazalenie li {
-		padding-left: 0.2rem;
-		line-height: 1.45;
-	}
-	.zazalenie li + li {
-		margin-top: 0.6rem;
-	}
-	.zazalenie li::marker {
-		font-family: var(--font-sans);
-		font-size: 0.85rem;
-		font-weight: 700;
-	}
-	.zazalenie__rozpatrzenie {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.6rem;
-		margin: 1rem 0 0;
-		font-family: var(--font-sans);
-		font-size: 0.78rem;
-		color: var(--tusz-cichy);
-	}
-	.pieczatka {
-		display: inline-block;
-		padding: 0.15rem 0.55rem;
-		border: 2px solid var(--akcent);
-		border-radius: 0.2rem;
-		color: var(--akcent);
-		font-family: var(--font-display), Impact, sans-serif;
-		font-size: 1rem;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		transform: rotate(-4deg);
-		opacity: 0.85;
-	}
-	.zazalenie__skad {
-		margin: 0.6rem 0 0;
-		font-family: var(--font-sans);
-		font-size: 0.7rem;
-		color: var(--tusz-cichy);
-	}
-
-	.legenda-mini {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.3rem 1.2rem;
-		margin: 0 0 1.25rem;
-		font-family: var(--font-sans);
-		font-size: 0.75rem;
-		color: var(--tusz-cichy);
-	}
-	.wzor {
-		display: inline-block;
-		width: 1.4rem;
-		height: 0.55rem;
-		margin-right: 0.2rem;
-		border-radius: 1rem;
-		background: var(--cieplo);
-		vertical-align: 0.05rem;
-	}
-	.wzor--zimno {
-		background: var(--zimno);
-	}
-	.tylko-czytnik {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
-
 	.legenda ul {
 		margin: 0;
 		padding: 0.6rem 0 0 1.1rem;
@@ -672,6 +560,57 @@ const dev = import.meta.env.DEV;
 	}
 	.legenda li {
 		margin-bottom: 0.45rem;
+	}
+	.skrot {
+		margin-top: 2.5rem;
+		padding: 0.9rem 1.1rem;
+		border-left: 4px solid var(--akcent-tlo);
+		background: color-mix(in srgb, var(--akcent-tlo) 10%, transparent);
+		max-width: 46rem;
+	}
+	.skrot__tytul {
+		margin: 0 0 0.4rem;
+		font-family: var(--font-sans);
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+	.skrot__tytul span {
+		margin-left: 0.4rem;
+		font-weight: 400;
+		letter-spacing: 0;
+		text-transform: none;
+		color: var(--tusz-cichy);
+	}
+	.skrot ul {
+		margin: 0;
+		padding-left: 1.1rem;
+		display: grid;
+		gap: 0.3rem;
+	}
+	.komentarz__tytul {
+		margin: 0 0 0.3rem;
+		padding-top: 0.7rem;
+		border-top: 3px solid var(--kreska-mocna);
+		font-family: var(--font-serif), Georgia, serif;
+		font-size: clamp(1.5rem, 3vw, 1.9rem);
+		font-style: italic;
+		font-weight: 600;
+		line-height: 1.15;
+	}
+	.pytania dl {
+		margin: 0;
+	}
+	.pytania dt {
+		margin-top: 1rem;
+		font-weight: 700;
+	}
+	.pytania dt:first-child {
+		margin-top: 0;
+	}
+	.pytania dd {
+		margin: 0.25rem 0 0;
 	}
 	.komentarz__data,
 	.portale__skad,
@@ -732,15 +671,9 @@ const dev = import.meta.env.DEV;
 	}
 
 	@media (max-width: 560px) {
-		.miasto__nazwa {
-			font-size: 1.9rem;
-		}
 		.miasta span {
-			padding: 0.4rem 0.65rem;
+			padding: 0.4rem 0.7rem;
 			font-size: 0.78rem;
-		}
-		.zazalenie {
-			padding-inline: 1rem;
 		}
 	}
 </style>
