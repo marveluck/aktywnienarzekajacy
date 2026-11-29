@@ -19,6 +19,17 @@ export function obrazWpisu(wpis: Wpis): ObrazWpisu | undefined {
 	return d.okladka ? { src: d.okladka, opis: d.okladka_opis ?? d.tytul } : undefined;
 }
 
+/** Wymiary poziomego kadru do udostępniania: 1200×630, a z węższego zdjęcia tyle, ile ma (bez powiększania). */
+export function kadrUdostepniania(szerokoscZdjecia: number): [number, number] {
+	const szer = Math.min(1200, szerokoscZdjecia);
+	return [szer, Math.round(szer / 1.905)];
+}
+
+/** Adres poziomego kadru do udostępniania (strona generuje go przy budowaniu). */
+export function adresKadru(wpis: Wpis): string | undefined {
+	return wpis.data.okladka?.startsWith('/') ? `/media/udostepnianie/${wpis.id}.jpg` : undefined;
+}
+
 /** Wymiary obrazka z public/ (szerokość, wysokość), odczytane przy budowaniu strony. */
 export async function wymiaryPliku(src?: string): Promise<[number, number] | undefined> {
 	if (!src?.startsWith('/')) return undefined;

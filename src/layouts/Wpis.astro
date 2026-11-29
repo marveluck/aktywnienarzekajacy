@@ -8,7 +8,7 @@ import MapaInteresow from '../components/MapaInteresow.astro';
 import Reklama from '../components/Reklama.astro';
 import Zrodla from '../components/Zrodla.astro';
 import { naAdres } from '../lib/rozdzialy.mjs';
-import { adresLicencji, obrazWpisu, wymiaryPliku } from '../lib/okladki';
+import { adresKadru, adresLicencji, kadrUdostepniania, obrazWpisu, wymiaryPliku } from '../lib/okladki';
 import { daneWpisu } from '../lib/seo';
 import { adresWpisu, minutyCzytania, odmiana, type Wpis } from '../lib/wpisy';
 import { AUTOR, kategoria as dzialWpisu } from '../ustawienia';
@@ -30,6 +30,9 @@ const licencja = adresLicencji(okladka_licencja);
 // a boki wypełnia rozmyta kopia tego samego zdjęcia (tylko wyświetlanie, plik się nie zmienia).
 const wymiary = await wymiaryPliku(okladka);
 const pionowa = wymiary ? wymiary[1] > wymiary[0] : false;
+// Przy udostępnianiu (X, Facebook, LinkedIn) poziomy kadr tego samego zdjęcia, bo pionowe X pokazuje jako pustą ikonę.
+const kadr = adresKadru(wpis);
+const wymiaryKadru = wymiary ? kadrUdostepniania(wymiary[0]) : undefined;
 const maSrodek = naglowki.some((h) => naAdres(h.text) === 'gdzie-lezy-srodek');
 const dane = daneWpisu(wpis, adresWpisu(wpis));
 ---
@@ -37,9 +40,9 @@ const dane = daneWpisu(wpis, adresWpisu(wpis));
 <Baza
 	tytul={tytul_seo ?? tytul}
 	opis={opis_seo ?? zajawka}
-	obraz={obraz?.src}
+	obraz={kadr ?? obraz?.src}
 	obrazOpis={obraz?.opis}
-	obrazWymiary={obraz?.wymiary}
+	obrazWymiary={kadr ? wymiaryKadru : obraz?.wymiary}
 	typ="article"
 	aktywna={kategoria}
 	artykul={{ opublikowano: data, zmieniono: aktualizacja, dzial: dzialWpisu(kategoria)?.nazwa }}
