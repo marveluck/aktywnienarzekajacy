@@ -1,5 +1,5 @@
 ---
-import { AUTOR, HASLO, KATEGORIE } from '../ustawienia';
+import { AUTOR, HASLO, KATEGORIE, POGODA_WLACZONA } from '../ustawienia';
 
 const rok = new Date().getFullYear();
 ---
@@ -29,6 +29,7 @@ const rok = new Date().getFullYear();
 			<p class="stopka__tytul">Strona</p>
 			<ul>
 				<li><a href="/o-mnie/">O co chodzi</a></li>
+				{POGODA_WLACZONA && <li><a href="/pogoda/">Pogoda</a></li>}
 				<li><a href="https://x.com/narzekajacy" rel="me">X: @narzekajacy</a></li>
 				<li><a href="/rss.xml">RSS</a></li>
 				<li><a href="/polityka-prywatnosci/">Polityka prywatności</a></li>

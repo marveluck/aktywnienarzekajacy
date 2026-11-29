@@ -169,6 +169,81 @@ content:
         options:
           format: markdown
 
+  - name: pogoda
+    label: Pogoda (komentarz i nagłówki)
+    type: file
+    path: src/content/pogoda/strona.md
+    format: yaml-frontmatter
+    fields:
+      - name: body
+        label: Twój komentarz do pogody
+        type: rich-text
+        description: "Puste = sekcji nie widać. Strona podpisze go „Opinia autora”."
+        options:
+          format: markdown
+      - name: komentarz_data
+        label: Data komentarza
+        type: date
+        default: ""
+        options:
+          format: yyyy-MM-dd
+      - name: naglowki
+        label: Portale kontra modele (nagłówki)
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{wydawca}: {naglowek}"
+        description: "Tylko prawdziwe nagłówki z otwartego i sprawdzonego linku. Bez zarzutów wobec osób."
+        fields:
+          - name: naglowek
+            label: Nagłówek (cytat, do 15 słów)
+            type: string
+            required: true
+          - name: wydawca
+            label: Kto opublikował
+            type: string
+            required: true
+          - name: url
+            label: Link
+            type: string
+            required: true
+          - name: data
+            label: Data artykułu
+            type: date
+            options:
+              format: yyyy-MM-dd
+          - name: modele
+            label: Co na to modele (Twoja opinia)
+            type: text
+      - name: interesy
+        label: Kto na czym zyskuje
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{kto}"
+        fields:
+          - name: kto
+            label: Kto
+            type: string
+            required: true
+          - name: mowi
+            label: Co mówi
+            type: text
+          - name: zyskuje
+            label: Na czym zyskuje
+            type: text
+            required: true
+      - name: tytul
+        label: Tytuł dla Google
+        type: string
+        required: true
+      - name: opis
+        label: Opis dla Google
+        type: text
+        required: true
+
   - name: polityka-prywatnosci
     label: Polityka prywatności (strona)
     type: file

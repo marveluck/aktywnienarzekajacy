@@ -1,0 +1,419 @@
+---
+// Termometr pewności dla jednego miasta: im dalej, tym mniej liczb i bledsze paski.
+import {
+	DNI_Z_LICZBA,
+	dalszeTygodnie,
+	dzienKrotko,
+	dzienTygodnia,
+	liczba,
+	stopnie,
+	werdykt,
+	zakres,
+	type Dzien,
+	type Tydzien,
+	type Widelki,
+} from '../../lib/pogoda';
+
+interface Props {
+	dni?: Dzien[];
+	tygodnie?: Tydzien[];
+}
+
+const { dni = [], tygodnie = [] } = Astro.props;
+
+// Wspólna skala temperatury dla wszystkich dni, żeby długości pasków dało się porównywać.
+const wartosci = dni.flatMap((d) => [d.dzien.min, d.dzien.max, d.noc.min, d.noc.max]);
+const dol = Math.floor(Math.min(0, ...wartosci) / 5) * 5;
+const gora = Math.ceil(Math.max(0, ...wartosci) / 5) * 5 || 5;
+const x = (v: number) => ((v - dol) / (gora - dol)) * 100;
+const pas = (od: number, doo: number) => `left:${x(od).toFixed(1)}%;width:${Math.max(x(doo) - x(od), 0.8).toFixed(1)}%`;
+const widelki = (w: Widelki) =>
+	liczba(w.p10) === liczba(w.p90) ? stopnie(w.p10) : `${liczba(w.p10)} do ${stopnie(w.p90)}`;
+
+// Dni 8+ bledną: od pełnego koloru do ok. 45%.
+const krycie = (i: number) =>
+	i < DNI_Z_LICZBA ? 1 : Math.max(0.45, 0.85 - ((i - DNI_Z_LICZBA) / Math.max(1, dni.length - DNI_Z_LICZBA - 1)) * 0.4);
+
+const grupy = [
+	{ tytul: `Dni 1–${DNI_Z_LICZBA}`, opis: 'Liczba, a pod nią rozrzut', dni: dni.slice(0, DNI_Z_LICZBA), start: 0 },
+	{
+		tytul: `Dni ${DNI_Z_LICZBA + 1}–${dni.length}`,
+		opis: 'Tylko widełki, bo jednej liczby nie ma',
+		dni: dni.slice(DNI_Z_LICZBA),
+		start: DNI_Z_LICZBA,
+	},
+].filter((g) => g.dni.length > 0);
+
+const dalsze = dalszeTygodnie(dni, tygodnie);
+const OPISY = { cieplej: 'raczej cieplej niż zwykle', chlodniej: 'raczej chłodniej niż zwykle', niewiadomo: 'nie wiadomo' };
+const opady = (mm: number | null) =>
+	mm == null ? '' : mm >= 3 ? 'opady: powyżej normy' : mm <= -3 ? 'opady: poniżej normy' : 'opady: blisko normy';
+---
+
+{
+	grupy.map((g) => (
+		<section class="etap" data-blok>
+			<header class="etap__glowa">
+				<h3>{g.tytul}</h3>
+				<p>{g.opis}</p>
+			</header>
+			<p class="skala" aria-hidden="true">
+				<span class="skala__os">
+					<span>{stopnie(dol)}</span>
+					{dol < 0 && gora > 0 && (
+						<span class="skala__zero" style={`left:${x(0)}%`}>
+							0°
+						</span>
+					)}
+					<span>{stopnie(gora)}</span>
+				</span>
+			</p>
+			<ol class="dni">
+				{g.dni.map((d, n) => {
+					const i = g.start + n;
+					const dokladnie = i < DNI_Z_LICZBA;
+					const weekend = ['sob.', 'niedz.'].includes(dzienTygodnia(d.data));
+					return (
+						<li class:list={['dzien', { 'dzien--daleki': !dokladnie, 'dzien--weekend': weekend }]} data-do={d.data}>
+							<p class="dzien__data">
+								<span>{dzienTygodnia(d.data)}</span> {dzienKrotko(d.data)}
+							</p>
+							<div class="dzien__paski" style={`--krycie:${krycie(i).toFixed(2)}`} aria-hidden="true">
+								{dol < 0 && gora > 0 && <span class="dzien__zero" style={`left:${x(0)}%`} />}
+								{(['dzien', 'noc'] as const).map((pora) => (
+									<span class={`tor tor--${pora}`}>
+										<span class="tor__wasy" style={pas(d[pora].min, d[pora].max)} />
+										<span class="tor__pas" style={pas(d[pora].p10, d[pora].p90)} />
+										{dokladnie && <span class="tor__srodek" style={`left:${x(d[pora].srodek).toFixed(1)}%`} />}
+									</span>
+								))}
+							</div>
+							{dokladnie ? (
+								<p class="dzien__liczby">
+									<span class="dzien__glowna">
+										<span class="tylko-czytnik">w dzień </span>
+										{stopnie(d.dzien.srodek)}
+										<span class="dzien__noc">
+											<span class="tylko-czytnik">, w nocy </span>
+											<span aria-hidden="true"> / </span>
+											{stopnie(d.noc.srodek)}
+										</span>
+									</span>
+									<span class="dzien__drobne">
+										<span>dzień {widelki(d.dzien)}</span>
+										{d.opad != null && <span class="dzien__opad">opad {d.opad}%</span>}
+									</span>
+								</p>
+							) : (
+								<p class="dzien__liczby">
+									<span class="dzien__widelki">
+										<span class="tylko-czytnik">w dzień od </span>
+										{widelki(d.dzien)}
+									</span>
+									<span class="dzien__drobne">noc: {widelki(d.noc)}</span>
+								</p>
+							)}
+						</li>
+					);
+				})}
+			</ol>
+		</section>
+	))
+}
+
+{
+	dalsze.length > 0 && (
+		<section class="etap" data-blok>
+			<header class="etap__glowa">
+				<h3>Dalsze tygodnie</h3>
+				<p>Żadnych stopni. Tylko: cieplej czy chłodniej niż norma</p>
+			</header>
+			<ol class="tygodnie">
+				{dalsze.map((t, i) => (
+					<li class={`tydzien tydzien--${werdykt(t)}`} data-do={t.do} style={`--krycie:${Math.max(0.5, 1 - i * 0.15)}`}>
+						<p class="tydzien__kiedy">{zakres(t.od, t.do)}</p>
+						<p class="tydzien__werdykt">{OPISY[werdykt(t)]}</p>
+						<div class="udzial" aria-hidden="true">
+							<span class="udzial__cieplo" style={`width:${t.cieplej}%`} />
+						</div>
+						<p class="tydzien__drobne">
+							{t.cieplej}% przebiegów cieplej niż norma
+							{opady(t.opad) && ` · ${opady(t.opad)}`}
+						</p>
+					</li>
+				))}
+			</ol>
+		</section>
+	)
+}
+
+<style>
+	.etap + .etap {
+		margin-top: 2.25rem;
+	}
+	.etap__glowa {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0 1rem;
+		padding-bottom: 0.35rem;
+		border-bottom: 1px solid var(--kreska-mocna);
+	}
+	.etap__glowa h3 {
+		margin: 0;
+		font-family: var(--font-display), Impact, sans-serif;
+		font-size: 1.35rem;
+		font-weight: 400;
+		letter-spacing: 0.02em;
+		text-transform: uppercase;
+	}
+	.etap__glowa p {
+		margin: 0;
+		font-family: var(--font-sans);
+		font-size: 0.78rem;
+		color: var(--tusz-cichy);
+	}
+
+	.dni,
+	.tygodnie {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.skala,
+	.dzien {
+		display: grid;
+		grid-template-columns: 5.5rem minmax(0, 1fr) 9rem;
+		gap: 0 0.9rem;
+		align-items: center;
+	}
+	.skala {
+		margin: 0.45rem 0 0;
+		font-family: var(--font-sans);
+		font-size: 0.68rem;
+		color: var(--tusz-cichy);
+	}
+	.skala__os {
+		grid-column: 2;
+		position: relative;
+		display: flex;
+		justify-content: space-between;
+	}
+	.skala__zero {
+		position: absolute;
+		transform: translateX(-50%);
+		font-weight: 700;
+	}
+	.dzien {
+		padding-block: 0.55rem;
+		border-bottom: 1px solid var(--kreska);
+	}
+	.dzien__data {
+		margin: 0;
+		font-family: var(--font-sans);
+		font-size: 0.8rem;
+		font-variant-numeric: tabular-nums;
+		color: var(--tusz-cichy);
+	}
+	.dzien__data span {
+		display: inline-block;
+		min-width: 2.6rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		color: var(--tusz);
+	}
+	.dzien--weekend .dzien__data span {
+		color: var(--akcent);
+	}
+
+	.dzien__paski {
+		position: relative;
+		display: grid;
+		gap: 0.3rem;
+		align-self: stretch;
+		align-content: center;
+	}
+	.dzien__zero {
+		position: absolute;
+		top: -0.55rem;
+		bottom: -0.55rem;
+		width: 0;
+		border-left: 1px dashed color-mix(in srgb, var(--tusz) 35%, transparent);
+	}
+	.tor {
+		position: relative;
+		display: block;
+		height: 0.7rem;
+		opacity: var(--krycie);
+	}
+	.tor--dzien {
+		--kolor: var(--cieplo);
+	}
+	.tor--noc {
+		--kolor: var(--zimno);
+	}
+	.tor__wasy,
+	.tor__pas,
+	.tor__srodek {
+		position: absolute;
+		display: block;
+	}
+	.tor__wasy {
+		top: calc(50% - 0.5px);
+		height: 1px;
+		background: var(--kolor);
+	}
+	.tor__pas {
+		inset-block: 0;
+		border-radius: 1rem;
+		background: var(--kolor);
+	}
+	/* Im dalej, tym bardziej rozmyte brzegi paska. */
+	.dzien--daleki .tor__pas {
+		background: linear-gradient(
+			90deg,
+			color-mix(in srgb, var(--kolor) 35%, transparent),
+			var(--kolor) 35%,
+			var(--kolor) 65%,
+			color-mix(in srgb, var(--kolor) 35%, transparent)
+		);
+	}
+	.tor__srodek {
+		top: -0.1rem;
+		bottom: -0.1rem;
+		width: 3px;
+		transform: translateX(-50%);
+		background: var(--tusz);
+	}
+
+	.dzien__liczby {
+		margin: 0;
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+		line-height: 1.2;
+	}
+	.dzien__glowna {
+		display: block;
+		font-size: 1.5rem;
+		font-weight: 800;
+		white-space: nowrap;
+	}
+	.dzien__noc {
+		font-weight: 400;
+		color: var(--tusz-cichy);
+	}
+	.dzien__widelki {
+		display: block;
+		font-size: 1.05rem;
+		font-style: italic;
+		white-space: nowrap;
+	}
+	.dzien__drobne {
+		display: block;
+		font-family: var(--font-sans);
+		font-size: 0.7rem;
+		color: var(--tusz-cichy);
+		white-space: nowrap;
+	}
+	.dzien__opad::before {
+		content: ' · ';
+	}
+	.tylko-czytnik {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.tydzien {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+		gap: 0.15rem 1.25rem;
+		align-items: center;
+		padding-block: 0.85rem;
+		border-bottom: 1px solid var(--kreska);
+	}
+	.tydzien p {
+		margin: 0;
+	}
+	.tydzien__kiedy {
+		font-weight: 600;
+	}
+	.tydzien__werdykt {
+		justify-self: end;
+		text-align: right;
+		font-size: 1.1rem;
+		font-style: italic;
+	}
+	.udzial {
+		grid-column: 1 / -1;
+		position: relative;
+		height: 0.7rem;
+		margin-top: 0.35rem;
+		overflow: hidden;
+		border-radius: 1rem;
+		background: color-mix(in srgb, var(--zimno) 55%, transparent);
+		opacity: var(--krycie);
+	}
+	.udzial__cieplo {
+		display: block;
+		height: 100%;
+		background: var(--cieplo);
+	}
+	/* Kreska na 50%: rzut monetą. */
+	.udzial::after {
+		content: '';
+		position: absolute;
+		inset-block: 0;
+		left: 50%;
+		width: 2px;
+		background: var(--tlo);
+	}
+	.tydzien__drobne {
+		grid-column: 1 / -1;
+		font-family: var(--font-sans);
+		font-size: 0.74rem;
+		color: var(--tusz-cichy);
+	}
+
+	@media (max-width: 560px) {
+		.skala,
+		.dzien {
+			grid-template-columns: 3.1rem minmax(0, 1fr) 6.4rem;
+			gap: 0 0.6rem;
+		}
+		.dzien__data {
+			font-size: 0.74rem;
+			line-height: 1.3;
+		}
+		.dzien__data span {
+			display: block;
+			min-width: 0;
+		}
+		.dzien__glowna {
+			font-size: 1.25rem;
+		}
+		.dzien__widelki {
+			font-size: 0.95rem;
+		}
+		.dzien__drobne {
+			font-size: 0.66rem;
+		}
+		.dzien__opad {
+			display: block;
+		}
+		.dzien__opad::before {
+			content: none;
+		}
+		.tydzien {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.tydzien__werdykt {
+			justify-self: start;
+			text-align: left;
+		}
+	}
+</style>

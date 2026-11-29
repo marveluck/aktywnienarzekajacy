@@ -140,11 +140,20 @@ Otwórz Claude Code w folderze `~/Documents/aktywnienarzekajacy` i napisz na prz
 
 ---
 
+## Pogoda (/pogoda/)
+
+- **Komentarz i „Portale kontra modele”:** panel Pages CMS, zakładka „Pogoda”. Puste pola nie są widoczne.
+- **Odświeżanie:** raz dziennie rano zadanie „Pogoda: codzienne odświeżanie” w GitHub Actions zapisuje prognozę (plik `src/dane/pogoda-zapisy.json`), robi commit i push. Cloudflare buduje wtedy stronę z nowymi danymi. Koszt 0 zł.
+- **Przed własnym pushem z komputera** pobierz zmiany: `git pull --rebase`.
+- **Wyłączenie:** GitHub → Actions → „Pogoda: codzienne odświeżanie” → „Disable workflow”. Strona zostanie, a po 36 godzinach pokaże ostrzeżenie o starych danych.
+- **Uruchomienie ręczne:** w tym samym miejscu przycisk „Run workflow”.
+- **Reklamy:** po ich włączeniu strona znika, a zadanie niczego nie pobiera (darmowe dane Open-Meteo są tylko niekomercyjne). Wyłącz wtedy też zadanie.
+
 ## Później: reklamy (AdSense)
 
 Kiedy strona będzie działać na własnej domenie i będzie miała kilkanaście własnych wpisów (Google nie podaje progu), potrzebne będą:
 
 1. **Polityka prywatności** i **baner zgód**. Polityka jest na stronie `/polityka-prywatnosci/` (uzupełnij miejsca z ✏️). Część o reklamach Google pojawi się w niej sama po włączeniu reklam. W UE AdSense wymaga platformy zgód (CMP) certyfikowanej przez Google. AdSense ma własną, darmową, w sekcji „Prywatność i wiadomości”.
-2. **Włączenie reklam na stronie.** Miejsca na reklamy są już w projekcie, ale wyłączone: na stronie nic się nie pokazuje i nie ładuje się żaden skrypt reklamowy. Na Twoim komputerze (`npm run dev`) widać je jako szare ramki „Tu będzie reklama”. Są trzy: kolumna boczna, pasek na całą szerokość i reklama w tekście przed rozdziałem „Gdzie leży środek”. Włączasz je w `src/ustawienia.ts` w bloku `REKLAMY`: wpisujesz identyfikator wydawcy (`ca-pub-…`) i identyfikatory jednostek z AdSense, potem `wlaczone: true`. Plik `/ads.txt` utworzy się wtedy sam. Miejsce bez identyfikatora zostaje puste, więc możesz zacząć np. od jednej reklamy. To ok. 15 minut pracy z Claude'em.
+2. **Włączenie reklam na stronie.** Miejsca na reklamy są już w projekcie, ale wyłączone: na stronie nic się nie pokazuje i nie ładuje się żaden skrypt reklamowy. Na Twoim komputerze (`npm run dev`) widać je jako szare ramki „Tu będzie reklama”. Są trzy: kolumna boczna, pasek na całą szerokość i reklama w tekście przed rozdziałem „Gdzie leży środek”. Włączasz je w `src/ustawienia.ts` w bloku `REKLAMY`: wpisujesz identyfikator wydawcy (`ca-pub-…`) i identyfikatory jednostek z AdSense, potem `wlaczone: true`. Plik `/ads.txt` utworzy się wtedy sam. Miejsce bez identyfikatora zostaje puste, więc możesz zacząć np. od jednej reklamy. To ok. 15 minut pracy z Claude'em. **Uwaga:** włączenie reklam usuwa podstronę `/pogoda/`, bo darmowe dane pogodowe (Open-Meteo) są tylko do użytku niekomercyjnego.
 3. **Podatki:** przychód z AdSense przy JDG z VAT to usługa dla Google Ireland, więc w grę wchodzą m.in. VAT-UE i miejsce świadczenia usługi. Zanim złożysz wniosek, ustal z księgową, jak to rozliczać.
 4. Na stronie nie piszemy o reklamach (decyzja z 20.11.2026). Jeśli zmienisz zdanie, powiedz Claude'owi, a dopisze to w „O co chodzi”.

@@ -54,4 +54,30 @@ const strony = defineCollection({
 	}),
 });
 
-export const collections = { wpisy, strony };
+// Podstrona /pogoda/: ręczne dodatki do prognozy (komentarz, nagłówki portali, mapa interesów).
+const pogoda = defineCollection({
+	loader: glob({ base: './src/content/pogoda', pattern: '**/*.md' }),
+	schema: z.object({
+		tytul: z.string(),
+		opis: z.string(),
+		komentarz_data: z.preprocess(pusteNaBrak, z.coerce.date().optional()),
+		interesy: lista(
+			z.object({
+				kto: z.string(),
+				mowi: z.preprocess(pusteNaBrak, z.string().optional()),
+				zyskuje: z.string(),
+			}),
+		),
+		naglowki: lista(
+			z.object({
+				naglowek: z.string(),
+				wydawca: z.string(),
+				url: z.string().url(),
+				data: z.preprocess(pusteNaBrak, z.coerce.date().optional()),
+				modele: z.preprocess(pusteNaBrak, z.string().optional()),
+			}),
+		),
+	}),
+});
+
+export const collections = { wpisy, strony, pogoda };

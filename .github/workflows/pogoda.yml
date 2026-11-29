@@ -1,0 +1,52 @@
+# Codzienne odświeżanie /pogoda/ (zgoda Mateusza z 29.11.2026).
+# Raz dziennie: zapisuje prognozę do rozliczenia, robi commit TYLKO pliku src/dane/pogoda-zapisy.json
+# i wypycha go na main. Ten push uruchamia budowanie w Cloudflare Pages, więc strona dostaje świeże dane.
+# Koszt: 0 zł (darmowe minuty GitHub Actions i darmowe buildy Cloudflare Pages).
+# Wyłączenie: GitHub → Actions → „Pogoda: codzienne odświeżanie” → „Disable workflow” (albo usuń ten plik).
+# Po włączeniu reklam skrypt niczego nie pobiera ani nie zapisuje (Open-Meteo: tylko niekomercyjnie).
+name: "Pogoda: codzienne odświeżanie"
+
+on:
+  schedule:
+    # Czas UTC: 6:23 w Polsce zimą, 7:23 latem. GitHub bywa spóźniony o kilkanaście minut.
+    - cron: "23 5 * * *"
+  # Przycisk „Run workflow” do ręcznego uruchomienia.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pogoda
+
+jobs:
+  odswiez:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      # Skrypt nie ma zależności do instalowania; Node 24 sam czyta pliki .ts.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Zapisz dzisiejszą prognozę
+        run: node narzedzia/pogoda-zapisz.mjs
+
+      - name: Commit i push zapisu
+        run: |
+          git add src/dane/pogoda-zapisy.json
+          if git diff --cached --quiet; then
+            echo "Nic nowego do zapisania."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Pogoda: zapis prognozy $(TZ=Europe/Warsaw date +%F)"
+          # Gdyby w międzyczasie doszedł wpis (np. z panelu), najpierw go pobierz.
+          git pull --rebase origin main
+          git push origin HEAD:main

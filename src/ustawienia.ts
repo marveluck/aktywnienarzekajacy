@@ -112,6 +112,7 @@ export function grupa(slug: string) {
 // Reklamy (Google AdSense). Domyślnie WYŁĄCZONE: strona nie ładuje żadnego skryptu reklamowego.
 // Zanim zmienisz `wlaczone` na true, potrzebne są: zatwierdzone konto AdSense, komunikat o zgodach (CMP)
 // ustawiony w AdSense, polityka prywatności na stronie i ustalenia z księgową. Szczegóły: INSTRUKCJA.md.
+// Uwaga: `wlaczone: true` usuwa też podstronę /pogoda/ (patrz POGODA_WLACZONA niżej).
 export const REKLAMY: {
 	wlaczone: boolean;
 	klient: string;
@@ -126,5 +127,12 @@ export const REKLAMY: {
 	// Szare ramki „Tu będzie reklama” w podglądzie na Twoim komputerze. Na stronie w sieci ich nie ma.
 	podgladLokalnie: false,
 };
+
+// Podstrona /pogoda/ korzysta z darmowego API Open-Meteo, które wolno używać TYLKO niekomercyjnie:
+// strona z reklamami albo subskrypcją liczy się jako komercyjna (https://open-meteo.com/en/terms),
+// a płatny plan z prognozą na tygodnie kosztował 29.11.2026 r. 99 € miesięcznie. Dlatego włączenie reklam
+// automatycznie usuwa /pogoda/ i linki do niej. Przy subskrypcji ustaw tu `false` ręcznie.
+// Nie obchodź tego bez płatnego planu albo pisemnej zgody Open-Meteo.
+export const POGODA_WLACZONA = !REKLAMY.wlaczone;
 
 export type MiejsceReklamy = 'bok' | 'poziom' | 'w-tekscie';

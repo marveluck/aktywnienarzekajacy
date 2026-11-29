@@ -1,0 +1,501 @@
+---
+// Strona /pogoda/. Dane pobierają się przy budowaniu (src/lib/pogoda.ts), ręczne dodatki są
+// w src/content/pogoda/strona.md (panel: „Pogoda”), zapisane prognozy w src/dane/pogoda-zapisy.json.
+import { getEntry, render } from 'astro:content';
+import MapaInteresow from '../../components/MapaInteresow.astro';
+import Rozliczenie from '../../components/pogoda/Rozliczenie.astro';
+import Termometr from '../../components/pogoda/Termometr.astro';
+import Baza from '../../layouts/Baza.astro';
+import { dzienMiesiac, MIASTA, marudzenie, pobierzPogode, rozlicz, type Zapis } from '../../lib/pogoda';
+import { SITE } from '../../lib/seo';
+import { POGODA_WLACZONA } from '../../ustawienia';
+
+// Pusta lista = strona w ogóle nie powstaje (po włączeniu reklam, patrz POGODA_WLACZONA).
+export function getStaticPaths() {
+	return POGODA_WLACZONA ? [{ params: { nic: undefined } }] : [];
+}
+
+const strona = await getEntry('pogoda', 'strona');
+if (!strona) throw new Error('Brak pliku src/content/pogoda/strona.md');
+const { Content } = await render(strona);
+const { tytul, opis, interesy, naglowki, komentarz_data } = strona.data;
+const jestKomentarz = Boolean(strona.body?.trim());
+
+// glob zamiast importu: brak pliku z zapisami nie wywala budowania.
+const pliki = import.meta.glob<Zapis[]>('../../dane/pogoda-zapisy.json', { eager: true, import: 'default' });
+const zapisy = Object.values(pliki)[0] ?? [];
+
+const dane = await pobierzPogode();
+const porownania = await rozlicz(zapisy);
+const saPorownania = porownania != null && Object.values(porownania).some((l) => l.length > 0);
+const jestPrognoza = Boolean(dane.dni || dane.tygodnie);
+
+const pobrano = new Date(dane.pobrano).toLocaleString('pl-PL', {
+	timeZone: 'Europe/Warsaw',
+	day: 'numeric',
+	month: 'long',
+	year: 'numeric',
+	hour: '2-digit',
+	minute: '2-digit',
+});
+const dzienPierwszegoZapisu = zapisy[0]
+	? new Date(zapisy[0].wydano).toLocaleDateString('sv-SE', { timeZone: 'Europe/Warsaw' })
+	: undefined;
+
+// Przełącznik miast bez skryptu: widać tylko blok wybranego miasta.
+const css = `@supports selector(:has(*)){.pogoda [data-miasto]{display:none}${MIASTA.map(
+	(m) => `.pogoda:has(#m-${m.slug}:checked) [data-miasto="${m.slug}"]{display:block}`,
+).join('')}}`;
+
+const jsonld = [
+	{
+		'@context': 'https://schema.org',
+		'@type': 'WebPage',
+		name: tytul,
+		description: opis,
+		url: `${SITE}/pogoda/`,
+		inLanguage: 'pl-PL',
+		dateModified: dane.pobrano,
+		isPartOf: { '@id': `${SITE}/#strona` },
+	},
+];
+const dev = import.meta.env.DEV;
+---
+
+<Baza tytul={tytul} opis={opis} aktywna="pogoda" dane={jsonld}>
+	<style is:inline set:html={css} slot="head" />
+	<article class="waski pogoda">
+		<header class="pogoda__glowa">
+			<p class="kicker">Pogoda długoterminowa</p>
+			<h1>Pogoda bez udawania</h1>
+			<p class="pogoda__lead">
+				Model liczy przyszłość kilkadziesiąt razy i za każdym razem trochę inaczej. Tu widać, jak bardzo. Im dalej, tym
+				mniej liczb.
+			</p>
+			{
+				jestPrognoza && (
+					<p class="pogoda__pobrano" data-pobrano={dane.pobrano}>
+						Dane pobrane <time datetime={dane.pobrano}>{pobrano}</time>. To nie jest ostrzeżenie pogodowe: te wydaje{' '}
+						<a href="https://meteo.imgw.pl/">IMGW</a>.
+					</p>
+				)
+			}
+			<p class="stare" data-stare hidden role="status">
+				<strong>Uwaga, stare dane.</strong> <span data-stare-wiek></span> Dni, które już minęły, są schowane. Zdania poniżej mogą
+				być nieaktualne.
+			</p>
+		</header>
+
+		{
+			!jestPrognoza ? (
+				<section class="awaria">
+					<h2>Dziś bez prognozy</h2>
+					<p>
+						Nie udało się pobrać danych z Open-Meteo. Zamiast zgadywać, nic nie pokazuję. Sprawdź{' '}
+						<a href="https://meteo.imgw.pl/">prognozę IMGW</a>.
+					</p>
+				</section>
+			) : (
+				<>
+					<fieldset class="miasta">
+						<legend>Miasto</legend>
+						{MIASTA.map((m, i) => (
+							<label>
+								<input type="radio" name="miasto" id={`m-${m.slug}`} value={m.slug} checked={i === 0} autocomplete="off" />
+								<span>{m.nazwa}</span>
+							</label>
+						))}
+					</fieldset>
+
+					{MIASTA.map((m) => {
+						const zdania = marudzenie(m, dane.dni?.[m.slug], dane.tygodnie?.[m.slug]);
+						return (
+							<div data-miasto={m.slug}>
+								<h2 class="miasto__nazwa">{m.nazwa}</h2>
+								{zdania.length > 0 && (
+									<section class="uwiera" data-blok>
+										<p class="uwiera__tytul">Co uwiera w tej prognozie</p>
+										<ul>
+											{zdania.map((z) => (
+												<li>
+													<strong>{z.mocne}</strong> {z.reszta}
+												</li>
+											))}
+										</ul>
+										<p class="uwiera__skad">Zdania składa automat z liczb poniżej.</p>
+									</section>
+								)}
+								{!dane.dni && <p class="pusto">Prognozy na pierwsze dwa tygodnie nie udało się dziś pobrać.</p>}
+								{!dane.tygodnie && <p class="pusto">Prognozy na dalsze tygodnie nie udało się dziś pobrać.</p>}
+								<Termometr dni={dane.dni?.[m.slug]} tygodnie={dane.tygodnie?.[m.slug]} />
+							</div>
+						);
+					})}
+
+					<section class="legenda">
+						<h2 class="naglowek-sekcji">Jak to czytać</h2>
+						<ul>
+							<li>
+								<span class="wzor wzor--cieplo" aria-hidden="true" /> <span class="wzor wzor--zimno" aria-hidden="true" />{' '}
+								Czerwony pasek to dzień, niebieski to noc. Gruby obejmuje środkowe 8 na 10 przebiegów, cienka linia wszystkie.
+							</li>
+							<li>Liczba (dni 1–7) to środkowy przebieg: połowa daje więcej, połowa mniej.</li>
+							<li>„Opad 40%” znaczy, że w 4 na 10 przebiegów spada co najmniej 1 mm.</li>
+							<li>
+								Przy tygodniach „norma” to średnia z przeszłych symulacji tego samego modelu, a nie z polskich stacji.
+								Poniżej 70% w jedną stronę piszę „nie wiadomo”.
+							</li>
+							<li>Model widzi okolicę w kratkach po kilkadziesiąt kilometrów. Twojego podwórka nie zna.</li>
+						</ul>
+					</section>
+				</>
+			)
+		}
+
+		{
+			jestKomentarz ? (
+				<section class="komentarz rozdzial">
+					<h2 class="naglowek-sekcji">Opinia autora</h2>
+					{komentarz_data && <p class="komentarz__data">{dzienMiesiac(komentarz_data.toISOString().slice(0, 10))}</p>}
+					<div class="tresc">
+						<Content />
+					</div>
+				</section>
+			) : (
+				dev && (
+					<p class="miejsce">
+						Tu pojawi się Twój komentarz (panel: Pogoda). Widać tę ramkę tylko w podglądzie na Twoim komputerze.
+					</p>
+				)
+			)
+		}
+
+		{
+			naglowki.length > 0 ? (
+				<section class="portale">
+					<h2 class="naglowek-sekcji">Portale kontra modele</h2>
+					<ul>
+						{naglowki.map((n) => (
+							<li>
+								<blockquote>„{n.naglowek}”</blockquote>
+								<p class="portale__skad">
+									<a href={n.url} rel="nofollow">
+										{n.wydawca}
+									</a>
+									{n.data && `, ${dzienMiesiac(n.data.toISOString().slice(0, 10))}`}
+								</p>
+								{n.modele && (
+									<p>
+										<span class="portale__opinia">Opinia autora</span> {n.modele}
+									</p>
+								)}
+							</li>
+						))}
+					</ul>
+				</section>
+			) : (
+				dev && (
+					<p class="miejsce">
+						Tu pojawi się „Portale kontra modele”: nagłówek, link i Twoja ocena (panel: Pogoda). Widać tę ramkę tylko w
+						podglądzie na Twoim komputerze.
+					</p>
+				)
+			)
+		}
+
+		<section class="rozliczenie">
+			<h2 class="naglowek-sekcji">Rozliczenie</h2>
+			<p>
+				Prognozę łatwo ogłosić i o niej zapomnieć. Dlatego ją zapisuję, a potem porównuję z tym, co wyszło. Dobre
+				widełki powinny trafiać mniej więcej 8 razy na 10.
+			</p>
+			{
+				saPorownania ? (
+					<>
+						{MIASTA.map((m) => (
+							<div data-miasto={m.slug}>
+								<Rozliczenie porownania={porownania![m.slug]} />
+							</div>
+						))}
+						<p class="rozliczenie__uwaga">
+							„Wyszło” to temperatura z archiwum Open-Meteo (reanaliza, czyli pogoda odtworzona z pomiarów dla kratki
+							modelu), a nie odczyt z jednego termometru.
+						</p>
+					</>
+				) : (
+					<p class="rozliczenie__czeka">
+						{porownania == null
+							? 'Nie udało się dziś pobrać archiwum, więc nie ma porównania.'
+							: dzienPierwszegoZapisu
+								? `Pierwszy zapis: ${dzienMiesiac(dzienPierwszegoZapisu)}. Porównanie pojawi się, gdy zapisane dni miną.`
+								: 'Pierwszego zapisu jeszcze nie ma.'}
+					</p>
+				)
+			}
+		</section>
+
+		<div class="mapa-pogody">
+			<MapaInteresow interesy={interesy} tytul="Kto na czym zyskuje" srodekTekst="Pewność kończy się wcześniej niż kalendarz" />
+		</div>
+
+		<footer class="skad">
+			<h2 class="naglowek-sekcji">Skąd dane</h2>
+			<p>
+				<a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>, licencja{' '}
+				<a href="https://creativecommons.org/licenses/by/4.0/deed.pl">CC BY 4.0</a>. Modele europejskiego centrum ECMWF:
+				zespół IFS (do 15 dni) i EC46 (tygodnie). Dane są przetworzone: z przebiegów liczę widełki i udziały, liczby
+				zaokrąglam.
+			</p>
+			<p>
+				Druga opinia: <a href="https://modele.imgw.pl/prognozy-dlugoterminowe">eksperymentalna prognoza długoterminowa IMGW</a
+				>.
+			</p>
+		</footer>
+	</article>
+</Baza>
+
+<script is:inline>
+	// Gdy strona nie była odświeżana, ostrzeż i schowaj dni, które minęły. Nic nie wysyła i nic nie zapisuje.
+	(() => {
+		const el = document.querySelector('[data-pobrano]');
+		if (!el) return;
+		const godziny = (Date.now() - Date.parse(el.dataset.pobrano)) / 36e5;
+		const dzis = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Warsaw' });
+		document.querySelectorAll('.pogoda [data-do]').forEach((x) => {
+			if (x.dataset.do < dzis) x.hidden = true;
+		});
+		document.querySelectorAll('.pogoda [data-blok]').forEach((b) => {
+			const poz = b.querySelectorAll('[data-do]');
+			if (poz.length && [...poz].every((x) => x.hidden)) b.hidden = true;
+		});
+		if (godziny < 36) return;
+		const dni = Math.floor(godziny / 24);
+		document.querySelector('[data-stare-wiek]').textContent =
+			dni < 2 ? 'Prognoza ma ponad dobę.' : `Prognoza ma ${dni} dni.`;
+		document.querySelector('[data-stare]').hidden = false;
+	})();
+</script>
+
+<style is:global>
+	/* Kolory termometru dla trzech motywów. */
+	.pogoda {
+		--cieplo: #c2261b;
+		--zimno: #2f6fb0;
+	}
+	@media (prefers-color-scheme: dark) {
+		:root:not([data-theme]) .pogoda {
+			--cieplo: #ff6b5b;
+			--zimno: #6fb3f2;
+		}
+	}
+	:root[data-theme='ciemny'] .pogoda {
+		--cieplo: #ff6b5b;
+		--zimno: #6fb3f2;
+	}
+	.pogoda [hidden] {
+		display: none !important;
+	}
+</style>
+
+<style>
+	.pogoda {
+		padding-top: 2.75rem;
+	}
+	.pogoda h1 {
+		margin: 0.6rem 0 0.75rem;
+		font-size: clamp(2.4rem, 6.5vw, 4rem);
+		font-weight: 800;
+		line-height: 1.02;
+		letter-spacing: -0.025em;
+	}
+	.pogoda__lead {
+		margin: 0 0 1.25rem;
+		font-size: 1.3rem;
+		font-style: italic;
+		color: var(--tusz-cichy);
+	}
+	.pogoda__pobrano {
+		margin: 0;
+		padding-top: 0.7rem;
+		border-top: 1px solid var(--kreska-mocna);
+		font-family: var(--font-sans);
+		font-size: 0.82rem;
+		color: var(--tusz-cichy);
+	}
+	.stare {
+		margin: 0.9rem 0 0;
+		padding: 0.7rem 0.9rem;
+		background: var(--zakreslacz);
+		color: var(--na-zakreslaczu);
+		font-size: 1rem;
+	}
+	section,
+	.skad,
+	.mapa-pogody {
+		margin-top: 2.75rem;
+	}
+
+	.miasta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin: 1.75rem 0 0;
+		padding: 0;
+		border: 0;
+		font-family: var(--font-sans);
+	}
+	.miasta legend {
+		margin-bottom: 0.5rem;
+		padding: 0;
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--tusz-cichy);
+	}
+	.miasta label {
+		position: relative;
+		cursor: pointer;
+	}
+	.miasta input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.miasta span {
+		display: block;
+		padding: 0.45rem 0.8rem;
+		border: 1px solid var(--kreska-mocna);
+		font-size: 0.82rem;
+		font-weight: 600;
+		line-height: 1.3;
+	}
+	.miasta input:checked + span {
+		background: var(--tusz);
+		color: var(--tlo);
+	}
+	.miasta input:focus-visible + span {
+		outline: 2px solid var(--akcent);
+		outline-offset: 2px;
+	}
+
+	.miasto__nazwa {
+		margin: 1.75rem 0 0;
+		font-size: 2rem;
+		font-weight: 800;
+	}
+
+	.uwiera {
+		margin-top: 0.9rem;
+		margin-bottom: 2.25rem;
+		padding: 1.1rem 1.25rem;
+		background: var(--srodek-tlo);
+		border-top: 3px solid var(--kreska-mocna);
+	}
+	.uwiera__tytul {
+		margin: 0 0 0.6rem;
+		font-family: var(--font-display), Impact, sans-serif;
+		font-size: 1.35rem;
+		letter-spacing: 0.02em;
+		text-transform: uppercase;
+	}
+	.uwiera ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.uwiera li + li {
+		margin-top: 0.7rem;
+		padding-top: 0.7rem;
+		border-top: 1px solid color-mix(in srgb, var(--tusz) 18%, transparent);
+	}
+	.uwiera__skad {
+		margin: 0.8rem 0 0;
+		font-family: var(--font-sans);
+		font-size: 0.72rem;
+		color: var(--tusz-cichy);
+	}
+
+	.legenda ul {
+		margin: 0;
+		padding: 0.6rem 0 0 1.1rem;
+		font-size: 1rem;
+	}
+	.legenda li {
+		margin-bottom: 0.35rem;
+	}
+	.wzor {
+		display: inline-block;
+		width: 1.6rem;
+		height: 0.6rem;
+		border-radius: 1rem;
+		background: var(--cieplo);
+	}
+	.wzor--zimno {
+		background: var(--zimno);
+	}
+
+	.komentarz__data,
+	.portale__skad,
+	.rozliczenie__uwaga,
+	.skad p {
+		font-family: var(--font-sans);
+		font-size: 0.82rem;
+		color: var(--tusz-cichy);
+	}
+	.portale ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.portale li {
+		padding-block: 1rem;
+		border-bottom: 1px solid var(--kreska);
+	}
+	.portale blockquote {
+		margin: 0;
+		font-size: 1.4rem;
+		font-weight: 800;
+		line-height: 1.2;
+	}
+	.portale p {
+		margin: 0.4rem 0 0;
+	}
+	.portale__opinia {
+		font-family: var(--font-sans);
+		font-size: 0.68rem;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--akcent);
+	}
+	:global([data-theme='bialy']) .portale__opinia {
+		background: var(--akcent-tlo);
+		padding: 0.05rem 0.3rem;
+	}
+	.rozliczenie__czeka {
+		padding: 0.7rem 0.9rem;
+		background: var(--tlo-wnek);
+		font-style: italic;
+	}
+	.miejsce {
+		margin: 2.75rem 0 0;
+		padding: 1rem;
+		border: 2px dashed var(--kreska);
+		font-family: var(--font-sans);
+		font-size: 0.82rem;
+		color: var(--tusz-cichy);
+	}
+	.awaria h2 {
+		margin-bottom: 0.5rem;
+	}
+	/* Mapa w wąskiej kolumnie: na komputerze ciaśniejsze odstępy między stronami. */
+	@media (min-width: 761px) {
+		.mapa-pogody :global(.strona-sprawy) {
+			padding-inline: 0.8rem;
+		}
+		.mapa-pogody :global(.strona-sprawy:first-child) {
+			padding-left: 0;
+		}
+	}
+</style>
