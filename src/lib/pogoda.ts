@@ -47,8 +47,10 @@ export interface Dzien {
 	data: string;
 	dzien: Widelki;
 	noc: Widelki;
-	/** Jaka część przebiegów (0–100) daje co najmniej 1 mm opadu. */
+	/** Jaka część wariantów (0–100) daje co najmniej 1 mm opadu. */
 	opad: number | null;
+	/** Jaka część wariantów (0–100) daje co najmniej 1 cm śniegu. Brak w starszych danych. */
+	snieg?: number | null;
 }
 
 export interface Tydzien {
@@ -114,7 +116,7 @@ function widelki(v: number[]): Widelki {
 
 async function pobierzDni(): Promise<DanePogody['dni']> {
 	const odp = await pobierzJson(
-		`https://ensemble-api.open-meteo.com/v1/ensemble?${wspolrzedne()}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=16&models=ecmwf_ifs025&timezone=${STREFA}`,
+		`https://ensemble-api.open-meteo.com/v1/ensemble?${wspolrzedne()}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum&forecast_days=16&models=ecmwf_ifs025&timezone=${STREFA}`,
 	);
 	if (!odp || odp.length !== MIASTA.length) return null;
 	const wynik: Record<string, Dzien[]> = {};
@@ -127,8 +129,11 @@ async function pobierzDni(): Promise<DanePogody['dni']> {
 			// Ostatni dzień bywa pusty; z garstki przebiegów nie liczymy widełek.
 			if (dzien.length < 20 || noc.length < 20) return [];
 			const opady = przebiegi(daily, 'precipitation_sum', i);
-			const opad = opady.length >= 20 ? Math.round((opady.filter((o) => o >= 1).length / opady.length) * 100) : null;
-			return [{ data, dzien: widelki(dzien), noc: widelki(noc), opad }];
+			const udzial = (v: number[], prog: number) =>
+				v.length >= 20 ? Math.round((v.filter((o) => o >= prog).length / v.length) * 100) : null;
+			const opad = udzial(opady, 1);
+			const snieg = udzial(przebiegi(daily, 'snowfall_sum', i), 1);
+			return [{ data, dzien: widelki(dzien), noc: widelki(noc), opad, snieg }];
 		});
 		if (wynik[m.slug].length === 0) return null;
 	}
@@ -317,57 +322,213 @@ export function dalszeTygodnie(dni: Dzien[] | undefined, tygodnie: Tydzien[]) {
 	return koniec ? tygodnie.filter((t) => t.do > dodajDni(koniec, 3)) : tygodnie;
 }
 
-/** Zdania składane regułami wyłącznie z liczb. Zero zgadywania. */
-export function marudzenie(miasto: Miasto, dni: Dzien[] | undefined, tygodnie: Tydzien[] | undefined) {
-	const zdania: { mocne: string; reszta: string }[] = [];
-	if (dni?.length) {
-		const dalekie = dni.slice(DNI_Z_LICZBA);
-		if (dalekie.length) {
-			const rozrzut = (d: Dzien) => Math.round(d.dzien.p90) - Math.round(d.dzien.p10);
-			const najgorszy = dalekie.reduce((a, b) => (rozrzut(b) > rozrzut(a) ? b : a));
-			if (rozrzut(najgorszy) >= 4) {
-				zdania.push({
-					mocne: `${dzienMiesiac(najgorszy.data)} ${miasto.w}: od ${stopnie(najgorszy.dzien.p10)} do ${stopnie(najgorszy.dzien.p90)} w dzień.`,
-					reszta: `Tak bardzo model nie zgadza się sam ze sobą, i to po odrzuceniu skrajności. Jedna liczba na ten dzień udawałaby, że wiadomo.`,
-				});
-			}
-		}
-		const pierwszyMetny = dni.find((d) => d.dzien.p90 - d.dzien.p10 >= 5);
-		if (pierwszyMetny) {
-			zdania.push({
-				mocne: `Pierwszy mętny dzień: ${dzienMiesiac(pierwszyMetny.data)}.`,
-				reszta: `Wtedy po raz pierwszy nawet środkowe 8 na 10 przebiegów rozjeżdża się o co najmniej 5 stopni.`,
-			});
-		} else {
-			zdania.push({
-				mocne: 'Rzadka zgoda.',
-				reszta: 'W żadnym z pokazanych dni środkowe 8 na 10 przebiegów nie rozjeżdża się o 5 stopni. Narzekać nie ma na co, na razie.',
-			});
-		}
+/** Pierwszy dzień, w którym nawet 8 na 10 wariantów rozjeżdża się o 5° i więcej. */
+export const pierwszyMetny = (dni: Dzien[] | undefined) => dni?.find((d) => d.dzien.p90 - d.dzien.p10 >= 5);
+
+/** +3°, −2°, 0°: przy pogodzie plus przed liczbą pomaga. */
+export const zeZnakiem = (v: number) => (Math.round(v) > 0 ? `+${stopnie(v)}` : stopnie(v));
+
+const nr = (d: string) => new Date(`${d}T12:00:00Z`).getUTCDay();
+const DZIEN = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
+const W_DZIEN = ['w niedzielę', 'w poniedziałek', 'we wtorek', 'w środę', 'w czwartek', 'w piątek', 'w sobotę'];
+const OD_DNIA = ['niedzieli', 'poniedziałku', 'wtorku', 'środy', 'czwartku', 'piątku', 'soboty'];
+const NA_DZIEN = ['niedzielę', 'poniedziałek', 'wtorek', 'środę', 'czwartek', 'piątek', 'sobotę'];
+const W_MIESIACU = ['styczniu', 'lutym', 'marcu', 'kwietniu', 'maju', 'czerwcu', 'lipcu', 'sierpniu', 'wrześniu', 'październiku', 'listopadzie', 'grudniu'];
+export const nazwaDnia = (d: string) => DZIEN[nr(d)];
+
+/** Opad dla czytelnika: śnieg ma pierwszeństwo, poniżej 20% szans nic nie piszemy. */
+export function opadOpis(d: Dzien): { tekst: string; mocny: boolean } | null {
+	const snieg = d.snieg ?? 0;
+	const opad = d.opad ?? 0;
+	if (snieg >= 20) return { tekst: `śnieg ${snieg}%`, mocny: snieg >= 50 };
+	if (opad >= 20) return { tekst: `opad ${opad}%`, mocny: opad >= 50 };
+	return null;
+}
+
+export interface Punkt {
+	mocne: string;
+	reszta: string;
+	/** Dzień, którego punkt dotyczy: po nim strona go chowa. */
+	do: string;
+}
+
+function skrot(s: string) {
+	let h = 0;
+	for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+	return h;
+}
+
+/**
+ * „Zażalenie na pogodę”: najwyżej 3 punkty. Fakt (pogrubiony) zawsze pochodzi z liczb prognozy na 7 dni
+ * (środek wariantów), żart po nim to opinia. Wariant żartu zależy od miasta i dnia, więc codziennie inny.
+ */
+export function zazalenie(miasto: Miasto, dni: Dzien[] | undefined, tygodnie: Tydzien[] | undefined): Punkt[] {
+	const tydzien = (dni ?? []).slice(0, DNI_Z_LICZBA);
+	if (tydzien.length === 0) return [];
+	const kandydaci: (Punkt & { waga: number })[] = [];
+	const dodaj = (rodzaj: string, waga: number, data: string, warianty: [string, string][]) => {
+		const [mocne, reszta] = warianty[skrot(`${rodzaj}|${miasto.slug}|${tydzien[0].data}`) % warianty.length];
+		kandydaci.push({ waga, mocne, reszta, do: data });
+	};
+	const T = (d: Dzien) => Math.round(d.dzien.srodek);
+	const N = (d: Dzien) => Math.round(d.noc.srodek);
+	const max = <X>(lista: X[], f: (x: X) => number) => lista.reduce((a, b) => (f(b) > f(a) ? b : a));
+	const cieply = max(tydzien, T);
+	const zimny = max(tydzien, (d) => -T(d));
+	const zimnaNoc = max(tydzien, (d) => -N(d));
+	const miesiac = Number(tydzien[0].data.slice(5, 7));
+
+	if (T(cieply) >= 30) {
+		const d = cieply;
+		dodaj('upal', 100, d.data, [
+			[`${nazwaDnia(d.data)}: ${zeZnakiem(T(d))}.`, 'Najchłodniejsze miejsce w mieście to dział mrożonek w markecie.'],
+			[`${zeZnakiem(T(d))} ${W_DZIEN[nr(d.data)]}.`, 'Na takie dni czeka się całą zimę, a potem chowa się przed nimi w cieniu.'],
+			[`${nazwaDnia(d.data)}: ${zeZnakiem(T(d))} w cieniu.`, 'Bez cienia więcej. Asfalt mięknie, a razem z nim chęć do czegokolwiek.'],
+		]);
+	} else if (T(cieply) >= 25) {
+		const d = cieply;
+		dodaj('cieplo', 55, d.data, [
+			[`${zeZnakiem(T(d))} ${W_DZIEN[nr(d.data)]}.`, 'Ciepło. Za kilka dni zaczniemy mówić, że za ciepło. Można zacząć już teraz, żeby zdążyć.'],
+			[`${nazwaDnia(d.data)}: ${zeZnakiem(T(d))}.`, 'Wreszcie lato. Zaraz pierwsza kłótnia o otwarte okno w tramwaju.'],
+		]);
 	}
-	const dalsze = dalszeTygodnie(dni, tygodnie ?? []);
-	if (dalsze.length) {
-		const rzut = dalsze.filter((t) => werdykt(t) === 'niewiadomo');
-		const zimne = dalsze.filter((t) => werdykt(t) === 'chlodniej');
-		if (rzut.length) {
-			const t = rzut.reduce((a, b) => (Math.abs(b.cieplej - 50) < Math.abs(a.cieplej - 50) ? b : a));
-			zdania.push({
-				mocne: `Tydzień ${zakres(t.od, t.do)} to loteria.`,
-				reszta: `Cieplej niż zwykle: ${t.cieplej}% przebiegów. Chłodniej albo w normie: reszta.`,
-			});
-		} else if (zimne.length === 0) {
-			zdania.push({
-				mocne: 'Zimy stulecia w tych tygodniach model nie widzi.',
-				reszta:
-					'Żaden z dalszych tygodni nie wychodzi chłodniej niż norma. To średnie z całych tygodni: pojedynczego mrozu w nich nie widać.',
-			});
-		} else {
-			const t = zimne[0];
-			zdania.push({
-				mocne: `Tydzień ${zakres(t.od, t.do)}: model stawia na chłód.`,
-				reszta: `Tylko ${t.cieplej}% przebiegów daje temperaturę powyżej normy. To szansa, nie obietnica.`,
-			});
-		}
+
+	if (T(zimny) <= -5) {
+		const d = zimny;
+		dodaj('mroz', 95, d.data, [
+			[`${nazwaDnia(d.data)}: w najcieplejszym momencie dnia ${stopnie(T(d))}.`, 'Słowo „najcieplej” robi tu bardzo dużo roboty.'],
+			[`${stopnie(T(d))} w dzień ${W_DZIEN[nr(d.data)]}.`, 'W lodówce będzie cieplej. Lodówka trzyma około +4° i nikt się nad nią nie lituje.'],
+			[`${nazwaDnia(d.data)}: ${stopnie(T(d))} w dzień.`, 'Spacer z psem przestaje być spacerem. Staje się dowodem miłości.'],
+		]);
 	}
-	return zdania;
+
+	// Najdłuższa seria dni, w których nawet w dzień jest poniżej zera.
+	let seria = { od: 0, ile: 0 };
+	for (let i = 0, start = 0; i < tydzien.length; i++) {
+		if (T(tydzien[i]) >= 0) start = i + 1;
+		else if (i - start + 1 > seria.ile) seria = { od: start, ile: i - start + 1 };
+	}
+	if (seria.ile >= 3) {
+		const od = tydzien[seria.od].data;
+		const doo = tydzien[seria.od + seria.ile - 1].data;
+		dodaj('minusy', 80 + seria.ile, doo, [
+			[`${seria.ile} dni z rzędu bez plusa, nawet w dzień.`, 'Termometr za oknem jak konto przed wypłatą: same minusy.'],
+			[`Od ${OD_DNIA[nr(od)]} do ${OD_DNIA[nr(doo)]} ani razu powyżej zera.`, 'Czapka awansuje z dodatku na członka rodziny.'],
+		]);
+	} else if (T(zimny) > -5 && T(cieply) <= 3) {
+		const d = cieply;
+		dodaj('zimno', 45, d.data, [
+			[`Najcieplej w tym tygodniu: ${zeZnakiem(T(d))} ${W_DZIEN[nr(d.data)]}.`, 'Czas odnaleźć rękawiczki. Obie, a nie jedną, jak co roku.'],
+			[`Najcieplejszy dzień tygodnia: ${nazwaDnia(d.data).toLowerCase()}, ${zeZnakiem(T(d))}.`, 'Kaloryfer zostaje najlepszym przyjacielem. Rachunek za ogrzewanie nie.'],
+		]);
+	}
+
+	if (N(zimnaNoc) <= -8) {
+		const d = zimnaNoc;
+		dodaj('noc', 85, d.data, [
+			[`Najzimniej w nocy ${W_DZIEN[nr(d.data)]}: ${stopnie(N(d))}.`, 'Rano skrobanie szyb, czyli trening siłowy bez karnetu.'],
+			[`Najzimniej w nocy ${W_DZIEN[nr(d.data)]}: ${stopnie(N(d))}.`, 'Kaloryfery biorą nadgodziny. Płatne z Twojej kieszeni.'],
+			[`Najzimniej w nocy ${W_DZIEN[nr(d.data)]}: ${stopnie(N(d))}.`, 'Samochód rano sprawdzi, ile naprawdę jest wart jego akumulator.'],
+		]);
+	}
+
+	const sniezny = max(tydzien, (d) => d.snieg ?? 0);
+	if ((sniezny.snieg ?? 0) >= 50) {
+		const d = sniezny;
+		dodaj('snieg', 75, d.data, [
+			[`${nazwaDnia(d.data)}: śnieg w ${Math.round((d.snieg ?? 0) / 10)} na 10 wariantów prognozy.`, 'Sanki w piwnicy dostają nadzieję. Kierowcy mniej.'],
+			[`${nazwaDnia(d.data)}: ${d.snieg}% szans na śnieg.`, 'Dzieci już planują bałwana. Dorośli liczą minuty odśnieżania auta.'],
+		]);
+	} else if ([12, 1, 2].includes(miesiac) && (sniezny.snieg ?? 0) < 20 && T(zimny) <= 2) {
+		dodaj('bez-sniegu', 40, tydzien[tydzien.length - 1].data, [
+			[`Zimno, a śniegu przez ${tydzien.length} dni prawie nie widać.`, 'Cała niewygoda zimy, zero ładnych zdjęć.'],
+		]);
+	}
+
+	const mokre = tydzien.filter((d) => T(d) >= 0 && T(d) <= 7 && (d.opad ?? 0) >= 50 && (d.snieg ?? 0) < 20);
+	if (mokre.length) {
+		const d = max(mokre, (x) => x.opad ?? 0);
+		dodaj('mokro', 70, d.data, [
+			[`${nazwaDnia(d.data)}: ${zeZnakiem(T(d))} i ${d.opad}% szans na opad.`, 'Ani zimno, ani ciepło, tylko mokro. Ani na sanki, ani na rower.'],
+			[`${zeZnakiem(T(d))} i ${d.opad}% szans na opad ${W_DZIEN[nr(d.data)]}.`, 'Parasol i czapka znów się pokłócą, kto tu jest ważniejszy.'],
+			[`${nazwaDnia(d.data)}: ${zeZnakiem(T(d))}, ${d.opad}% szans na opad.`, 'Pogoda, której nawet nie da się porządnie znienawidzić.'],
+		]);
+	}
+
+	const weekend = tydzien.filter((d) => [0, 6].includes(nr(d.data)) && (d.opad ?? 0) >= 50);
+	const robocze = tydzien.filter((d) => ![0, 6].includes(nr(d.data)));
+	if (weekend.length && robocze.length >= 3 && robocze.every((d) => (d.opad ?? 0) < 35)) {
+		const d = max(weekend, (x) => x.opad ?? 0);
+		dodaj('weekend', 90, d.data, [
+			[`${nazwaDnia(d.data)}: ${d.opad}% szans na opad.`, 'W dni robocze, kiedy siedzisz w pracy, prawie sucho. Przypadek, ale jaki bezczelny.'],
+			[`${nazwaDnia(d.data)}: ${d.opad}% szans na opad.`, 'Cały tydzień prawie sucho, a pada akurat wtedy, gdy wreszcie masz czas wyjść.'],
+		]);
+	}
+
+	let spadek = { i: 0, o: 0 };
+	let skok = { i: 0, o: 0 };
+	for (let i = 1; i < tydzien.length; i++) {
+		const o = T(tydzien[i]) - T(tydzien[i - 1]);
+		if (o < spadek.o) spadek = { i, o };
+		if (o > skok.o) skok = { i, o };
+	}
+	if (spadek.o <= -6) {
+		const [a, b] = [tydzien[spadek.i - 1].data, tydzien[spadek.i].data];
+		dodaj('spadek', 65, b, [
+			[`Z ${OD_DNIA[nr(a)]} na ${NA_DZIEN[nr(b)]} robi się o ${-spadek.o} stopni zimniej.`, 'Kurtka, która była w sam raz, nagle okazuje się za cienka.'],
+			[`Z ${OD_DNIA[nr(a)]} na ${NA_DZIEN[nr(b)]} robi się o ${-spadek.o} stopni zimniej.`, 'Ubieraj się na cebulkę. Wszystkie warstwy, jakie masz.'],
+		]);
+	}
+	if (skok.o >= 6) {
+		const b = tydzien[skok.i].data;
+		dodaj('skok', 55, b, [
+			[`${nazwaDnia(b)}: o ${skok.o} stopni cieplej niż dzień wcześniej.`, 'Nie przyzwyczajaj się.'],
+			[`${nazwaDnia(b)}: o ${skok.o} stopni cieplej niż dzień wcześniej.`, 'Kurtka zimowa trafia na wieszak. Na krótko, ale zawsze.'],
+		]);
+	}
+
+	const m = Number(cieply.data.slice(5, 7));
+	if ([11, 12, 1, 2].includes(m) && T(cieply) >= 9) {
+		dodaj('cieplo-zima', 60, cieply.data, [
+			[`${zeZnakiem(T(cieply))} ${W_DZIEN[nr(cieply.data)]}, w ${W_MIESIACU[m - 1]}.`, 'Kurtka zimowa wisi w szafie i zaczyna się zastanawiać, po co ją kupiłeś.'],
+			[`${zeZnakiem(T(cieply))} ${W_DZIEN[nr(cieply.data)]}, w ${W_MIESIACU[m - 1]}.`, 'Kalendarz mówi zima, termometr udaje, że nie słyszy.'],
+		]);
+	}
+
+	const wigilia = (tygodnie ?? []).find((t) => t.od <= `${t.od.slice(0, 4)}-12-24` && `${t.od.slice(0, 4)}-12-24` <= t.do);
+	if (wigilia && [11, 12].includes(miesiac)) {
+		const c = wigilia.cieplej;
+		dodaj('wigilia', 35, wigilia.do, [
+			c >= 70
+				? [`Tydzień z Wigilią: ${c}% szans, że cieplej niż zwykle.`, 'Na śnieg bym nie stawiał. Białe mogą być najwyżej obrus i opłatek.']
+				: c <= 30
+					? [`Tydzień z Wigilią: tylko ${c}% szans, że cieplej niż zwykle.`, 'Szansa na śnieg jest. Obietnicy nie da nikt, a model tym bardziej.']
+					: [`Tydzień z Wigilią: ${c}% szans, że cieplej niż zwykle.`, 'Rzut monetą. Pewne są tylko pierogi.'],
+		]);
+	}
+
+	const ladne = tydzien.filter((d) => T(d) >= 15 && T(d) <= 25 && (d.opad ?? 0) < 30);
+	if (ladne.length >= 2) {
+		dodaj('ladnie', 50, ladne[ladne.length - 1].data, [
+			[`${ladne.length} ${ladne.length >= 5 ? 'ładnych' : 'ładne'} dni, od ${zeZnakiem(T(max(ladne, (d) => -T(d))))} do ${zeZnakiem(T(max(ladne, T)))}.`, 'Podejrzanie ładnie. Nie ma się do czego przyczepić, więc przyczepiamy się do tego.'],
+		]);
+	}
+
+	if (T(cieply) - T(zimny) <= 3) {
+		dodaj('nuda', 20, tydzien[tydzien.length - 1].data, [
+			[`Przez ${tydzien.length} dni w dzień od ${zeZnakiem(T(zimny))} do ${zeZnakiem(T(cieply))}.`, 'Pogoda jak serial, w którym od tygodnia nic się nie dzieje, a i tak go oglądasz.'],
+		]);
+	}
+
+	if (kandydaci.length === 0) {
+		const d = tydzien[0];
+		dodaj('nic', 1, d.data, [
+			[`${nazwaDnia(d.data)}: ${zeZnakiem(T(d))} w dzień, ${zeZnakiem(N(d))} w nocy.`, 'Nie ma się do czego przyczepić. To samo w sobie jest podejrzane.'],
+		]);
+	}
+
+	return kandydaci
+		.sort((a, b) => b.waga - a.waga)
+		.slice(0, 3)
+		.map(({ mocne, reszta, do: d }) => ({ mocne, reszta, do: d }));
 }

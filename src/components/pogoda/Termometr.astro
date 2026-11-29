@@ -1,11 +1,16 @@
 ---
-// Termometr pewności dla jednego miasta: im dalej, tym mniej liczb i bledsze paski.
+// Termometr pewności dla jednego miasta. Na telefonie lista dni z paskami w poziomie, na szerokim
+// ekranie wykres kolumnowy: dni od lewej do prawej, a paski rosną i bledną, im mniej model wie.
+// Pozycje pasków to liczby 0–100 w zmiennych CSS (--p0, --p1…), więc oba układy dzielą jeden HTML.
 import {
 	DNI_Z_LICZBA,
 	dalszeTygodnie,
 	dzienKrotko,
+	dzienMiesiac,
 	dzienTygodnia,
 	liczba,
+	opadOpis,
+	pierwszyMetny,
 	stopnie,
 	werdykt,
 	zakres,
@@ -21,112 +26,142 @@ interface Props {
 
 const { dni = [], tygodnie = [] } = Astro.props;
 
-// Wspólna skala temperatury dla wszystkich dni, żeby długości pasków dało się porównywać.
+// Wspólna skala dla wszystkich dni miasta, co 5 stopni.
 const wartosci = dni.flatMap((d) => [d.dzien.min, d.dzien.max, d.noc.min, d.noc.max]);
-const dol = Math.floor(Math.min(0, ...wartosci) / 5) * 5;
-const gora = Math.ceil(Math.max(0, ...wartosci) / 5) * 5 || 5;
-const x = (v: number) => ((v - dol) / (gora - dol)) * 100;
-const pas = (od: number, doo: number) => `left:${x(od).toFixed(1)}%;width:${Math.max(x(doo) - x(od), 0.8).toFixed(1)}%`;
+const dol = wartosci.length ? Math.floor(Math.min(...wartosci) / 5) * 5 : 0;
+const gora = Math.max(dol + 5, wartosci.length ? Math.ceil(Math.max(...wartosci) / 5) * 5 : 5);
+const proc = (v: number) => +(((v - dol) / (gora - dol)) * 100).toFixed(1);
+const zero = dol < 0 && gora > 0;
+const kreski: number[] = [];
+for (let v = dol; v <= gora; v += 5) kreski.push(v);
+
+const tor = (w: Widelki) =>
+	`--w0:${proc(w.min)};--w1:${proc(w.max)};--p0:${proc(w.p10)};--p1:${proc(w.p90)};--s:${proc(w.srodek)}`;
 const widelki = (w: Widelki) =>
 	liczba(w.p10) === liczba(w.p90) ? stopnie(w.p10) : `${liczba(w.p10)} do ${stopnie(w.p90)}`;
-
-// Dni 8+ bledną: od pełnego koloru do ok. 45%.
+// Dni 8+ bledną: od 85% do ok. 45% krycia.
 const krycie = (i: number) =>
 	i < DNI_Z_LICZBA ? 1 : Math.max(0.45, 0.85 - ((i - DNI_Z_LICZBA) / Math.max(1, dni.length - DNI_Z_LICZBA - 1)) * 0.4);
 
+const metny = pierwszyMetny(dni);
+const iMetny = metny ? dni.indexOf(metny) : -1;
+const zdanieMetny = metny ? `Od ${dzienMiesiac(metny.data)} rozrzut sięga 5° i więcej.` : '';
 const grupy = [
-	{ tytul: `Dni 1–${DNI_Z_LICZBA}`, opis: 'Liczba, a pod nią rozrzut', dni: dni.slice(0, DNI_Z_LICZBA), start: 0 },
+	{
+		tytul: `Dni 1–${DNI_Z_LICZBA}`,
+		opis: `Liczba to środek, pasek to rozrzut.${iMetny >= 0 && iMetny < DNI_Z_LICZBA ? ` ${zdanieMetny}` : ''}`,
+		podpis: 'dzień / noc',
+		dni: dni.slice(0, DNI_Z_LICZBA),
+		start: 0,
+	},
 	{
 		tytul: `Dni ${DNI_Z_LICZBA + 1}–${dni.length}`,
-		opis: 'Tylko widełki, bo jednej liczby nie ma',
+		opis: iMetny >= DNI_Z_LICZBA ? `Same widełki. ${zdanieMetny}` : 'Same widełki, bez jednej liczby.',
+		podpis: 'w dzień',
 		dni: dni.slice(DNI_Z_LICZBA),
 		start: DNI_Z_LICZBA,
 	},
 ].filter((g) => g.dni.length > 0);
 
+const styl = [
+	`--zero:${proc(0)}`,
+	`--krok:${(500 / (gora - dol)).toFixed(3)}%`,
+	`grid-template-columns:${grupy.map((g) => `minmax(0,${g.dni.length}fr)`).join(' ')}`,
+].join(';');
+
 const dalsze = dalszeTygodnie(dni, tygodnie);
 const OPISY = { cieplej: 'raczej cieplej niż zwykle', chlodniej: 'raczej chłodniej niż zwykle', niewiadomo: 'nie wiadomo' };
 const opady = (mm: number | null) =>
-	mm == null ? '' : mm >= 3 ? 'opady: powyżej normy' : mm <= -3 ? 'opady: poniżej normy' : 'opady: blisko normy';
+	mm == null ? '' : mm >= 3 ? 'opady powyżej normy' : mm <= -3 ? 'opady poniżej normy' : 'opady blisko normy';
 ---
 
 {
-	grupy.map((g) => (
-		<section class="etap" data-blok>
-			<header class="etap__glowa">
-				<h3>{g.tytul}</h3>
-				<p>{g.opis}</p>
-			</header>
-			<p class="skala" aria-hidden="true">
-				<span class="skala__os">
-					<span>{stopnie(dol)}</span>
-					{dol < 0 && gora > 0 && (
-						<span class="skala__zero" style={`left:${x(0)}%`}>
-							0°
-						</span>
-					)}
-					<span>{stopnie(gora)}</span>
-				</span>
-			</p>
-			<ol class="dni">
-				{g.dni.map((d, n) => {
-					const i = g.start + n;
-					const dokladnie = i < DNI_Z_LICZBA;
-					const weekend = ['sob.', 'niedz.'].includes(dzienTygodnia(d.data));
-					return (
-						<li class:list={['dzien', { 'dzien--daleki': !dokladnie, 'dzien--weekend': weekend }]} data-do={d.data}>
-							<p class="dzien__data">
-								<span>{dzienTygodnia(d.data)}</span> {dzienKrotko(d.data)}
-							</p>
-							<div class="dzien__paski" style={`--krycie:${krycie(i).toFixed(2)}`} aria-hidden="true">
-								{dol < 0 && gora > 0 && <span class="dzien__zero" style={`left:${x(0)}%`} />}
-								{(['dzien', 'noc'] as const).map((pora) => (
-									<span class={`tor tor--${pora}`}>
-										<span class="tor__wasy" style={pas(d[pora].min, d[pora].max)} />
-										<span class="tor__pas" style={pas(d[pora].p10, d[pora].p90)} />
-										{dokladnie && <span class="tor__srodek" style={`left:${x(d[pora].srodek).toFixed(1)}%`} />}
-									</span>
-								))}
-							</div>
-							{dokladnie ? (
-								<p class="dzien__liczby">
-									<span class="dzien__glowna">
-										<span class="tylko-czytnik">w dzień </span>
-										{stopnie(d.dzien.srodek)}
-										<span class="dzien__noc">
-											<span class="tylko-czytnik">, w nocy </span>
-											<span aria-hidden="true"> / </span>
-											{stopnie(d.noc.srodek)}
-										</span>
-									</span>
-									<span class="dzien__drobne">
-										<span>dzień {widelki(d.dzien)}</span>
-										{d.opad != null && <span class="dzien__opad">opad {d.opad}%</span>}
-									</span>
-								</p>
-							) : (
-								<p class="dzien__liczby">
-									<span class="dzien__widelki">
-										<span class="tylko-czytnik">w dzień od </span>
-										{widelki(d.dzien)}
-									</span>
-									<span class="dzien__drobne">noc: {widelki(d.noc)}</span>
-								</p>
+	grupy.length > 0 && (
+		<div class="wykres" style={styl}>
+			{grupy.map((g, gi) => (
+				<section class="etap" data-blok>
+					<header class="etap__glowa">
+						<h3>{g.tytul}</h3>
+						<p>{g.opis}</p>
+					</header>
+					<p class="skala" aria-hidden="true">
+						<span class="skala__os">
+							<span>{stopnie(dol)}</span>
+							{zero && (
+								<span class="skala__zero" style={`left:${proc(0)}%`}>
+									0°
+								</span>
 							)}
-						</li>
-					);
-				})}
-			</ol>
-		</section>
-	))
+							<span>{stopnie(gora)}</span>
+						</span>
+						<span class="skala__podpis">{g.podpis}</span>
+					</p>
+					<ol class="dni">
+						{g.dni.map((d, n) => {
+							const i = g.start + n;
+							const dokladnie = i < DNI_Z_LICZBA;
+							const weekend = ['sob.', 'niedz.'].includes(dzienTygodnia(d.data));
+							const o = opadOpis(d);
+							return (
+								<li
+									class:list={['dzien', { 'dzien--daleki': !dokladnie, 'dzien--weekend': weekend }]}
+									data-do={d.data}
+									style={`--krycie:${krycie(i).toFixed(2)}`}
+								>
+									<p class="dzien__data">
+										<span>{dzienTygodnia(d.data)}</span> {dzienKrotko(d.data)}
+									</p>
+									{dokladnie ? (
+										<p class="dzien__liczby">
+											<span class="dzien__para">
+												<span class="dzien__glowna">
+													<span class="tylko-czytnik">w dzień </span>
+													{stopnie(d.dzien.srodek)}
+												</span>
+												<span class="dzien__noc">
+													<span class="tylko-czytnik">, w nocy </span>
+													{stopnie(d.noc.srodek)}
+												</span>
+											</span>
+											<span class="dzien__drobne">dzień {widelki(d.dzien)}</span>
+										</p>
+									) : (
+										<p class="dzien__liczby">
+											<span class="dzien__widelki">
+												<span class="tylko-czytnik">w dzień od </span>
+												{widelki(d.dzien)}
+											</span>
+											<span class="dzien__drobne">noc {widelki(d.noc)}</span>
+										</p>
+									)}
+									<div class="dzien__paski" aria-hidden="true">
+										{gi === 0 && n === 0 && kreski.map((v) => <span class="os" style={`--y:${proc(v)}`}>{stopnie(v)}</span>)}
+										{zero && <span class="dzien__zero" />}
+										{(['dzien', 'noc'] as const).map((pora) => (
+											<span class={`tor tor--${pora}`} style={tor(d[pora])}>
+												<span class="tor__wasy" />
+												<span class="tor__pas" />
+												{dokladnie && <span class="tor__srodek" />}
+											</span>
+										))}
+									</div>
+									<p class="dzien__opad">{o && <span class:list={{ mocny: o.mocny }}>{o.tekst}</span>}</p>
+								</li>
+							);
+						})}
+					</ol>
+				</section>
+			))}
+		</div>
+	)
 }
 
 {
 	dalsze.length > 0 && (
-		<section class="etap" data-blok>
+		<section class="etap etap--tygodnie" data-blok>
 			<header class="etap__glowa">
 				<h3>Dalsze tygodnie</h3>
-				<p>Żadnych stopni. Tylko: cieplej czy chłodniej niż norma</p>
+				<p>Bez stopni. Tylko szansa, że będzie cieplej niż zwykle.</p>
 			</header>
 			<ol class="tygodnie">
 				{dalsze.map((t, i) => (
@@ -137,7 +172,7 @@ const opady = (mm: number | null) =>
 							<span class="udzial__cieplo" style={`width:${t.cieplej}%`} />
 						</div>
 						<p class="tydzien__drobne">
-							{t.cieplej}% przebiegów cieplej niż norma
+							cieplej niż zwykle: {t.cieplej}% szans
 							{opady(t.opad) && ` · ${opady(t.opad)}`}
 						</p>
 					</li>
@@ -148,8 +183,9 @@ const opady = (mm: number | null) =>
 }
 
 <style>
-	.etap + .etap {
-		margin-top: 2.25rem;
+	.etap + .etap,
+	.wykres + .etap {
+		margin-top: 2.5rem;
 	}
 	.etap__glowa {
 		display: flex;
@@ -174,13 +210,14 @@ const opady = (mm: number | null) =>
 		font-size: 0.78rem;
 		color: var(--tusz-cichy);
 	}
-
 	.dni,
 	.tygodnie {
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
+
+	/* ===== Lista: telefon i średnie ekrany ===== */
 	.skala,
 	.dzien {
 		display: grid;
@@ -205,11 +242,22 @@ const opady = (mm: number | null) =>
 		transform: translateX(-50%);
 		font-weight: 700;
 	}
+	.skala__podpis {
+		grid-column: 3;
+		text-align: right;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
 	.dzien {
+		grid-template-areas:
+			'data paski liczby'
+			'data paski opad';
 		padding-block: 0.55rem;
 		border-bottom: 1px solid var(--kreska);
 	}
 	.dzien__data {
+		grid-area: data;
 		margin: 0;
 		font-family: var(--font-sans);
 		font-size: 0.8rem;
@@ -226,19 +274,27 @@ const opady = (mm: number | null) =>
 	.dzien--weekend .dzien__data span {
 		color: var(--akcent);
 	}
+	:global(.dzien--dzis) .dzien__data span {
+		text-decoration: underline 3px var(--akcent-tlo);
+		text-underline-offset: 0.3em;
+	}
 
 	.dzien__paski {
+		grid-area: paski;
 		position: relative;
 		display: grid;
 		gap: 0.3rem;
 		align-self: stretch;
 		align-content: center;
 	}
+	.os {
+		display: none;
+	}
 	.dzien__zero {
 		position: absolute;
 		top: -0.55rem;
 		bottom: -0.55rem;
-		width: 0;
+		left: calc(var(--zero) * 1%);
 		border-left: 1px dashed color-mix(in srgb, var(--tusz) 35%, transparent);
 	}
 	.tor {
@@ -261,11 +317,15 @@ const opady = (mm: number | null) =>
 	}
 	.tor__wasy {
 		top: calc(50% - 0.5px);
+		left: calc(var(--w0) * 1%);
+		width: calc((var(--w1) - var(--w0)) * 1%);
 		height: 1px;
 		background: var(--kolor);
 	}
 	.tor__pas {
 		inset-block: 0;
+		left: calc(var(--p0) * 1%);
+		width: max(0.5rem, calc((var(--p1) - var(--p0)) * 1%));
 		border-radius: 1rem;
 		background: var(--kolor);
 	}
@@ -282,26 +342,32 @@ const opady = (mm: number | null) =>
 	.tor__srodek {
 		top: -0.1rem;
 		bottom: -0.1rem;
+		left: calc(var(--s) * 1%);
 		width: 3px;
 		transform: translateX(-50%);
 		background: var(--tusz);
 	}
 
 	.dzien__liczby {
+		grid-area: liczby;
 		margin: 0;
 		text-align: right;
 		font-variant-numeric: tabular-nums;
 		line-height: 1.2;
 	}
-	.dzien__glowna {
+	.dzien__para {
 		display: block;
 		font-size: 1.5rem;
-		font-weight: 800;
 		white-space: nowrap;
 	}
+	.dzien__glowna {
+		font-weight: 800;
+	}
 	.dzien__noc {
-		font-weight: 400;
 		color: var(--tusz-cichy);
+	}
+	.dzien__noc::before {
+		content: ' / ';
 	}
 	.dzien__widelki {
 		display: block;
@@ -316,8 +382,17 @@ const opady = (mm: number | null) =>
 		color: var(--tusz-cichy);
 		white-space: nowrap;
 	}
-	.dzien__opad::before {
-		content: ' · ';
+	.dzien__opad {
+		grid-area: opad;
+		margin: 0;
+		text-align: right;
+		font-family: var(--font-sans);
+		font-size: 0.7rem;
+		color: var(--tusz-cichy);
+	}
+	.dzien__opad .mocny {
+		font-weight: 700;
+		color: var(--tusz);
 	}
 	.tylko-czytnik {
 		position: absolute;
@@ -328,11 +403,155 @@ const opady = (mm: number | null) =>
 		white-space: nowrap;
 	}
 
+	/* ===== Szeroki ekran: wykres kolumnowy ===== */
+	@media (min-width: 1000px) {
+		.wykres {
+			display: grid;
+			gap: 0 1.75rem;
+			padding-left: 2.6rem;
+		}
+		.wykres .etap + .etap {
+			margin-top: 0;
+		}
+		.skala {
+			display: none;
+		}
+		.dni {
+			display: grid;
+			grid-auto-columns: minmax(0, 1fr);
+			grid-auto-flow: column;
+			margin-top: 0.6rem;
+		}
+		.dzien {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: 2.7rem 3.5rem 15rem 2rem;
+			grid-template-areas: 'data' 'liczby' 'paski' 'opad';
+			gap: 0;
+			align-items: start;
+			padding: 0.5rem 0.15rem 0;
+			border-bottom: 0;
+			text-align: center;
+		}
+		.dzien--weekend {
+			background: var(--tlo-wnek);
+		}
+		:global(.dzien--dzis) {
+			box-shadow: inset 0 3px 0 var(--akcent-tlo);
+		}
+		.dzien__data {
+			line-height: 1.25;
+		}
+		.dzien__data span {
+			display: block;
+			min-width: 0;
+		}
+		:global(.dzien--dzis) .dzien__data span {
+			text-decoration: none;
+		}
+		.dzien__liczby,
+		.dzien__opad {
+			text-align: center;
+		}
+		.dzien__para {
+			font-size: 1.3rem;
+		}
+		.dzien__glowna,
+		.dzien__noc {
+			display: block;
+		}
+		.dzien__noc {
+			font-size: 0.95rem;
+		}
+		.dzien__noc::before {
+			content: none;
+		}
+		.dzien__drobne {
+			display: none;
+		}
+		.dzien__widelki {
+			font-size: 0.85rem;
+			white-space: normal;
+		}
+		.dzien__paski {
+			display: flex;
+			justify-content: center;
+			gap: 0.3rem;
+			height: 100%;
+			/* Linie co 5 stopni, od dołu skali. */
+			background: repeating-linear-gradient(to top, var(--kreska) 0 1px, transparent 1px var(--krok));
+		}
+		.os {
+			display: block;
+			position: absolute;
+			right: calc(100% + 0.5rem);
+			bottom: calc(var(--y) * 1%);
+			transform: translateY(50%);
+			font-family: var(--font-sans);
+			font-size: 0.66rem;
+			color: var(--tusz-cichy);
+			white-space: nowrap;
+		}
+		.dzien__zero {
+			top: auto;
+			bottom: calc(var(--zero) * 1%);
+			left: -0.15rem;
+			right: -0.15rem;
+			height: 0;
+			border-left: 0;
+			border-top: 1px dashed color-mix(in srgb, var(--tusz) 50%, transparent);
+		}
+		.tor {
+			width: 0.6rem;
+			height: 100%;
+		}
+		.tor__wasy {
+			top: auto;
+			bottom: calc(var(--w0) * 1%);
+			left: calc(50% - 0.5px);
+			width: 1px;
+			height: calc((var(--w1) - var(--w0)) * 1%);
+		}
+		.tor__pas {
+			inset-block: auto;
+			bottom: calc(var(--p0) * 1%);
+			left: 0;
+			width: auto;
+			right: 0;
+			height: max(0.5rem, calc((var(--p1) - var(--p0)) * 1%));
+		}
+		.dzien--daleki .tor__pas {
+			background: linear-gradient(
+				0deg,
+				color-mix(in srgb, var(--kolor) 35%, transparent),
+				var(--kolor) 35%,
+				var(--kolor) 65%,
+				color-mix(in srgb, var(--kolor) 35%, transparent)
+			);
+		}
+		.tor__srodek {
+			top: auto;
+			bottom: calc(var(--s) * 1%);
+			left: -0.2rem;
+			right: -0.2rem;
+			width: auto;
+			height: 3px;
+			transform: translateY(50%);
+		}
+		.dzien__opad {
+			padding-top: 0.35rem;
+			font-size: 0.66rem;
+		}
+	}
+
+	/* ===== Tygodnie ===== */
+	.tygodnie {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+		gap: 0 1.75rem;
+	}
 	.tydzien {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-		gap: 0.15rem 1.25rem;
-		align-items: center;
+		gap: 0.15rem;
 		padding-block: 0.85rem;
 		border-bottom: 1px solid var(--kreska);
 	}
@@ -343,13 +562,10 @@ const opady = (mm: number | null) =>
 		font-weight: 600;
 	}
 	.tydzien__werdykt {
-		justify-self: end;
-		text-align: right;
-		font-size: 1.1rem;
+		font-size: 1.15rem;
 		font-style: italic;
 	}
 	.udzial {
-		grid-column: 1 / -1;
 		position: relative;
 		height: 0.7rem;
 		margin-top: 0.35rem;
@@ -373,7 +589,6 @@ const opady = (mm: number | null) =>
 		background: var(--tlo);
 	}
 	.tydzien__drobne {
-		grid-column: 1 / -1;
 		font-family: var(--font-sans);
 		font-size: 0.74rem;
 		color: var(--tusz-cichy);
@@ -393,27 +608,15 @@ const opady = (mm: number | null) =>
 			display: block;
 			min-width: 0;
 		}
-		.dzien__glowna {
+		.dzien__para {
 			font-size: 1.25rem;
 		}
 		.dzien__widelki {
 			font-size: 0.95rem;
 		}
-		.dzien__drobne {
-			font-size: 0.66rem;
-		}
+		.dzien__drobne,
 		.dzien__opad {
-			display: block;
-		}
-		.dzien__opad::before {
-			content: none;
-		}
-		.tydzien {
-			grid-template-columns: minmax(0, 1fr);
-		}
-		.tydzien__werdykt {
-			justify-self: start;
-			text-align: left;
+			font-size: 0.66rem;
 		}
 	}
 </style>

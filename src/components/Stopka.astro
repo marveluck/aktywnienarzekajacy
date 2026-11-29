@@ -32,12 +32,11 @@ const rok = new Date().getFullYear();
 				{POGODA_WLACZONA && <li><a href="/pogoda/">Pogoda</a></li>}
 				<li><a href="https://x.com/narzekajacy" rel="me">X: @narzekajacy</a></li>
 				<li><a href="/rss.xml">RSS</a></li>
-				<li><a href="/polityka-prywatnosci/">Polityka prywatności</a></li>
 			</ul>
 		</nav>
 	</div>
 	<div class="szeroki stopka__dol">
-		<p>© {rok} · pisze {AUTOR}</p>
+		<p>© {rok} · pisze {AUTOR} · <a href="/polityka-prywatnosci/">Polityka prywatności</a></p>
 		<p>Źródła pod każdym tekstem. Opinie podpisane jako opinie.</p>
 	</div>
 </footer>
@@ -112,6 +111,13 @@ const rok = new Date().getFullYear();
 	}
 	.stopka__dol p {
 		margin: 0;
+	}
+	.stopka__dol a {
+		color: inherit;
+		text-decoration-color: color-mix(in srgb, var(--stopka-cichy) 50%, transparent);
+	}
+	.stopka__dol a:hover {
+		color: var(--stopka-tusz);
 	}
 	@media (max-width: 720px) {
 		.stopka__gora {
