@@ -1,9 +1,12 @@
 // Gotowy post na X dla wpisu: tekst i link, który otwiera okno X z wypełnioną treścią.
-// Niczego sam nie wysyła, nie używa kluczy ani API.
-// Użycie: node narzedzia/post-na-x.mjs <adres-wpisu> ["własny tekst posta"]
+// Niczego sam nie wysyła, nie używa kluczy ani API. Z `--otworz` otwiera to okno w Google Chrome (macOS).
+// Użycie: node narzedzia/post-na-x.mjs <adres-wpisu> ["własny tekst posta"] [--otworz]
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-const [slug, wlasny] = process.argv.slice(2);
+const argumenty = process.argv.slice(2);
+const otworz = argumenty.includes('--otworz');
+const [slug, wlasny] = argumenty.filter((a) => a !== '--otworz');
 if (!slug) {
 	console.error('Podaj adres wpisu: node narzedzia/post-na-x.mjs <adres-wpisu> ["tekst"]');
 	process.exit(1);
@@ -35,7 +38,9 @@ if (dlugosc(tekst) > LIMIT) {
 }
 
 const adres = `https://aktywnienarzekajacy.pl/wpisy/${slug}/`;
-const okno = `https://x.com/intent/post?${new URLSearchParams({ text: tekst, url: adres })}`;
+const okno = `https://x.com/intent/post?${new URLSearchParams({ text: tekst, url: adres })}`.replaceAll('+', '%20');
+const szkic = pole('szkic') === 'true';
 
-if (pole('szkic') === 'true') console.log('UWAGA: to jeszcze szkic, link nie działa na stronie.\n');
-console.log(`${tekst}\n\n${adres}\n\nOtwórz i wyślij:\n${okno.replaceAll('+', '%20')}`);
+if (szkic) console.log('UWAGA: to jeszcze szkic, link nie działa na stronie.\n');
+console.log(`${tekst}\n\n${adres}\n\nOtwórz i wyślij:\n${okno}`);
+if (otworz && !szkic) execFileSync('open', ['-a', 'Google Chrome', okno]);
