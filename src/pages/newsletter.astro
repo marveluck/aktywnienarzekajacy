@@ -4,7 +4,7 @@ import Baza from '../layouts/Baza.astro';
 import MapaInteresow from '../components/MapaInteresow.astro';
 import { NEWSLETTER } from '../ustawienia';
 
-const opis = 'Newsletter aktywnie narzekającego: nowe wpisy z mapą interesów prosto na e-mail. Bez algorytmu po drodze. Wypiszesz się jednym kliknięciem.';
+const opis = 'Newsletter aktywnie narzekającego. Nowe wpisy z mapą interesów prosto na e-mail, bez algorytmu po drodze. Wypiszesz się jednym kliknięciem.';
 
 // Ten sam znak co pod każdym wpisem, tylko o samym newsletterze.
 const interesy = [
@@ -27,38 +27,66 @@ const interesy = [
 ---
 
 <Baza tytul="Newsletter" opis={opis}>
-	<article class="waski strona">
+	<article class="szeroki strona">
 		<header class="strona__glowa">
 			<p class="kicker">Newsletter</p>
 			<h1>Każdy ma jakiś interes. Mój jest taki, żebyś wrócił.</h1>
-		</header>
-		<div class="tresc">
-			<p>
-				Algorytmy pokazują Ci to, co je oburza najbardziej. Ja wolę wysłać Ci nowy wpis prosto do skrzynki: co się stało,
-				co mówi każda strona, kto na czym zyskuje i skąd to wiem. Bez pośrednika, który wybiera za Ciebie.
+			<p class="strona__lead">
+				Algorytmy pokazują Ci to, co najbardziej je oburza. Ja wolę wysłać Ci nowy wpis prosto do skrzynki, bez
+				pośrednika, który wybiera za Ciebie.
 			</p>
-			<p>A że uczciwość zaczyna się od siebie, oto mapa interesów samego newslettera.</p>
+		</header>
+
+		<div class="uklad">
+			<div class="tresc uklad__tekst">
+				<h2>Co trafi do Twojej skrzynki</h2>
+				<p>
+					Dostaniesz nowe wpisy z tej strony, te same, które czytasz tutaj. W każdym piszę, co się stało, co mówi
+					każda strona sprawy, kto na czym zyskuje i skąd to wiem. Pod każdym jest lista źródeł, więc możesz
+					sprawdzić mnie tak samo, jak ja sprawdzam innych.
+				</p>
+				<p>
+					Nie obiecuję stałego rytmu. Piszę wtedy, gdy mam coś sprawdzonego, a nie wtedy, gdy wypada coś wysłać.
+				</p>
+
+				<h2>Czego nie dostaniesz</h2>
+				<p>
+					Nie wyślę Ci ofert ani wiadomości od innych firm. Twojego adresu nie sprzedaję i nikomu go nie oddaję.
+					Jedynym wyjątkiem jest MailerLite, który technicznie wysyła pocztę.
+				</p>
+
+				<h2>Jak się wypisać</h2>
+				<p>
+					W każdej wiadomości jest link do wypisania. Wystarczy jedno kliknięcie, a Twój adres przestaje dostawać
+					pocztę ode mnie.
+				</p>
+			</div>
+
+			<aside class="uklad__formularz">
+				<form class="zapis" action={NEWSLETTER.adres || undefined} method="post" target="_blank">
+					<h2 class="zapis__tytul">Zapisz się</h2>
+					<label for="email">Adres, na który mam pisać</label>
+					<input id="email" type="email" name="fields[email]" autocomplete="email" required />
+					<label class="zapis__zgoda">
+						<input type="checkbox" required />
+						<span>
+							Chcę dostawać newsletter aktywnienarzekajacy.pl na podany adres. Wiem, że mogę się wypisać w każdej
+							chwili. Więcej piszę w <a href="/polityka-prywatnosci/">polityce prywatności</a>.
+						</span>
+					</label>
+					<input type="hidden" name="ml-submit" value="1" />
+					<input type="hidden" name="anticsrf" value="true" />
+					<button type="submit" disabled={!NEWSLETTER.adres}>Zapisuję się</button>
+					<p class="wynik" role="status"></p>
+					<p class="uwaga">
+						Po wysłaniu dostaniesz e-mail z prośbą o potwierdzenie. Dopiero kliknięcie w link zapisuje Cię na listę.
+					</p>
+				</form>
+			</aside>
 		</div>
+
+		<p class="przejscie">A że uczciwość zaczyna się od siebie, poniżej jest mapa interesów samego newslettera.</p>
 		<MapaInteresow interesy={interesy} tytul="Kto zyskuje na tym newsletterze" srodekTekst="Ty zostawiasz adres. Ja odpowiadam za to, co do Ciebie trafi." id="mapa-newslettera" />
-		<form class="zapis" action={NEWSLETTER.adres || undefined} method="post" target="_blank">
-			<label for="email">Adres, na który mam pisać</label>
-			<input id="email" type="email" name="fields[email]" autocomplete="email" required />
-			<label class="zapis__zgoda">
-				<input type="checkbox" required />
-				<span>
-					Chcę dostawać newsletter aktywnienarzekajacy.pl na podany adres. Wiem, że mogę się wypisać w każdej chwili.
-					Szczegóły w <a href="/polityka-prywatnosci/">polityce prywatności</a>.
-				</span>
-			</label>
-			<input type="hidden" name="ml-submit" value="1" />
-			<input type="hidden" name="anticsrf" value="true" />
-			<button type="submit" disabled={!NEWSLETTER.adres}>Zapisuję się</button>
-		</form>
-		<p class="wynik" role="status"></p>
-		<p class="uwaga">
-			Po wysłaniu dostaniesz e-mail z prośbą o potwierdzenie. Dopiero kliknięcie w link zapisuje Cię na listę. Link do
-			wypisania jest w każdej wiadomości. Adresu nie sprzedaję i nikomu nie oddaję poza MailerLite, który wysyła pocztę.
-		</p>
 	</article>
 </Baza>
 
@@ -99,28 +127,70 @@ const interesy = [
 <style>
 	.strona {
 		padding-top: 2.75rem;
+		padding-bottom: 3rem;
 	}
 	.strona__glowa {
-		margin-bottom: 2.25rem;
-		padding-bottom: 1rem;
-		border-bottom: 1px solid var(--kreska-mocna);
+		max-width: 52rem;
+		margin-bottom: 2.5rem;
 	}
 	.strona h1 {
-		margin: 0.6rem 0 0;
-		font-size: clamp(2rem, 5.5vw, 3rem);
+		margin: 0.6rem 0 1rem;
+		font-size: clamp(2.4rem, 6.5vw, 4rem);
 		font-weight: 800;
 		line-height: 1.02;
 		letter-spacing: -0.025em;
 	}
+	.strona__lead {
+		margin: 0;
+		font-size: 1.3rem;
+		line-height: 1.45;
+		color: var(--tusz-cichy);
+	}
+	.uklad {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 22rem;
+		gap: 3rem;
+		align-items: start;
+		padding-top: 2rem;
+		border-top: 1px solid var(--kreska-mocna);
+	}
+	.uklad__tekst {
+		max-width: 41rem;
+	}
+	.uklad__tekst h2 {
+		margin: 2rem 0 0.6rem;
+		font-family: var(--font-sans);
+		font-size: 1rem;
+		font-weight: 800;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+	}
+	.uklad__tekst h2:first-child {
+		margin-top: 0;
+	}
+	.uklad__formularz {
+		position: sticky;
+		top: 1.5rem;
+	}
+	.przejscie {
+		margin: 3.5rem 0 0;
+		font-size: 1.1rem;
+		font-style: italic;
+		color: var(--tusz-cichy);
+	}
 	.zapis {
 		display: grid;
 		gap: 0.75rem;
-		margin-top: 2.25rem;
 		padding: 1.5rem;
 		border: 2px solid var(--tusz);
 		box-shadow: 6px 6px 0 var(--akcent-tlo);
 		font-family: var(--font-sans);
 		font-size: 0.95rem;
+	}
+	.zapis__tytul {
+		margin: 0 0 0.25rem;
+		font-size: 1.4rem;
+		font-weight: 800;
 	}
 	.zapis input[type='email'] {
 		padding: 0.7rem 0.8rem;
@@ -150,17 +220,26 @@ const interesy = [
 		cursor: not-allowed;
 	}
 	.wynik {
-		margin: 1rem 0 0;
-		font-family: var(--font-sans);
+		margin: 0;
 		font-weight: 700;
 	}
 	.wynik:empty {
 		display: none;
 	}
 	.uwaga {
-		margin-top: 1.25rem;
-		font-family: var(--font-sans);
+		margin: 0;
 		font-size: 0.85rem;
+		line-height: 1.45;
 		color: var(--tusz-cichy);
+	}
+	@media (max-width: 860px) {
+		.uklad {
+			grid-template-columns: 1fr;
+			gap: 2rem;
+		}
+		.uklad__formularz {
+			position: static;
+			order: -1;
+		}
 	}
 </style>

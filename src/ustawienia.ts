@@ -1,7 +1,7 @@
 // Ustawienia strony. Tu zmieniasz nazwę, hasło i zakładki.
 
 export const NAZWA = 'aktywnie narzekający';
-export const HASLO = 'Każdy ma jakiś interes. Sprawdzam, czyj.';
+export const HASLO = 'Każdy ma jakiś interes. Sprawdzam, kto ma jaki.';
 export const OPIS =
 	'Komentarz o polityce, wydarzeniach, AI, kulturze i sporcie. Kilka stron każdej sprawy, kto na czym zyskuje i źródła pod każdym tekstem.';
 export const AUTOR = 'Mateusz';
