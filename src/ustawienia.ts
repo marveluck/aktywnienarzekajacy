@@ -136,3 +136,7 @@ export const REKLAMY: {
 export const POGODA_WLACZONA = !REKLAMY.wlaczone;
 
 export type MiejsceReklamy = 'bok' | 'poziom' | 'w-tekscie';
+
+// Newsletter (MailerLite, bez ich skryptów). `adres` to wartość `action` z kodu HTML formularza w panelu
+// MailerLite. Dopóki jest pusty, przycisk na /newsletter/ jest wyłączony.
+export const NEWSLETTER = { adres: 'https://assets.mailerlite.com/jsonp/2832979/forms/205780510098589107/subscribe' };

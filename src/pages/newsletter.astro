@@ -1,0 +1,166 @@
+---
+// Zapis do newslettera. Zwykły formularz HTML wysyłany do MailerLite, bez skryptów firm trzecich.
+import Baza from '../layouts/Baza.astro';
+import MapaInteresow from '../components/MapaInteresow.astro';
+import { NEWSLETTER } from '../ustawienia';
+
+const opis = 'Newsletter aktywnie narzekającego: nowe wpisy z mapą interesów prosto na e-mail. Bez algorytmu po drodze. Wypiszesz się jednym kliknięciem.';
+
+// Ten sam znak co pod każdym wpisem, tylko o samym newsletterze.
+const interesy = [
+	{
+		kto: 'Ty',
+		mowi: 'Nie chcę kolejnego spamu w skrzynce.',
+		zyskuje: 'Nowe wpisy bez szukania i bez algorytmu, który decyduje, co zobaczysz. Wypisujesz się jednym kliknięciem.',
+	},
+	{
+		kto: 'Ja, autor',
+		mowi: 'Piszę dla czytelników, nie dla zasięgów.',
+		zyskuje: 'Czytelników, do których trafiam bez pośrednictwa platform. Lista adresów to jedyne, czego portal mi nie zabierze.',
+	},
+	{
+		kto: 'MailerLite',
+		mowi: 'Dostarczamy pocztę.',
+		zyskuje: 'Klienta. Dziś na darmowym planie, więc liczy, że kiedyś zapłacę. Widzi, kto otworzył wiadomość i w co kliknął.',
+	},
+];
+---
+
+<Baza tytul="Newsletter" opis={opis}>
+	<article class="waski strona">
+		<header class="strona__glowa">
+			<p class="kicker">Newsletter</p>
+			<h1>Każdy ma jakiś interes. Mój jest taki, żebyś wrócił.</h1>
+		</header>
+		<div class="tresc">
+			<p>
+				Algorytmy pokazują Ci to, co je oburza najbardziej. Ja wolę wysłać Ci nowy wpis prosto do skrzynki: co się stało,
+				co mówi każda strona, kto na czym zyskuje i skąd to wiem. Bez pośrednika, który wybiera za Ciebie.
+			</p>
+			<p>A że uczciwość zaczyna się od siebie, oto mapa interesów samego newslettera.</p>
+		</div>
+		<MapaInteresow interesy={interesy} tytul="Kto zyskuje na tym newsletterze" srodekTekst="Ty zostawiasz adres. Ja odpowiadam za to, co do Ciebie trafi." id="mapa-newslettera" />
+		<form class="zapis" action={NEWSLETTER.adres || undefined} method="post" target="_blank">
+			<label for="email">Adres, na który mam pisać</label>
+			<input id="email" type="email" name="fields[email]" autocomplete="email" required />
+			<label class="zapis__zgoda">
+				<input type="checkbox" required />
+				<span>
+					Chcę dostawać newsletter aktywnienarzekajacy.pl na podany adres. Wiem, że mogę się wypisać w każdej chwili.
+					Szczegóły w <a href="/polityka-prywatnosci/">polityce prywatności</a>.
+				</span>
+			</label>
+			<input type="hidden" name="ml-submit" value="1" />
+			<input type="hidden" name="anticsrf" value="true" />
+			<button type="submit" disabled={!NEWSLETTER.adres}>Zapisuję się</button>
+		</form>
+		<p class="wynik" role="status"></p>
+		<p class="uwaga">
+			Po wysłaniu dostaniesz e-mail z prośbą o potwierdzenie. Dopiero kliknięcie w link zapisuje Cię na listę. Link do
+			wypisania jest w każdej wiadomości. Adresu nie sprzedaję i nikomu nie oddaję poza MailerLite, który wysyła pocztę.
+		</p>
+	</article>
+</Baza>
+
+<script>
+	// Własny skrypt: wysyła formularz bez opuszczania strony i pokazuje odpowiedź po polsku.
+	// Bez JavaScriptu formularz i tak działa (MailerLite otwiera wtedy swoją odpowiedź w nowej karcie).
+	const formularz = document.querySelector<HTMLFormElement>('form.zapis');
+	const wynik = document.querySelector<HTMLElement>('.wynik');
+
+	formularz?.addEventListener('submit', async (e) => {
+		e.preventDefault();
+		if (!wynik) return;
+		const przycisk = formularz.querySelector('button')!;
+		przycisk.disabled = true;
+		wynik.textContent = 'Wysyłam…';
+		try {
+			const odpowiedz = await fetch(formularz.action, {
+				method: 'POST',
+				body: new URLSearchParams(new FormData(formularz) as unknown as Record<string, string>),
+				credentials: 'omit',
+			});
+			const dane = await odpowiedz.json();
+			if (dane.success) {
+				wynik.textContent = 'Sprawdź skrzynkę i kliknij link potwierdzający. Jeśli go nie widzisz, zajrzyj do spamu.';
+				formularz.reset();
+			} else {
+				wynik.textContent = dane.errors?.fields?.email
+					? 'Ten adres wygląda na błędny. Sprawdź go i spróbuj jeszcze raz.'
+					: 'Nie udało się zapisać. Spróbuj za chwilę albo napisz na kontakt@aktywnienarzekajacy.pl.';
+			}
+		} catch {
+			wynik.textContent = 'Nie udało się połączyć. Spróbuj za chwilę albo napisz na kontakt@aktywnienarzekajacy.pl.';
+		}
+		przycisk.disabled = false;
+	});
+</script>
+
+<style>
+	.strona {
+		padding-top: 2.75rem;
+	}
+	.strona__glowa {
+		margin-bottom: 2.25rem;
+		padding-bottom: 1rem;
+		border-bottom: 1px solid var(--kreska-mocna);
+	}
+	.strona h1 {
+		margin: 0.6rem 0 0;
+		font-size: clamp(2rem, 5.5vw, 3rem);
+		font-weight: 800;
+		line-height: 1.02;
+		letter-spacing: -0.025em;
+	}
+	.zapis {
+		display: grid;
+		gap: 0.75rem;
+		margin-top: 2.25rem;
+		padding: 1.5rem;
+		border: 2px solid var(--tusz);
+		box-shadow: 6px 6px 0 var(--akcent-tlo);
+		font-family: var(--font-sans);
+		font-size: 0.95rem;
+	}
+	.zapis input[type='email'] {
+		padding: 0.7rem 0.8rem;
+		font: inherit;
+		color: var(--tusz);
+		background: transparent;
+		border: 1px solid var(--kreska-mocna);
+	}
+	.zapis__zgoda {
+		display: flex;
+		gap: 0.6rem;
+		align-items: flex-start;
+		line-height: 1.45;
+	}
+	.zapis button {
+		justify-self: start;
+		padding: 0.7rem 1.4rem;
+		font: inherit;
+		font-weight: 700;
+		color: var(--tusz);
+		background: transparent;
+		border: 2px solid var(--tusz);
+		cursor: pointer;
+	}
+	.zapis button:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+	.wynik {
+		margin: 1rem 0 0;
+		font-family: var(--font-sans);
+		font-weight: 700;
+	}
+	.wynik:empty {
+		display: none;
+	}
+	.uwaga {
+		margin-top: 1.25rem;
+		font-family: var(--font-sans);
+		font-size: 0.85rem;
+		color: var(--tusz-cichy);
+	}
+</style>
