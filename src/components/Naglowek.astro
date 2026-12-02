@@ -168,6 +168,8 @@ const formatDaty: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric'
 	.naglowek--duzy .znak__narzekajacy {
 		font-size: clamp(3.3rem, 14.5vw, 8.6rem);
 		line-height: 0.92;
+		/* Ogonek w „Ą” schodzi pod linię liter i bez tego wchodzi na hasło. W em, żeby rósł z winietą. */
+		padding-bottom: 0.16em;
 	}
 	.winieta__tytul {
 		margin: 0;
