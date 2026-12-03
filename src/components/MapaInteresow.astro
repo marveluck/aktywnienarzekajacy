@@ -1,11 +1,15 @@
 ---
 // Mapa interesów: znak rozpoznawczy strony. Strony sprawy (A, B, C…) i linie, które zbiegają się w „środku”.
 // Wariant „pelna” stoi pod tytułem wpisu, „mini” na listach wpisów.
+import { adresGracza, doIndeksu, graczeStrony, pobierzGraczy, slugGracza } from '../lib/gracze';
 import { odmiana, type Wpis } from '../lib/wpisy';
 
 interface Props {
-	interesy: Wpis['data']['interesy'];
+	// Pogoda ma mapę bez graczy, stąd `gracze` opcjonalne.
+	interesy: (Omit<Wpis['data']['interesy'][number], 'gracze'> & { gracze?: string[] })[];
 	wariant?: 'pelna' | 'mini';
+	/** Mini-mapa: litera tej strony jest wypełniona (na stronie gracza). */
+	wyroznij?: number;
 	tytul?: string;
 	srodekHref?: string;
 	srodekTekst?: string;
@@ -19,11 +23,22 @@ const {
 	srodekHref,
 	srodekTekst = srodekHref ? 'Gdzie leży środek ↓' : 'Prawda zwykle leży gdzieś pośrodku',
 	id = 'mapa',
+	wyroznij,
 } = Astro.props;
 
 const LITERY = 'ABCDEFGHIJ';
 const n = interesy.length;
 const x = (i: number) => ((i + 0.5) / n) * 100;
+
+// Linki do stron graczy tylko w pełnej mapie i tylko do graczy, którzy mają też inne wpisy
+// (strona gracza z jednym wpisem pokazałaby czytelnikowi tylko ten sam tekst).
+const gracze = wariant === 'pelna' && interesy.some((s) => s.gracze?.length) ? await pobierzGraczy() : [];
+const poAdresie = new Map(gracze.map((g) => [g.slug, g]));
+const linkiGraczy = interesy.map((s) =>
+	graczeStrony(s)
+		.map((nazwa) => poAdresie.get(slugGracza(nazwa)))
+		.filter((g) => g !== undefined && doIndeksu(g)),
+);
 ---
 
 {
@@ -54,6 +69,19 @@ const x = (i: number) => ((i + 0.5) / n) * 100;
 							<span class="strona-sprawy__etykieta strona-sprawy__etykieta--zysk">Zyskuje</span>
 							<span>{s.zyskuje}</span>
 						</p>
+						{linkiGraczy[i].length > 0 && (
+							<p class="strona-sprawy__wiersz strona-sprawy__gracze">
+								<span class="strona-sprawy__etykieta">Inne sprawy</span>
+								<span>
+									{linkiGraczy[i].map((g, j) => (
+										<>
+											{j > 0 && ' · '}
+											<a href={adresGracza(g.slug)}>{g.nazwa}</a>
+										</>
+									))}
+								</span>
+							</p>
+						)}
 					</li>
 				))}
 			</ol>
@@ -79,7 +107,7 @@ const x = (i: number) => ((i + 0.5) / n) * 100;
 		<p class="mini-mapa">
 			<span class="mini-mapa__litery" aria-hidden="true">
 				{interesy.map((_, i) => (
-					<span class="litera">{LITERY[i]}</span>
+					<span class:list={['litera', { 'litera--pelna': i === wyroznij }]}>{LITERY[i]}</span>
 				))}
 			</span>
 			<span class="mini-mapa__kto">
@@ -171,6 +199,20 @@ const x = (i: number) => ((i + 0.5) / n) * 100;
 		color: var(--tusz-cichy);
 	}
 	.strona-sprawy__etykieta--zysk {
+		color: var(--akcent);
+	}
+	.strona-sprawy__gracze {
+		font-family: var(--font-sans);
+		font-size: 0.85rem;
+		font-weight: 600;
+	}
+	.strona-sprawy__gracze a {
+		color: var(--tusz);
+		text-decoration-color: var(--akcent-tlo);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.18em;
+	}
+	.strona-sprawy__gracze a:hover {
 		color: var(--akcent);
 	}
 	:global([data-theme='bialy']) .strona-sprawy__etykieta--zysk {
@@ -273,6 +315,12 @@ const x = (i: number) => ((i + 0.5) / n) * 100;
 	}
 	.mini-mapa__litery .litera + .litera {
 		margin-left: -0.35rem;
+	}
+	.mini-mapa__litery .litera--pelna {
+		position: relative;
+		z-index: 1;
+		background: var(--tusz);
+		color: var(--tlo);
 	}
 	.mini-mapa__kto {
 		overflow: hidden;

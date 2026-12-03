@@ -17,18 +17,23 @@ w_skrocie:
   - "21 października 2025 roku do Sądu Okręgowego w Warszawie trafił nieprawomocny akt oskarżenia wobec posła PiS Michała Wosia w osobnej sprawie Funduszu Sprawiedliwości (25 mln zł)."
 interesy:
   - kto: "Rządzący (Donald Tusk, Waldemar Żurek, koalicja)"
+    gracze: ["Donald Tusk", "Waldemar Żurek"]
     mowi: "Tusk: „Polską przez lata rządziła zorganizowana grupa przestępcza”. Żurek: Pegasus został „nabyty w sposób nielegalny”."
     zyskuje: "Może zyskać spójną opowieść o rozliczeniu i argument w sporze o Trybunał Konstytucyjny, ale tylko wtedy, gdy zarzuty i wnioski zamienią się w akty oskarżenia."
   - kto: "Opozycja i zwolennicy służb (PiS, Zbigniew Ziobro, Michał Woś, Bogdan Święczkowski)"
+    gracze: ["PiS", "Zbigniew Ziobro", "Michał Woś", "Bogdan Święczkowski"]
     mowi: "To polityczna nagonka i „klęska prokuratury Tuska”. Komisja jest według zwolenników PiS nielegalna, bo uchwałę o jej powołaniu uznał za niezgodną z konstytucją Trybunał Konstytucyjny."
     zyskuje: "Może zyskać wizerunek ofiary politycznych rozliczeń, mobilizację wyborców i w sądzie argument o wadliwości procedur, jeśli skład TK albo komisji zostanie podważony."
   - kto: "Poszkodowani (m.in. Roman Giertych, Krzysztof Brejza, Jacek Karnowski)"
+    gracze: ["Roman Giertych", "Krzysztof Brejza", "Jacek Karnowski"]
     mowi: "Według OKO.press obietnica informowania osób inwigilowanych nie została spełniona. Własnych oświadczeń poszkodowanych z ostatnich dni nie mam."
     zyskuje: "Może zyskać rehabilitację i możliwość dochodzenia odszkodowań. Pozwów przeciw państwu o Pegasusa nie potwierdziłem."
   - kto: "Służby i ich byli szefowie (CBA, ABW, SKW)"
+    gracze: ["CBA", "ABW", "SKW"]
     mowi: "Według komunikatów prokuratury nie przyznają się do zarzutów, a były szef CBA odmówił wyjaśnień. Szerszej linii obrony w otwartych źródłach nie znalazłem."
     zyskuje: "Może zyskać kwalifikację sprawy jako błędu proceduralnego (akredytacja), a nie przestępstwa. Zarzut niedopełnienia obowiązków grozi do 3 lat."
   - kto: "Organizacje pozarządowe i RPO (Panoptykon, Rzecznik Praw Obywatelskich)"
+    gracze: ["Panoptykon", "Rzecznik Praw Obywatelskich"]
     mowi: "Chcą ograniczenia i kontroli spyware. RPO: „wykorzystywanie tego typu oprogramowania nie powinno mieć miejsca”. Panoptykon według OKO.press chce jego legalizacji z ostrymi limitami."
     zyskuje: "Może zyskać wpływ na kształt ustaw o kontroli operacyjnej. Ich żądania nie zależą od tego, kto rządzi."
 zrodla:

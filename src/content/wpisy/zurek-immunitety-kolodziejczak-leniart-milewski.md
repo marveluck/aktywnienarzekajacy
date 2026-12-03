@@ -18,18 +18,23 @@ okladka_licencja: "CC BY 4.0"
 okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=198932281"
 interesy:
   - kto: "Prokuratura Krajowa i prokurator generalny Waldemar Żurek"
+    gracze: ["Prokuratura Krajowa", "Waldemar Żurek"]
     mowi: "Posłów chroni immunitet, a czyny z wniosków nie mają związku z mandatem. Gdy Sejm się zgodzi, prokuratorzy „podejmą czynności”."
     zyskuje: "Może zyskać postęp w głośnym śledztwie i obraz prokuratury, która nie patrzy na klub, bo na liście jest poseł wybrany z list KO i dwoje posłów PiS."
   - kto: "Michał Kołodziejczak (wybrany z list KO, zawieszony w prawach członka klubu)"
+    gracze: ["Michał Kołodziejczak"]
     mowi: "W 2025 roku: „Nie kupowałem żadnego dyplomu”. Według WP zapowiedział szefowi klubu, że zrzeknie się immunitetu."
     zyskuje: "Może zyskać obraz polityka, który nie chowa się za immunitetem, jeśli naprawdę złoży oświadczenie u marszałka. Wizerunkowo traci niezależnie od wyniku."
   - kto: "Ewa Leniart (PiS)"
+    gracze: ["Ewa Leniart"]
     mowi: "Odrzuca w całości to, co zarzuca jej prokuratura: „Trudno nie widzieć ich politycznego kontekstu”. Bezpodstawność zarzutów chce wykazać przed sądem."
     zyskuje: "Może zyskać rolę posłanki atakowanej przez władzę i argument o politycznej prokuraturze."
   - kto: "Daniel Milewski (PiS)"
+    gracze: ["Daniel Milewski"]
     mowi: "„Żaden z zarzutów nie jest prawdziwy”. Dyplomu nie ma, a Żurek „stara się ugotować trzy zupy w jednym garnku”."
     zyskuje: "Może zyskać mównicę na komisji regulaminowej i argument, że prokuratura zebrała różne wątki pod jednym szyldem."
   - kto: "Klub KO"
+    gracze: ["KO"]
     mowi: "Zagłosuje za uchyleniem immunitetu Kołodziejczakowi, który jest zawieszony w prawach członka klubu."
     zyskuje: "Może zyskać dowód, że nie broni swoich, przy niewielkim koszcie, bo chodzi o zawieszonego posła i byłego wiceministra."
 zrodla:

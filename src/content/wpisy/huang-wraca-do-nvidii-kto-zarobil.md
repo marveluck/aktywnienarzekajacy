@@ -18,15 +18,19 @@ okladka_licencja: "CC BY 2.0"
 okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=148923909"
 interesy:
   - kto: "Jensen Huang"
+    gracze: ["Jensen Huang"]
     mowi: "Wraca „z największą pokorą i ponownym zaangażowaniem” i w pełni popiera dochodzenie rady."
     zyskuje: "Może zyskać z powrotem firmę i mocniejszą pozycję przed przesłuchaniami w Kongresie, a jako akcjonariusz część utraconej wartości akcji."
   - kto: "Rada Nvidii (przewodniczący Harvey C. Jones)"
+    gracze: ["Nvidia"]
     mowi: "Huang to właściwa osoba do kierowania Nvidią, a po opinii z wysokich szczebli rządu USA rada jest pewna, że jego powrót nie zagraża bezpieczeństwu narodowemu."
     zyskuje: "Może zyskać koniec spadków kursu i szefa w firmie, która według Semafora (za AI Weekly) nie miała planu sukcesji."
   - kto: "Donald Trump i Biały Dom"
+    gracze: ["Donald Trump"]
     mowi: "„I made the deal”: prezydent mówi, że przekonał radę, a Huang nie zrobił nic złego."
     zyskuje: "Może zyskać zasługę za odbicie giełdy. Według Washington Post (za Reutersem, który nie zdołał od razu tego zweryfikować) na koniec sierpnia miał akcje Nvidii warte 13–62 mln USD, transakcji z listopada jeszcze nie znamy."
   - kto: "Krytycy w Kongresie (m.in. Elizabeth Warren i Chuck Schumer)"
+    gracze: ["Elizabeth Warren", "Chuck Schumer"]
     mowi: "Decyzja jest lekkomyślna, a Huang i Nvidia wciąż są winni Kongresowi odpowiedzi."
     zyskuje: "Może zyskać argument za ustawami o kontroli eksportu i za śledztwami, gdy od stycznia Demokraci przejmą obie izby Kongresu."
 zrodla:

@@ -17,15 +17,19 @@ okladka_licencja: "CC BY 4.0"
 okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=152299467"
 interesy:
   - kto: "Rozwój Plus i Mateusz Morawiecki"
+    gracze: ["Rozwój Plus", "Mateusz Morawiecki"]
     mowi: "Dość duopolu. Rząd zaostrza konflikt i nie radzi sobie z gospodarką."
     zyskuje: "Może zyskać rolę głównego głosu opozycji i czas antenowy, nawet przegrywając głosowanie."
   - kto: "PiS"
+    gracze: ["PiS"]
     mowi: "Głosował za wnioskiem, choć to nie był jego wniosek."
     zyskuje: "Może zyskać obraz zjednoczonej opozycji. Może też stracić, jeśli Rozwój Plus odbiera mu wyborców."
   - kto: "Donald Tusk i KO"
+    gracze: ["Donald Tusk", "KO"]
     mowi: "Wniosek to chucpa i stand-up, a nie poważna polityka."
     zyskuje: "Może zyskać pokaz siły koalicji i rywala, którego łatwo ośmieszyć."
   - kto: "PSL i Polska 2050"
+    gracze: ["PSL", "Polska 2050"]
     mowi: "Głosowały przeciw, mimo apelu Morawieckiego skierowanego wprost do nich."
     zyskuje: "Mogą zyskać stabilność w koalicji. Ryzykują zarzut, że są tylko dodatkiem do Tuska."
 zrodla:

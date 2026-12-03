@@ -18,18 +18,23 @@ okladka_licencja: "CC BY 3.0 PL"
 okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=148747485"
 interesy:
   - kto: "Prezydent Karol Nawrocki i jego Kancelaria"
+    gracze: ["Karol Nawrocki"]
     mowi: "Decyzja należy do prezydenta i nie ma dla niej terminu (Bogucki). Według money.pl zwłokę oficjalnie tłumaczono nadmiarem obowiązków, a Bogucki wiązał ją ze sporem o Trybunał Konstytucyjny."
     zyskuje: "Może zyskać obraz prezydenta, który sam wyznacza tempo nominacji, a nie podpisuje ich od ręki na wniosek premiera. Ryzykuje obraz Pałacu, który mówi dwoma głosami."
   - kto: "Rząd Donalda Tuska"
+    gracze: ["Donald Tusk"]
     mowi: "Prezydent nie ma dowolności przy nominacjach. Niewykonanie tego obowiązku to łamanie Konstytucji, a zwłoka wynika z małostkowości."
     zyskuje: "Może zyskać argument, że to Pałac opóźnia sprawy państwa, i to przed szczytem budżetowym UE 26 listopada."
   - kto: "Andrzej Domański"
+    gracze: ["Andrzej Domański"]
     mowi: "Nie wiedział o terminie nominacji przed wypowiedzią Boguckiego i wpisem Leśkiewicza."
     zyskuje: "Może zyskać tytuł wicepremiera przed negocjacjami budżetu UE i rozpoznawalność jako minister, którego publicznie krytykuje prezydent."
   - kto: "PiS"
+    gracze: ["PiS"]
     mowi: "Konstytucja nie wyznacza prezydentowi terminu na zmiany w rządzie."
     zyskuje: "Może zyskać to, że krytykę ministra finansów prowadzi prezydent, a nie partia opozycyjna."
   - kto: "Media relacjonujące spór"
+    gracze: ["Media"]
     mowi: "Piszą o sprzecznych komunikatach z Pałacu i pytają, czy zwłoka wynika z animozji."
     zyskuje: "Może zyskać na tym każda redakcja: miesiąc tekstów o konflikcie, w których nieoficjalny motyw przyciąga uwagę bardziej niż oficjalny."
 zrodla:

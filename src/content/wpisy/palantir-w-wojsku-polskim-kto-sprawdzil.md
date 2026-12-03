@@ -18,18 +18,23 @@ w_skrocie:
   - "27 listopada 2026 roku, przy podpisaniu umowy, MON zapewniał, że system sprawdziły służby, w tym Służba Kontrwywiadu Wojskowego (SKW) we współpracy ze służbami NATO (TVN24)."
 interesy:
   - kto: "MON (Władysław Kosiniak-Kamysz) i wojsko"
+    gracze: ["MON", "Władysław Kosiniak-Kamysz"]
     mowi: "Bez AI nie da się dziś budować wojska, a kluczowe serwery, informacje i klucze zostają w polskich rękach."
     zyskuje: "Może zyskać narzędzie, które przyspiesza analizę danych i decyzje dowódców, oraz polityczny sukces w postaci dużego zakupu dla armii."
   - kto: "Palantir (Alex Karp)"
+    gracze: ["Palantir", "Alex Karp"]
     mowi: "Maven to jedyny taki system sprawdzony w walce, a firma nie ma kluczy ani dostępu do danych klienta i nie może zdalnie wyłączyć systemu."
     zyskuje: "Może zyskać ok. 300 mln USD z pięcioletniej umowy i kolejne państwo NATO wśród klientów."
   - kto: "Ministerstwo Cyfryzacji (Krzysztof Gawkowski)"
+    gracze: ["Ministerstwo Cyfryzacji", "Krzysztof Gawkowski"]
     mowi: "„Rekomenduję sprawdzenie do dna, jak przechodzą dane”."
     zyskuje: "Może zyskać mocniejszy głos w ocenie systemów, które państwo kupuje, oraz pozycję resortu, który ostrzegał zawczasu."
   - kto: "Organizacje społeczne (m.in. Nasze Dane, Panoptykon, Akcja Demokracja, Inicjatywa Wschód)"
+    gracze: ["Panoptykon", "Nasze Dane", "Akcja Demokracja", "Inicjatywa Wschód"]
     mowi: "Same deklaracje nie wystarczą: najpierw niezależny i jawny audyt, potem podpis."
     zyskuje: "Może zyskać większy rozgłos i poparcie dla swoich postulatów o kontroli nad danymi i suwerenności cyfrowej."
   - kto: "Bartłomiej Pejo (Konfederacja), przewodniczący sejmowej Komisji Cyfryzacji"
+    gracze: ["Bartłomiej Pejo"]
     mowi: "Chce więcej informacji o współpracy MON z Palantirem: zapowiada interpelację i specjalne posiedzenie komisji."
     zyskuje: "Może zyskać widoczność jako poseł opozycji, który rozlicza rząd z dużej umowy."
 zrodla:

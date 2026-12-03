@@ -1,0 +1,225 @@
+---
+// Rejestr sprostowań: /sprostowania/. Wszystkie wpisy z polem `aktualizacja`, od najnowszej zmiany,
+// z opisem z pola `aktualizacja_opis`. Link prowadzi tu z dopisku „zaktualizowano” w każdym poprawionym wpisie.
+import Data from '../components/Data.astro';
+import Etykieta from '../components/Etykieta.astro';
+import Baza from '../layouts/Baza.astro';
+import { okruszki, SITE } from '../lib/seo';
+import { adresWpisu, odmiana, pobierzWpisy } from '../lib/wpisy';
+import { NAZWA } from '../ustawienia';
+
+const poprawione = (await pobierzWpisy())
+	.filter((w) => w.data.aktualizacja)
+	.sort((a, b) => b.data.aktualizacja!.valueOf() - a.data.aktualizacja!.valueOf());
+const opis = `Rejestr zmian w opublikowanych wpisach strony ${NAZWA}. Przy każdej poprawce data, wpis i opis tego, co się zmieniło.`;
+const dane = [
+	{
+		'@context': 'https://schema.org',
+		'@type': 'CollectionPage',
+		name: 'Sprostowania',
+		description: opis,
+		url: `${SITE}/sprostowania/`,
+		inLanguage: 'pl-PL',
+		isPartOf: { '@id': `${SITE}/#strona` },
+	},
+	okruszki([
+		{ nazwa: 'Strona główna', url: '/' },
+		{ nazwa: 'Sprostowania', url: '/sprostowania/' },
+	]),
+];
+---
+
+<Baza tytul="Sprostowania i aktualizacje wpisów" opis={opis} dane={dane}>
+	<header class="czolo">
+		<div class="szeroki">
+			<p class="czolo__wyzej">Jak poprawiam błędy</p>
+			<h1 class="czolo__nazwa">Sprostowania</h1>
+			<p class="czolo__opis">Każda zmiana w opublikowanym wpisie, z datą i opisem, od najnowszej.</p>
+			<p class="czolo__licznik">
+				{poprawione.length > 0 ? odmiana(poprawione.length, 'poprawiony wpis', 'poprawione wpisy', 'poprawionych wpisów') : 'Bez poprawek'}
+			</p>
+		</div>
+	</header>
+
+	<div class="szeroki uklad">
+		<section aria-label="Poprawione wpisy">
+			{
+				poprawione.length > 0 ? (
+					poprawione.map((w) => (
+						<article class="poprawka" id={w.id}>
+							<p class="poprawka__data">
+								<Data data={w.data.aktualizacja!} krotka />
+							</p>
+							<div class="poprawka__srodek">
+								<p class="meta">
+									<Etykieta slug={w.data.kategoria} />
+									<span>
+										opublikowano <Data data={w.data.data} krotka />
+									</span>
+									{w.data.szkic && <span class="szkic">szkic</span>}
+								</p>
+								<h2 class="poprawka__tytul">
+									<a href={adresWpisu(w)}>{w.data.tytul}</a>
+								</h2>
+								<p class:list={['poprawka__opis', { 'poprawka__opis--brak': !w.data.aktualizacja_opis }]}>
+									{w.data.aktualizacja_opis ?? 'Zmiana bez opisu.'}
+								</p>
+							</div>
+						</article>
+					))
+				) : (
+					<p class="pusto">Na razie żaden opublikowany wpis nie był poprawiany.</p>
+				)
+			}
+		</section>
+
+		<aside class="uklad__bok">
+			<h2 class="naglowek-sekcji">Jak to działa</h2>
+			<p>
+				Gdy poprawiam albo uzupełniam opublikowany wpis, przy jego dacie pojawia się dopisek „zaktualizowano”, a pod
+				nim krótki opis zmiany. Ten sam opis trafia tutaj.
+			</p>
+			<p>
+				Widzisz błąd? Napisz komentarz pod wpisem albo na <a href="mailto:kontakt@aktywnienarzekajacy.pl"
+					>kontakt@aktywnienarzekajacy.pl</a
+				>.
+			</p>
+		</aside>
+	</div>
+</Baza>
+
+<style>
+	.czolo {
+		padding-block: 2.5rem 2rem;
+		border-bottom: 6px solid var(--kreska-mocna);
+		background: var(--tlo-wnek);
+	}
+	.czolo__wyzej {
+		margin: 0;
+		font-family: var(--font-sans);
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--tusz-cichy);
+	}
+	.czolo__nazwa {
+		margin: 0.3rem 0 0.75rem;
+		font-family: var(--font-display), Impact, sans-serif;
+		font-size: clamp(2.8rem, 9vw, 6rem);
+		font-weight: 400;
+		line-height: 0.95;
+		letter-spacing: 0.01em;
+		text-transform: uppercase;
+	}
+	.czolo__opis {
+		max-width: 52ch;
+		margin: 0;
+		font-size: 1.2rem;
+		font-style: italic;
+		color: var(--tusz-cichy);
+	}
+	.czolo__licznik {
+		margin: 1rem 0 0;
+		font-family: var(--font-sans);
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--tusz-cichy);
+	}
+
+	.uklad {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 18rem;
+		gap: 3.5rem;
+		padding-top: 1rem;
+	}
+	.uklad__bok {
+		padding-top: 1.4rem;
+		font-size: 0.98rem;
+		line-height: 1.5;
+	}
+	.uklad__bok p {
+		margin: 0.6rem 0 0;
+	}
+	.uklad__bok a {
+		color: var(--tusz);
+		text-decoration-color: var(--akcent-tlo);
+		text-decoration-thickness: 2px;
+		overflow-wrap: anywhere;
+	}
+
+	.poprawka {
+		display: grid;
+		grid-template-columns: 6.5rem minmax(0, 1fr);
+		gap: 1.5rem;
+		padding-block: 1.4rem;
+		border-top: 1px solid var(--kreska);
+		scroll-margin-top: 1rem;
+	}
+	.poprawka:first-child {
+		border-top: 0;
+	}
+	.poprawka:target {
+		background: var(--tlo-wnek);
+		box-shadow: -0.75rem 0 0 var(--tlo-wnek), 0.75rem 0 0 var(--tlo-wnek);
+	}
+	.poprawka__data {
+		margin: 0.15rem 0 0;
+		font-family: var(--font-sans);
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--tusz-cichy);
+	}
+	.poprawka__srodek {
+		display: grid;
+		gap: 0.5rem;
+		min-width: 0;
+	}
+	.poprawka__tytul {
+		margin: 0;
+		font-size: 1.45rem;
+		line-height: 1.15;
+		letter-spacing: -0.01em;
+	}
+	.poprawka__tytul a {
+		color: var(--tusz);
+		text-decoration: none;
+	}
+	.poprawka__tytul a:hover {
+		text-decoration: underline;
+		text-decoration-color: var(--akcent-tlo);
+		text-decoration-thickness: 2px;
+	}
+	.poprawka__opis {
+		margin: 0;
+		padding-left: 0.9rem;
+		border-left: 3px solid var(--akcent-tlo);
+		font-size: 1.05rem;
+		line-height: 1.5;
+	}
+	.poprawka__opis--brak {
+		font-style: italic;
+		color: var(--tusz-cichy);
+	}
+
+	@media (max-width: 900px) {
+		.uklad {
+			grid-template-columns: 1fr;
+			gap: 1.5rem;
+		}
+	}
+	@media (max-width: 640px) {
+		.czolo {
+			padding-block: 1.75rem 1.5rem;
+		}
+		.poprawka {
+			grid-template-columns: 1fr;
+			gap: 0.4rem;
+		}
+		.poprawka__tytul {
+			font-size: 1.25rem;
+		}
+	}
+</style>

@@ -16,11 +16,15 @@ kategoria: polityka       # jedna z: polityka, polska, swiat, ai, kultura, showb
 szkic: true               # true = widać tylko u Ciebie; zmień na false, żeby opublikować
 
 # Kto na czym zyskuje: od 2 do 5 stron sprawy. Pole "mowi" jest opcjonalne.
+# "gracze" to nazwy, z których powstają strony /kto/<adres>/ (np. "Donald Tusk" daje /kto/donald-tusk/).
+# Pisz je tak samo jak w starszych wpisach (lista na /kto/). Grupa może mieć kilka nazw, sam opis (np. "Dzieci") żadnej.
 interesy:
   - kto: "Kto (osoba, partia, firma, państwo)"
+    gracze: ["Nazwa gracza"]
     mowi: "Co twierdzi"
     zyskuje: "Co na tym zyskuje"
   - kto: "Druga strona"
+    gracze: ["Nazwa gracza"]
     mowi: "Co twierdzi"
     zyskuje: "Co na tym zyskuje"
 
@@ -35,6 +39,10 @@ zrodla:
 # Opcjonalnie: obrazek u góry wpisu (wrzuć plik do public/media/)
 # okladka: "/media/nazwa-pliku.jpg"
 # okladka_opis: "Co jest na obrazku"
+
+# Tylko gdy poprawiasz opublikowany wpis: data i opis zmiany (widać je pod tytułem i na /sprostowania/).
+# aktualizacja: 2026-11-21
+# aktualizacja_opis: "Co poprawiłem albo dopisałem i dlaczego."
 ---
 
 ## Co się stało

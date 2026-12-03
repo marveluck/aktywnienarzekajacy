@@ -17,12 +17,15 @@ okladka_licencja: "CC BY-SA 2.0"
 okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=73137382"
 interesy:
   - kto: "Michel Houellebecq i jego adwokaci"
+    gracze: ["Michel Houellebecq"]
     mowi: "To wolność opinii i słowa. W wywiadzie nie było wezwania do czynu."
     zyskuje: "Może zyskać rolę obrońcy wolności słowa i rozgłos."
   - kto: "Związek Meczetów Francji (UMF)"
+    gracze: ["Związek Meczetów Francji"]
     mowi: "Mowa nienawiści nie jest bez konsekwencji. Zarzut to pierwszy ważny krok."
     zyskuje: "Może zyskać pozycję głosu francuskich muzułmanów i precedens."
   - kto: "Wielki Meczet w Paryżu"
+    gracze: ["Wielki Meczet w Paryżu"]
     mowi: "W 2023 roku wycofał skargę po zmianach w tekście i przeprosinach pisarza."
     zyskuje: "Może zyskać wizerunek instytucji, która stawia na dialog, a nie na sąd."
   - kto: "Francuska polityka, prawica i lewica"

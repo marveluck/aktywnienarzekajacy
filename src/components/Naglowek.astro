@@ -28,6 +28,13 @@ const formatDaty: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric'
 				</time>
 				<span class="pasek__opis">Polityka, wydarzenia, AI, kultura, sport</span>
 				<span class="pasek__prawo">
+					<a class="pasek__rss pasek__szukaj" href="/szukaj/">
+						<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">
+							<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4" />
+							<path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+						</svg>
+						<span class="pasek__szukaj-tekst">Szukaj</span>
+					</a>
 					<PrzelacznikMotywu />
 					<a class="pasek__rss" href="/rss.xml">
 						RSS
@@ -67,6 +74,12 @@ const formatDaty: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric'
 							))}
 						</ul>
 					</nav>
+					<a class="winieta__szukaj" href="/szukaj/" aria-label="Szukaj we wpisach" aria-current={aktywna === 'szukaj' ? 'page' : undefined}>
+						<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+							<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4" />
+							<path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+						</svg>
+					</a>
 					<span class="winieta__motyw">
 						<PrzelacznikMotywu />
 					</span>
@@ -260,6 +273,24 @@ const formatDaty: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric'
 	.winieta__motyw {
 		padding-bottom: 0.7rem;
 	}
+	.pasek__szukaj {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+	}
+	/* Lupa w kompaktowej winiecie: pole 44 px do kliknięcia palcem. */
+	.winieta__szukaj {
+		display: inline-grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		margin: -0.35rem -0.6rem 0.35rem -0.6rem;
+		color: var(--tusz);
+	}
+	.winieta__szukaj:hover,
+	.winieta__szukaj[aria-current] {
+		color: var(--akcent);
+	}
 
 	/* Średnie ekrany: menu w osobnym rzędzie pod znakiem */
 	@media (max-width: 1100px) {
@@ -276,6 +307,22 @@ const formatDaty: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric'
 	@media (max-width: 640px) {
 		.pasek__opis {
 			display: none;
+		}
+		/* Na telefonie sama lupa, żeby data mieściła się w jednej linii. Napis zostaje dla czytników ekranu. */
+		.pasek__prawo {
+			gap: 0.9rem;
+		}
+		.pasek__szukaj {
+			padding: 0.4rem;
+			margin: -0.4rem;
+		}
+		.pasek__szukaj-tekst {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
 		}
 		.naglowek--duzy .winieta {
 			padding-block: 1.1rem 1rem;

@@ -28,6 +28,7 @@ export const GET: APIRoute = async () => {
 		'## O stronie',
 		'',
 		`- [O co chodzi](${SITE}/o-mnie/): jak tu piszę, mój interes, kontakt`,
+		`- [Kto ma jaki interes](${SITE}/kto/): gracze z map interesów (firmy, politycy, państwa, instytucje, media). Każdy ma stronę /kto/<nazwa>/ z tym, co mówi i na czym może zyskać w każdej sprawie, od najnowszej.`,
 		...(POGODA_WLACZONA
 			? [
 					`- [Pogoda długoterminowa dla Polski](${SITE}/pogoda/): prognoza dla 10 miast z 51 wariantów modelu ECMWF (15 dni) i EC46 (tygodnie do ok. 6 tygodni). Do 7 dni liczby, dalej widełki i szanse, plus rozliczenie, ile prognoza trafiła. Dane Open-Meteo (CC BY 4.0), aktualizacja codziennie rano. Dane w JSON: ${SITE}/pogoda/dane.json`,

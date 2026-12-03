@@ -18,15 +18,19 @@ okladka_licencja: "CC BY-SA 4.0"
 okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=96545239"
 interesy:
   - kto: "Iran: Korpus Strażników Rewolucji Islamskiej (IRGC)"
+    gracze: ["Iran"]
     mowi: "Trafiliśmy dwa radary Patriot armii USA w bazach Riffa i Awali, bo amerykańskie drony MQ-1 i MQ-9 naruszyły przestrzeń powietrzną Iranu. Każde kolejne naruszenie spotka się z twardą odpowiedzią."
     zyskuje: "Może zyskać obraz siły, która odpowiada na każde naruszenie swojej przestrzeni powietrznej, w dniach, gdy irańskie tankowce szykują się do przełamania blokady USA."
   - kto: "Bahrajn: MSW, MSZ i siły zbrojne"
+    gracze: ["Bahrajn"]
     mowi: "Irański atak trafił obiekt wyłącznie cywilny i ranił dwie osoby. Odrzucamy uzasadnienie IRGC, Iran ma zapłacić pełne odszkodowanie, a Rada Bezpieczeństwa ONZ powinna działać."
     zyskuje: "Może zyskać mocniejszą podstawę do żądania odszkodowania i działań Rady Bezpieczeństwa ONZ, jeśli trafiony obiekt zostanie uznany za cywilny."
   - kto: "USA: anonimowy urzędnik (CENTCOM bez komunikatu)"
+    gracze: ["USA"]
     mowi: "Próby ataku nie miały wpływu na siły ani zasoby wojskowe USA w regionie (anonimowy urzędnik według CBS News, za Arab Times)."
     zyskuje: "Może zyskać obraz skutecznej obrony bez publicznego mówienia o tym, co stało się w bazach w Riffie i Awali."
   - kto: "Państwa Zatoki (GCC): Arabia Saudyjska i Katar"
+    gracze: ["Arabia Saudyjska", "Katar"]
     mowi: "Irański atak na Bahrajn narusza jego suwerenność, prawo międzynarodowe i Kartę Narodów Zjednoczonych. Pełna solidarność z Bahrajnem i poparcie dla kroków, które podejmie."
     zyskuje: "Może zyskać wspólny front wobec Iranu i argument, że irańskie ataki trafiają w obiekty cywilne w państwach Zatoki, a nie tylko w bazy USA."
 zrodla:

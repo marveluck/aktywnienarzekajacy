@@ -10,6 +10,7 @@ import Reklama from '../components/Reklama.astro';
 import Zrodla from '../components/Zrodla.astro';
 import { naAdres } from '../lib/rozdzialy.mjs';
 import { adresKadru, adresLicencji, kadrUdostepniania, obrazWpisu, wymiaryPliku } from '../lib/okladki';
+import type { Powiazany } from '../lib/gracze';
 import { daneWpisu } from '../lib/seo';
 import { adresWpisu, minutyCzytania, odmiana, type Wpis } from '../lib/wpisy';
 import { AUTOR, kategoria as dzialWpisu } from '../ustawienia';
@@ -18,13 +19,13 @@ import Baza from './Baza.astro';
 interface Props {
 	wpis: Wpis;
 	naglowki: MarkdownHeading[];
-	powiazane: Wpis[];
+	powiazane: Powiazany[];
 }
 
 const { wpis, naglowki, powiazane } = Astro.props;
 const { tytul, zajawka, data, aktualizacja, kategoria, szkic, okladka, okladka_opis, interesy, moj_interes, zrodla } =
 	wpis.data;
-const { tytul_seo, opis_seo, w_skrocie, okladka_autor, okladka_licencja, okladka_zrodlo } = wpis.data;
+const { tytul_seo, opis_seo, w_skrocie, okladka_autor, okladka_licencja, okladka_zrodlo, aktualizacja_opis } = wpis.data;
 const obraz = obrazWpisu(wpis);
 const licencja = adresLicencji(okladka_licencja);
 // Poziome zdjęcie stoi na całą szerokość. Pionowe (portret) w naturalnej wielkości na środku pasa,
@@ -68,7 +69,10 @@ const dane = daneWpisu(wpis, adresWpisu(wpis));
 						aktualizacja && (
 							<>
 								{' '}
-								· zaktualizowano <Data data={aktualizacja} />
+								·{' '}
+								<a class="wpis__zaktualizowano" href={`/sprostowania/#${wpis.id}`}>
+									zaktualizowano <Data data={aktualizacja} />
+								</a>
 							</>
 						)
 					}
@@ -83,6 +87,16 @@ const dane = daneWpisu(wpis, adresWpisu(wpis));
 					)}
 				</p>
 			</div>
+			{
+				aktualizacja && aktualizacja_opis && (
+					<p class="wpis__aktualizacja" id="aktualizacja">
+						<strong>
+							Aktualizacja z <Data data={aktualizacja} />.
+						</strong>{' '}
+						{aktualizacja_opis} <a href="/sprostowania/">Wszystkie poprawki są w rejestrze sprostowań.</a>
+					</p>
+				)
+			}
 		</header>
 
 		{
@@ -219,8 +233,8 @@ const dane = daneWpisu(wpis, adresWpisu(wpis));
 					Czytaj dalej
 				</h2>
 				<div class="czytaj-dalej__siatka">
-					{powiazane.map((w) => (
-						<KartaWpisu wpis={w} wariant="kompakt" />
+					{powiazane.map((p) => (
+						<KartaWpisu wpis={p.wpis} wariant="kompakt" wspolniGracze={p.wspolni} />
 					))}
 				</div>
 			</section>
@@ -340,6 +354,30 @@ const dane = daneWpisu(wpis, adresWpisu(wpis));
 		font-weight: 600;
 		color: var(--tusz);
 		text-decoration-color: var(--akcent-tlo);
+	}
+	.wpis__zaktualizowano {
+		color: inherit;
+		text-decoration-color: var(--akcent-tlo);
+		text-underline-offset: 0.18em;
+	}
+	.wpis__zaktualizowano:hover {
+		color: var(--tusz);
+	}
+	.wpis__aktualizacja {
+		max-width: calc(var(--szer-waska) + 4rem);
+		margin: 0.25rem 0 1.25rem;
+		padding: 0.7rem 1rem;
+		border-left: 4px solid var(--akcent-tlo);
+		background: var(--tlo-wnek);
+		font-family: var(--font-sans);
+		font-size: 0.88rem;
+		line-height: 1.5;
+	}
+	.wpis__aktualizacja a {
+		color: var(--tusz);
+		font-weight: 600;
+		text-decoration-color: var(--akcent-tlo);
+		text-decoration-thickness: 2px;
 	}
 
 	.wpis__okladka {

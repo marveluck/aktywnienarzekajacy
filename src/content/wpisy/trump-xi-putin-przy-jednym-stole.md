@@ -17,15 +17,19 @@ w_skrocie:
   - "Po spotkaniu Putin wykluczył bezpośrednie rozmowy z Ukrainą."
 interesy:
   - kto: "Donald Trump"
+    gracze: ["Donald Trump"]
     mowi: "Spotkanie oceniam na 12 w skali od 0 do 10. Putin to mój przyjaciel."
     zyskuje: "Może zyskać wizerunek rozjemcy i interesy handlowe z Chinami."
   - kto: "Władimir Putin"
+    gracze: ["Władimir Putin"]
     mowi: "Nie będzie bezpośrednich rozmów z Ukrainą po ataku na most krymski."
     zyskuje: "Może zyskać koniec izolacji i zapis o immunitetach oraz o MTK."
   - kto: "Xi Jinping"
+    gracze: ["Xi Jinping"]
     mowi: "Był gospodarzem spotkania."
     zyskuje: "Może zyskać prestiż i pozycję pośrednika, bez którego nie da się rozmawiać."
   - kto: "Ukraina i Europa"
+    gracze: ["Ukraina"]
     mowi: "Nie siedziały przy stole."
     zyskuje: "Co mogą zyskać, a co stracić? Z oświadczenia tego nie wiadomo."
 zrodla:

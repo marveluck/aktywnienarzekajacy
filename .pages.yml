@@ -80,6 +80,11 @@ content:
             label: Kto
             type: string
             required: true
+          - name: gracze
+            label: Gracze (strony na /kto/)
+            type: string
+            list: true
+            description: "Kto to jest, po jednej nazwie w polu, np. Anthropic, Donald Tusk, PiS albo Media. Grupa może mieć kilka nazw. Pisz tak samo jak w starszych wpisach (lista jest na stronie /kto/), bo z nazwy powstaje adres strony gracza. Zostaw puste, gdy to tylko opis grupy, np. Dzieci."
           - name: mowi
             label: Co mówi
             type: text
@@ -148,6 +153,10 @@ content:
         default: ""
         options:
           format: yyyy-MM-dd
+      - name: aktualizacja_opis
+        label: Co zmieniłeś (opis aktualizacji)
+        type: text
+        description: "Jedno, dwa zdania o tym, co poprawiłeś albo dopisałeś i dlaczego, np. „Poprawiłem liczbę głosów z 230 na 231. Wcześniej podałem ją za wstępnym komunikatem.” Widać to pod tytułem wpisu i na stronie /sprostowania/."
 
   - name: o-mnie
     label: O co chodzi (strona)

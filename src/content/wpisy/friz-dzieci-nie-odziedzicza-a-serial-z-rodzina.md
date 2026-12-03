@@ -17,12 +17,15 @@ w_skrocie:
   - "W październiku internauci krytykowali parę za plakat serialu z dziećmi."
 interesy:
   - kto: "Friz"
+    gracze: ["Friz"]
     mowi: "Dzieci mają zapracować na swoje. Pomogę im w biznesie, ale mieszkania nie dam."
     zyskuje: "Może zyskać wizerunek odpowiedzialnego ojca i rozgłos przed premierą serialu."
   - kto: "Prime Video i Papaya Films"
+    gracze: ["Amazon", "Papaya Films"]
     mowi: "W źródłach nie ma ich stanowiska."
     zyskuje: "Mogą zyskać oglądalność, bo dyskusja niesie serial."
   - kto: "Portale plotkarskie"
+    gracze: ["Media"]
     mowi: "Komentują i pytają, czy to „tata na medal”."
     zyskuje: "Mogą zyskać kliknięcia. Pod jednym tekstem Pudelka jest kilkaset komentarzy."
   - kto: "Dzieci"

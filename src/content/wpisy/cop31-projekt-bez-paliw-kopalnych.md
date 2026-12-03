@@ -18,18 +18,23 @@ w_skrocie:
   - "Rozmowy na COP31 nie skończyły się 20 listopada 2026 roku, a do 21 listopada po południu główna decyzja szczytu nie została przyjęta."
 interesy:
   - kto: "Prezydencja COP31: Turcja i Australia"
+    gracze: ["Turcja", "Australia"]
     mowi: "To najlepsza podstawa porozumienia, a cel elektryfikacji na 2035 rok już oznacza odchodzenie od paliw kopalnych."
     zyskuje: "Może zyskać porozumienie z Antalyi przyjęte przez wszystkich i cel elektryfikacji, którego broni, w tekście."
   - kto: "Blok arabski z Arabią Saudyjską"
+    gracze: ["Arabia Saudyjska"]
     mowi: "Każdy kraj powinien sam decydować, jak zaspokaja swoje potrzeby energetyczne. Paliwa kopalne nadal mają swoją rolę."
     zyskuje: "Może zyskać tekst, który nie nazywa ropy ani gazu i nie wyznacza tempa odchodzenia od nich."
   - kto: "Unia Europejska"
+    gracze: ["Unia Europejska"]
     mowi: "Lepiej nie mieć porozumienia, niż mieć złe. Uznanie odchodzenia od paliw kopalnych to podstawowa zasada."
     zyskuje: "Może zyskać zapis o paliwach kopalnych bez dodatkowych zobowiązań finansowych ponad już uzgodnione, którym według RTÉ się opiera."
   - kto: "Sojusz Małych Państw Wyspiarskich (AOSIS)"
+    gracze: ["AOSIS"]
     mowi: "Nie zgodzimy się na dalszą bezczynność na tym COP."
     zyskuje: "Może zyskać powrót zapisu o paliwach kopalnych i kwoty na adaptację, jeśli nie ustąpi."
   - kto: "Ruch klimatyczny (m.in. Power Shift Africa, Climate Action Network)"
+    gracze: ["Ruch klimatyczny"]
     mowi: "Jeśli ta wersja tekstu zostanie, to będzie COP-widmo."
     zyskuje: "Może zyskać wpływ na wynik, jeśli kraje globalnego Południa posłuchają apelu i odrzucą projekt."
 zrodla:

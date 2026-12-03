@@ -18,18 +18,23 @@ okladka_licencja: "CC0"
 okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=170154503"
 interesy:
   - kto: "Cezary Kulesza, prezes PZPN"
+    gracze: ["Cezary Kulesza"]
     mowi: "„Nawet jeszcze nie rozmawiałem z Janem Urbanem”. Nie chce decydować pod wpływem emocji, związek czeka na analizę pracy trenera."
     zyskuje: "Może zyskać czas na rozmowę i analizę oraz wpływ na to, kiedy i z jakim nazwiskiem ogłosi decyzję."
   - kto: "Jan Urban"
+    gracze: ["Jan Urban"]
     mowi: "W źródłach, które otworzyliśmy, nie ma jego wypowiedzi o przyszłości."
     zyskuje: "Może zyskać czas na przedstawienie podsumowania i argument w postaci poparcia liderów kadry. Ma kontrakt do końca eliminacji Euro 2028."
   - kto: "Szatnia: Zieliński, Szymański, Bednarek"
+    gracze: ["Piłkarze reprezentacji Polski"]
     mowi: "„Jakby to miało zależeć ode mnie, to powinien zostać” (Zieliński). Zaznaczają, że decyzja nie należy do nich."
     zyskuje: "Może zyskać ciągłość pracy ze znanym trenerem przed marcowymi eliminacjami i wpływ na decyzję związku."
   - kto: "Kandydat na następcę (wymieniani Kosta Runjaić i Jerzy Brzęczek)"
+    gracze: ["Kosta Runjaić", "Jerzy Brzęczek"]
     mowi: "W otwartych źródłach nie ma ich wypowiedzi, za nich mówią komentatorzy."
     zyskuje: "Może zyskać mocniejszą pozycję w wyścigu o posadę, gdy jego nazwisko krąży w mediach przed decyzją PZPN."
   - kto: "Media sportowe"
+    gracze: ["Media"]
     mowi: "Relacjonują opinie komentatorów i głosy z otoczenia związku, w tym nazwiska możliwych następców."
     zyskuje: "Może zyskać zasięgi każda redakcja, która pierwsza poda nazwisko albo datę."
 zrodla:

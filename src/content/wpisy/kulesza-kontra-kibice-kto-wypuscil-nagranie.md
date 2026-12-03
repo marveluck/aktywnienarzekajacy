@@ -17,15 +17,19 @@ okladka_licencja: "CC0"
 okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=148066433"
 interesy:
   - kto: "Cezary Kulesza i władze PZPN"
+    gracze: ["Cezary Kulesza"]
     mowi: "Ale my gramy?"
     zyskuje: "Mogą zyskać przerzucenie odpowiedzialności za wyniki na piłkarzy i trenera."
   - kto: "Kibice reprezentacji"
+    gracze: ["Kibice reprezentacji Polski"]
     mowi: "Pretensje o słabe wyniki zgłaszali wprost prezesowi związku."
     zyskuje: "Mogą zyskać nacisk na zmiany w PZPN."
   - kto: "Jan Urban"
+    gracze: ["Jan Urban"]
     mowi: "W źródłach nie ma jego stanowiska."
     zyskuje: "Może stracić posadę, nawet jeśli problem jest szerszy niż trener."
   - kto: "Media"
+    gracze: ["Media"]
     mowi: "Mają nagranie i emocje."
     zyskuje: "Mogą zyskać zasięgi."
 zrodla:

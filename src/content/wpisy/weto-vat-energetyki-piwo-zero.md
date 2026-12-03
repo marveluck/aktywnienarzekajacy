@@ -20,12 +20,15 @@ interesy:
     mowi: "Ustawa miała zlikwidować preferencyjną stawkę dla energetyków i napojów 0,0."
     zyskuje: "Budżet mógł zyskać prawie 1,3 mld zł w 2027 roku i ok. 15,8 mld zł w ciągu dekady."
   - kto: "Prezydent Karol Nawrocki"
+    gracze: ["Karol Nawrocki"]
     mowi: "Podwyżka uderzy w gospodarkę i sadowników, a nie ma gwarancji, że pieniądze pójdą na zdrowie."
     zyskuje: "Może zyskać poparcie wsi i branży oraz wizerunek kontrolera rządu."
   - kto: "Sadownicy i producenci napojów z sokiem"
+    gracze: ["Sadownicy"]
     mowi: "Do tych napojów trafia 30 tys. ton polskich jabłek."
     zyskuje: "Mogą zyskać utrzymanie sprzedaży i cen skupu."
   - kto: "Browary i producenci napojów 0,0"
+    gracze: ["Browary"]
     mowi: "W źródłach nie ma ich stanowiska."
     zyskuje: "Mogą zyskać utrzymanie przewagi cenowej nad alkoholem."
 zrodla:

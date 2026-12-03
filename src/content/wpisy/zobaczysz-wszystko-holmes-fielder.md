@@ -18,18 +18,23 @@ okladka_licencja: "CC BY 2.0"
 okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=45609023"
 interesy:
   - kto: "Elizabeth Holmes"
+    gracze: ["Elizabeth Holmes"]
     mowi: "Razem z partnerem z własnej inicjatywy zgłosiła się do A24 po film. Jej konto na X promowało zwiastun hasłem „I'm always being real”."
     zyskuje: "Może zyskać obraz niezrozumianej „Liz” zamiast skazanej „Elizabeth”, gdy według ostatnich doniesień (wrzesień 2026) jej wniosek o złagodzenie kary nie był rozstrzygnięty."
   - kto: "Billy Evans, partner Holmes"
+    gracze: ["Billy Evans"]
     mowi: "„Nie jestem żadnym kontrolującym potworem”, nie kontrolował montażu i zrobiłby to jeszcze raz."
     zyskuje: "Może zyskać rozgłos dla swojego startupu Haemanthus. Swój udział w zyskach z filmu według THR i A24 przekazał na cele charytatywne."
   - kto: "Nathan Fielder i Lance Oppenheim"
+    gracze: ["Nathan Fielder", "Lance Oppenheim"]
     mowi: "Nie wiedzą, „why us?”. Fielder: widz może mu pomóc zrozumieć, co przeżył."
     zyskuje: "Może zyskać prestiż, sezon nagród i opinię twórców nowej formy dokumentu."
   - kto: "A24"
+    gracze: ["A24"]
     mowi: "Potwierdza porozumienie z Evansem w sprawie zysków, ale nie wyjaśnia, czemu plansza o tym nie wspomina."
     zyskuje: "Może zyskać wpływy (według THR 89 mln dol. na rynku północnoamerykańskim) i głośną kampanię nagrodową."
   - kto: "Tyler Shultz i John Carreyrou"
+    gracze: ["Tyler Shultz", "John Carreyrou"]
     mowi: "To sztuka, ale nie dokument, i nie wolno jej mylić z faktami."
     zyskuje: "Może zyskać obronę wersji ustalonej w sądzie, a Carreyrou także zainteresowanie książką „Bad Blood”."
 zrodla:

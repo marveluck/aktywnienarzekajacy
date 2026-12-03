@@ -18,11 +18,14 @@ w_skrocie:
   - "30 listopada 2026 roku akcje Anthropic zamknęły się na 106,45 USD, o 15,86 proc. wyżej niż 27 listopada i powyżej ceny emisyjnej 83 USD (kursy: StockAnalysis; cena emisyjna: komunikat Anthropic z 18 listopada)."
 interesy:
   - kto: "Anthropic"
+    gracze: ["Anthropic"]
     mowi: "O nowym wyniku do 30 listopada, godz. 23:00, nic nie opublikował. W lipcu pisał, że tamte ataki nie dotyczą działających systemów."
     zyskuje: "Może zyskać dowód, że Claude potrafi prowadzić trudne badania, i rozgłos 11 dni po debiucie. Jeśli wynik się nie potwierdzi, ryzykuje wiarygodność."
   - kto: "Akcjonariusze Anthropic"
+    gracze: ["Inwestorzy"]
     zyskuje: "Może zyskać na wyższym kursie. 30 listopada akcje zdrożały o prawie 16 proc., ale nie wiadomo, jaka część wzrostu wynika z doniesień o szyfrowaniu."
   - kto: "Kryptografowie (m.in. Nadim Kobeissi, Scott Aaronson)"
+    gracze: ["Kryptografowie"]
     mowi: "Kobeissi: wynik jest bardzo istotny. Aaronson: jeśli jest poprawny, to ogromne wydarzenie, ale nie bezpośrednie zagrożenie."
     zyskuje: "Może zyskać większe znaczenie ich dziedzina: wynik trzeba sprawdzić, a po potwierdzeniu ocenić na nowo siłę zabezpieczeń."
   - kto: "Firmy korzystające ze standardu szyfrowania ML-KEM (m.in. dostawcy chmury, VPN i komunikatorów)"

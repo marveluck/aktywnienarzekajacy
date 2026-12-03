@@ -18,18 +18,23 @@ w_skrocie:
   - "3 grudnia 2026 roku rzecznik Kremla Dmitrij Pieskow ostrzegł, że byłby to bardzo konfrontacyjny krok."
 interesy:
   - kto: "Premier Tusk i szef MSZ Sikorski"
+    gracze: ["Donald Tusk", "Radosław Sikorski"]
     mowi: "Zestrzeliwanie nad Ukrainą to propozycja Kijowa, którą trzeba przeanalizować. Sojusz musi umieć zapobiegać atakom, zanim nastąpią."
     zyskuje: "Może zyskać więcej czasu na zatrzymanie pocisków przed granicą i argument, że sojusznicy powinni dosłać obronę przeciwlotniczą."
   - kto: "Szef MSZ Ukrainy Andrij Sybiha"
+    gracze: ["Andrij Sybiha", "Ukraina"]
     mowi: "Przyjmie każdą decyzję, która ją wzmocni, ale najlepiej byłoby dostać więcej systemów i pocisków przechwytujących."
     zyskuje: "Może zyskać dodatkową osłonę swojego nieba albo dodatkowy sprzęt od sojuszników."
   - kto: "Sekretarz stanu USA Marco Rubio"
+    gracze: ["Marco Rubio", "USA"]
     mowi: "Nie wie, dlaczego miałoby to być kontrowersyjne, choć trzeba by to pewnie uzgodnić z Ukrainą."
     zyskuje: "Może zyskać obraz lojalnego sojusznika bez wysyłania własnych sił i bez obietnic w imieniu całego NATO."
   - kto: "Niemcy i politycy Konfederacji"
+    gracze: ["Niemcy", "Konfederacja"]
     mowi: "Berlin mówi, że NATO broni się skutecznie. Politycy Konfederacji ostrzegają przed wciąganiem Polski do wojny."
     zyskuje: "Berlin może zyskać mniejsze ryzyko starcia z Rosją, a Konfederacja poparcie tych, którzy boją się wojny."
   - kto: "Rzecznik Kremla Dmitrij Pieskow"
+    gracze: ["Dmitrij Pieskow", "Rosja"]
     mowi: "Taki krok byłby bardzo konfrontacyjny i zmusiłby Rosję do symetrycznych decyzji."
     zyskuje: "Może zyskać, jeśli sama groźba wystarczy, żeby sojusznicy odłożyli pomysł."
 zrodla:

@@ -17,18 +17,23 @@ okladka_licencja: "CC BY 2.0"
 okladka_zrodlo: "https://www.flickr.com/photos/157106216@N08/52668582126"
 interesy:
   - kto: "Recording Academy"
+    gracze: ["Recording Academy"]
     mowi: "Gratuluje nominowanym. Na krytykę pominiętych w otwartych źródłach nie odpowiada."
     zyskuje: "Może zyskać rozgłos przed galą 7 lutego 2027 roku: o nagrodach mówi się także wtedy, gdy się je krytykuje."
   - kto: "Pominięci: Harry Styles, Noah Kahan, John Summit"
+    gracze: ["Harry Styles", "Noah Kahan", "John Summit"]
     mowi: "Kahan: „Życie toczy się dalej” (tłum. red.). Summit: Grammy nie szanują muzyki tanecznej, potrzebna osobna kategoria dla DJ-ów."
     zyskuje: "Może zyskać sympatię fanów i uwagę mimo braku nagrody, a Summit także rolę głosu sceny klubowej."
   - kto: "Stella Lefty i Atlantic Records"
+    gracze: ["Stella Lefty", "Atlantic Records"]
     mowi: "Lefty: pisząc „Boston”, nie myślała o Kahanie. Atlantic: brak autorów w serwisach streamingowych to błąd platformy."
     zyskuje: "Może zyskać rozgłos: według Rolling Stone Australia mimo zarzutów wyprzedaje koncerty."
   - kto: "Nominowani, z RAYE na czele (11 nominacji)"
+    gracze: ["RAYE"]
     mowi: "W otwartych źródłach nie zabierają głosu w sporze o pominiętych."
     zyskuje: "Może zyskać rekordowy rok, choć spór o nieobecnych może odebrać im część uwagi."
   - kto: "Media muzyczne (Paste, W Magazine, VICE i inne)"
+    gracze: ["Media"]
     mowi: "Brak nominacji dla głośnych nazwisk to temat dnia: Styles, Kahan i Lefty trafiają na listy „snubs”."
     zyskuje: "Może zyskać ruch: listy pominiętych ukazały się w dniu ogłoszenia nominacji albo dzień później."
 zrodla:

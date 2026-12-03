@@ -15,7 +15,7 @@ interface Props {
 	duzyNaglowek?: boolean;
 	artykul?: { opublikowano: Date; zmieniono?: Date; dzial?: string };
 	dane?: unknown[];
-	noindex?: boolean;
+	noindex?: boolean | 'follow';
 }
 
 const { tytul, opis, obraz, obrazOpis, obrazWymiary, typ, aktywna, duzyNaglowek = false, artykul, dane, noindex } = Astro.props;

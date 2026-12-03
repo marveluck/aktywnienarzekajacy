@@ -70,6 +70,11 @@ export const GRUPY: readonly Grupa[] = [
 	},
 ];
 
+// Gracze tła: występują w wielu niezwiązanych sprawach, więc w „Czytaj dalej” nie łączą wpisów
+// (wpis o Grammy i wpis o PZPN mają wspólne „Media”, ale nic poza tym). Nazwy jak w polu `gracze`.
+// Ich strony na /kto/ działają normalnie.
+export const GRACZE_TLA = ['Media', 'Inwestorzy'];
+
 // Kolejność pozycji w menu: działy bez grupy i grupy, w kolejności pierwszego wystąpienia.
 export const MENU = KATEGORIE.reduce<{ slug: string; nazwa: string }[]>((menu, k) => {
 	const pozycja = k.grupa ? GRUPY.find((g) => g.slug === k.grupa) : k;

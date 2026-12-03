@@ -18,18 +18,23 @@ okladka_licencja: "CC BY-SA 2.0"
 okladka_zrodlo: "https://www.flickr.com/photos/58820009@N05/5693461358"
 interesy:
   - kto: "Amazon MGM Studios"
+    gracze: ["Amazon"]
     mowi: "To przełomowy moment dla studia, a Pattinson ma zakres, magnetyczną obecność na ekranie i cichą intensywność. Jeff Bezos mówi, że sam brał udział w wyborze."
     zyskuje: "Może zyskać pierwszy własny film o Bondzie i dowód, że po przejęciu kontroli twórczej potrafi prowadzić markę."
   - kto: "Robert Pattinson"
+    gracze: ["Robert Pattinson"]
     mowi: "Rola 007 to dla niego zaszczyt życia i więcej niż spełnione marzenie."
     zyskuje: "Może zyskać kolejną wielką serię filmową, po „Zmierzchu” i obok „The Batman”."
   - kto: "Denis Villeneuve"
+    gracze: ["Denis Villeneuve"]
     mowi: "Kandydaci byli wybitni, ale może być tylko jeden 007, a Pattinson ma jego duszę."
     zyskuje: "Może zyskać aktora, z którym już pracował, i rozgłos kilka tygodni przed grudniową premierą „Dune: Part Three”."
   - kto: "Rodzina Broccoli (Barbara Broccoli i Michael G. Wilson)"
+    gracze: ["Barbara Broccoli", "Michael G. Wilson"]
     mowi: "W źródłach nie ma ich komentarza."
     zyskuje: "Może zyskać na wartości marki, której według TheWrap pozostaje współwłaścicielem."
   - kto: "Prasa rozrywkowa"
+    gracze: ["Media"]
     mowi: "Pisze o podzielonych fanach i fali sprzeciwu, opierając się na wybranych wpisach z X i Reddita."
     zyskuje: "Może zyskać kliknięcia, bo spór o obsadę czyta się chętniej niż komunikat studia."
 zrodla:

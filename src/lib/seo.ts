@@ -18,6 +18,8 @@ export const wydawca = {
 	logo: { '@type': 'ImageObject', url: abs(LOGO), width: 512, height: 512 },
 	// Profile strony w innych serwisach: pomagają Google i AI połączyć markę z kontami.
 	sameAs: ['https://x.com/narzekajacy'],
+	// Jak poprawiamy błędy: rejestr sprostowań (sygnał wiarygodności dla Google News).
+	correctionsPolicy: `${SITE}/sprostowania/`,
 };
 
 export function daneStrony() {
@@ -80,6 +82,10 @@ export function daneWpisu(wpis: Wpis, adres: string) {
 		...(d.w_skrocie.length > 0 && { abstract: d.w_skrocie.join(' ') }),
 		datePublished: dzien(d.data),
 		dateModified: dzien(d.aktualizacja ?? d.data),
+		...(d.aktualizacja &&
+			d.aktualizacja_opis && {
+				correction: { '@type': 'CorrectionComment', text: d.aktualizacja_opis, datePublished: dzien(d.aktualizacja) },
+			}),
 		inLanguage: 'pl-PL',
 		articleSection: k?.nazwa,
 		url: abs(adres),
@@ -88,7 +94,11 @@ export function daneWpisu(wpis: Wpis, adres: string) {
 		author: { '@type': 'Person', name: AUTOR, url: abs('/o-mnie/') },
 		publisher: wydawca,
 		isPartOf: { '@id': `${SITE}/#strona` },
-		mentions: d.interesy.map((i) => ({ '@type': 'Thing', name: i.kto })),
+		// Gracze (np. „Amazon”, „Apple”) mówią więcej niż opis grupy („Pozostali sygnatariusze…”).
+		mentions: [...new Set(d.interesy.flatMap((i) => (i.gracze.length > 0 ? i.gracze : [i.kto])))].map((name) => ({
+			'@type': 'Thing',
+			name,
+		})),
 		citation: d.zrodla.map((z) => ({
 			'@type': 'CreativeWork',
 			name: z.tytul,
@@ -101,6 +111,33 @@ export function daneWpisu(wpis: Wpis, adres: string) {
 	if (k) lista.push({ nazwa: k.nazwa, url: `/${k.slug}/` });
 	lista.push({ nazwa: d.tytul, url: adres });
 	return [artykul, okruszki(lista)];
+}
+
+/** Strona gracza (/kto/…/) albo indeks graczy (/kto/): zbiór wpisów z okruszkami. */
+export function daneGracza(nazwa: string, adres: string, opis: string, wpisy: { tytul: string; adres: string }[]) {
+	const lista = [
+		{ nazwa: 'Strona główna', url: '/' },
+		{ nazwa: 'Kto ma jaki interes', url: '/kto/' },
+	];
+	if (adres !== '/kto/') lista.push({ nazwa, url: adres });
+	return [
+		{
+			'@context': 'https://schema.org',
+			'@type': 'CollectionPage',
+			name: nazwa,
+			description: opis,
+			url: abs(adres),
+			inLanguage: 'pl-PL',
+			isPartOf: { '@id': `${SITE}/#strona` },
+			...(adres !== '/kto/' && { about: { '@type': 'Thing', name: nazwa } }),
+			mainEntity: {
+				'@type': 'ItemList',
+				numberOfItems: wpisy.length,
+				itemListElement: wpisy.map((w, i) => ({ '@type': 'ListItem', position: i + 1, name: w.tytul, url: abs(w.adres) })),
+			},
+		},
+		okruszki(lista),
+	];
 }
 
 /** JSON do wstawienia w <script type="application/ld+json">, bezpieczny wobec „</script>”. */

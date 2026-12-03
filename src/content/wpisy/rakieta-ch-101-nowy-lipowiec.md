@@ -13,15 +13,19 @@ w_skrocie:
   - "20 listopada 2026 roku poderwano dwa polskie F-16 i dwa szwedzkie Gripeny, ale uzbrojenia nie użyto."
 interesy:
   - kto: "Rząd: premier, rzecznik rządu, MSWiA"
+    gracze: ["Donald Tusk", "MSWiA"]
     mowi: "RCB ostrzegało od 2:31, alert o realnym zagrożeniu poszedł o 6:30, a rakieta spadła o 6:36. Państwo i służby zdały test."
     zyskuje: "Może zyskać obraz sprawnego państwa i rozmowę o rosyjskiej prowokacji zamiast o własnych procedurach."
   - kto: "MON i Dowództwo Operacyjne"
+    gracze: ["MON"]
     mowi: "Na Polskę na pewno spadła rakieta Ch-101. Myśliwce nie strzelały, bo nie zostały spełnione wszystkie warunki użycia uzbrojenia."
     zyskuje: "Może zyskać argument za dodatkowymi siłami sojuszników w operacji Eastern Sentry, o które szef MON chce wystąpić do sekretarza generalnego NATO."
   - kto: "Opozycja: PiS, Konfederacja, Rozwój Plus"
+    gracze: ["PiS", "Konfederacja", "Rozwój Plus"]
     mowi: "Mieszkańcy dostali alert za późno, a obiektów nie zestrzelono. Pytania o obronę powietrzną nie są sporem politycznym."
     zyskuje: "Może zyskać temat, w którym rząd musi się tłumaczyć z minut i decyzji, a nie mówić tylko o Rosji."
   - kto: "NATO i sojusznicy"
+    gracze: ["NATO"]
     mowi: "Naruszenia polskiej przestrzeni są poważne, a Sojusz jest solidarny z Polską. Szwedzkie Gripeny latały razem z polskimi F-16."
     zyskuje: "Może zyskać pokaz wspólnej obrony nad Polską: szwedzki pilot miał zgodę NATO na zestrzelenie celu."
 zrodla:

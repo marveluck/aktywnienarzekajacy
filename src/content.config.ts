@@ -15,6 +15,8 @@ const wpisy = defineCollection({
 		zajawka: z.string(),
 		data: z.coerce.date(),
 		aktualizacja: z.preprocess(pusteNaBrak, z.coerce.date().optional()),
+		// Co zmieniło się przy aktualizacji i dlaczego. Widać to we wpisie i w rejestrze /sprostowania/.
+		aktualizacja_opis: z.preprocess(pusteNaBrak, z.string().optional()),
 		kategoria: z.enum(['polityka', 'polska', 'swiat', 'ai', 'kultura', 'showbiznes', 'sport']),
 		szkic: z.boolean().default(false),
 		// SEO/GEO (opcjonalne): tytuł i opis dla Google, gdy mają być krótsze niż tytuł i zajawka na stronie,
@@ -31,6 +33,11 @@ const wpisy = defineCollection({
 		interesy: lista(
 			z.object({
 				kto: z.string(),
+				// Gracze, czyli kto to jest, po jednej nazwie (np. „Anthropic”, „Donald Tusk”, „PiS”, „Media”).
+				// Grupa może mieć kilka nazw. Z tego powstają strony /kto/<adres>/ ze wszystkimi sprawami gracza.
+				gracze: lista(z.preprocess(pusteNaBrak, z.string().optional())).transform((l) =>
+					l.filter((n): n is string => !!n?.trim()),
+				),
 				mowi: z.preprocess(pusteNaBrak, z.string().optional()),
 				zyskuje: z.string(),
 			}),

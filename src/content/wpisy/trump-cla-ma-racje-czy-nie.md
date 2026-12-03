@@ -18,18 +18,23 @@ okladka_licencja: "domena publiczna"
 okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=163115900"
 interesy:
   - kto: "Donald Trump i Biały Dom"
+    gracze: ["Donald Trump"]
     mowi: "Cła sprowadzają fabryki, najwięcej płacą za nie Chiny, a ceny „szybko spadają”."
     zyskuje: "Może zyskać obraz prezydenta, który po wyborach przegranych przez Republikanów 3 listopada nadal trzyma ster gospodarki."
   - kto: "Jamieson Greer, przedstawiciel USA ds. handlu (USTR)"
+    gracze: ["Jamieson Greer"]
     mowi: "Nowe cła są celowane i poza Chinami będą tylko „dopełnieniem” o kilka punktów procentowych."
     zyskuje: "Może zyskać kartę przetargową przed spotkaniem Trump–Xi i przed wygaśnięciem rozejmu z Chinami w styczniu."
   - kto: "Demokraci w Kongresie (m.in. Ron Wyden i Chuck Schumer)"
+    gracze: ["Ron Wyden", "Chuck Schumer"]
     mowi: "Wyborcy odrzucili program wysokich ceł i wysokich cen, choć problemem w handlu pozostają Chiny."
     zyskuje: "Może zyskać temat cen na dwa lata, gdy od 3 stycznia przejmą obie izby Kongresu."
   - kto: "Alliance for American Manufacturing"
+    gracze: ["Alliance for American Manufacturing"]
     mowi: "Sekcja 301 dobrze nadaje się do walki z nadwyżkami mocy produkcyjnych (stanowisko z maja 2026 roku)."
     zyskuje: "Może zyskać ochronę amerykańskich zakładów przed tańszym importem."
   - kto: "Komisja Europejska"
+    gracze: ["Unia Europejska"]
     mowi: "Powołuje się na pułap 15 proc. z porozumienia UE–USA z 2025 roku."
     zyskuje: "Może zyskać utrzymanie tego pułapu bez wojny handlowej, także dla eksporterów z Polski."
 zrodla:

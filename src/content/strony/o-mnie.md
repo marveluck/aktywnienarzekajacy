@@ -17,7 +17,7 @@ Dlatego patrzę na sprawy z kilku stron naraz. Prawda zwykle leży gdzieś pośr
 2. **Kto na czym zyskuje.** Każdy wpis zaczyna się od krótkiej listy: kto bierze udział w sprawie, co mówi i co na tym zyskuje.
 3. **Źródła pod każdym tekstem.** Linki do źródeł są na końcu wpisu, żebyś mógł sprawdzić sam.
 4. **Fakty osobno, narzekanie osobno.** Moja opinia ma własny rozdział i jest podpisana jako opinia.
-5. **Poprawiam błędy.** Jeśli się pomylę, poprawiam wpis i zaznaczam datę aktualizacji.
+5. **Poprawiam błędy.** Jeśli się pomylę, poprawiam wpis i zaznaczam datę aktualizacji. Każdą taką zmianę opisuję w [rejestrze sprostowań](/sprostowania/).
 
 ## Mój interes
 

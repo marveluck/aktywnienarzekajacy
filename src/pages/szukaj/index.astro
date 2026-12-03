@@ -1,0 +1,511 @@
+---
+// Wyszukiwarka: /szukaj/?q=… Szuka w przeglądarce czytelnika w indeksie /szukaj/indeks.json (z naszej domeny,
+// bez skryptów firm trzecich). Wielkość liter nie ma znaczenia, polskie litery można pominąć, a „Tuska” znajdzie też „Tusk”.
+// Strona wyników nie jest dla Google (noindex, follow) i nie ma jej w mapie strony.
+import Baza from '../../layouts/Baza.astro';
+import { doIndeksu, zbierzGraczy } from '../../lib/gracze';
+import { pobierzWpisy } from '../../lib/wpisy';
+
+const wpisy = (await pobierzWpisy()).filter((w) => !w.data.szkic);
+const podpowiedzi = zbierzGraczy(wpisy).filter(doIndeksu).slice(0, 6);
+---
+
+<Baza
+	tytul="Szukaj we wpisach"
+	opis="Wyszukiwarka wpisów strony aktywnie narzekający. Szuka w tytułach, mapach interesów, graczach i treści."
+	noindex="follow"
+	aktywna="szukaj"
+>
+	<header class="czolo">
+		<div class="szeroki">
+			<form class="szukaj" role="search" action="/szukaj/" method="get" data-szukaj>
+				<label class="czolo__wyzej" for="q">Szukaj we wpisach</label>
+				<div class="szukaj__pole">
+					<input
+						id="q"
+						name="q"
+						type="search"
+						autocomplete="off"
+						spellcheck="false"
+						enterkeyhint="search"
+						placeholder="Np. Tusk, Anthropic, cła"
+						autofocus
+					/>
+					<button type="submit">Szukaj</button>
+				</div>
+				<p class="szukaj__opis">
+					Szukam w tytułach, mapach interesów, graczach i treści wpisów. Wielkość liter nie ma znaczenia, a polskie litery możesz pominąć.
+				</p>
+			</form>
+		</div>
+	</header>
+
+	<div class="szeroki wyniki">
+		<p class="wyniki__licznik" aria-live="polite" data-licznik></p>
+
+		<div class="wyniki__gracze" data-gracze hidden>
+			<h2 class="naglowek-sekcji">Gracze</h2>
+			<ul data-gracze-lista></ul>
+		</div>
+
+		<ol class="wyniki__lista" data-lista></ol>
+
+		<div class="wyniki__start" data-start>
+			{
+				podpowiedzi.length > 0 && (
+					<>
+						<h2 class="naglowek-sekcji">Najczęściej w mapach interesów</h2>
+						<ul class="wyniki__podpowiedzi">
+							{podpowiedzi.map((g) => (
+								<li>
+									<a href={`/szukaj/?q=${encodeURIComponent(g.nazwa)}`}>{g.nazwa}</a>
+								</li>
+							))}
+						</ul>
+					</>
+				)
+			}
+		</div>
+
+		<noscript>
+			<p class="pusto">
+				Wyszukiwarka działa w przeglądarce i potrzebuje włączonego JavaScriptu. Wszystkie wpisy są też na stronie <a
+					href="/wpisy/">Wszystkie</a
+				>.
+			</p>
+		</noscript>
+	</div>
+</Baza>
+
+<script>
+	interface WpisIndeksu {
+		a: string;
+		t: string;
+		z: string;
+		k: string;
+		kn: string;
+		d: string;
+		g: string;
+		s: string;
+		w: string;
+		b: string;
+	}
+	interface GraczIndeksu {
+		n: string;
+		a: string;
+		l: number;
+	}
+	type Pole = 't' | 'g' | 'z' | 'w' | 's' | 'b';
+
+	// Waga pola: trafienie w tytule znaczy więcej niż w treści.
+	const WAGI: [Pole, number][] = [
+		['t', 10],
+		['g', 8],
+		['z', 5],
+		['w', 3],
+		['s', 3],
+		['b', 1],
+	];
+
+	const formularz = document.querySelector<HTMLFormElement>('[data-szukaj]')!;
+	const pole = formularz.querySelector<HTMLInputElement>('input')!;
+	const licznik = document.querySelector<HTMLElement>('[data-licznik]')!;
+	const lista = document.querySelector<HTMLOListElement>('[data-lista]')!;
+	const graczeRamka = document.querySelector<HTMLElement>('[data-gracze]')!;
+	const graczeLista = document.querySelector<HTMLUListElement>('[data-gracze-lista]')!;
+	const start = document.querySelector<HTMLElement>('[data-start]')!;
+
+	/** Szukane słowo. `pl`: czytelnik wpisał polską literę, więc „cła” nie trafia w „Claude”. */
+	interface Termin {
+		s: string;
+		pl: boolean;
+	}
+
+	/**
+	 * Małe litery, znak w znak (ta sama długość), żeby dało się zaznaczać trafienia. Bez polskich znaków,
+	 * chyba że `zPolskimi`. Wszystko, co nie jest literą ani cyfrą, zamienia na spację.
+	 */
+	function norm(s: string, zPolskimi = false): string {
+		let o = '';
+		for (let i = 0; i < s.length; i++) {
+			let l = s[i].toLowerCase()[0] ?? s[i];
+			if (!zPolskimi) l = l === 'ł' ? 'l' : (l.normalize('NFD')[0] ?? l);
+			o += /[\p{L}\p{N}]/u.test(l) ? l : ' ';
+		}
+		return o;
+	}
+
+	/** Pierwsze miejsce, w którym od `s` zaczyna się słowo. Tylko początki słów: „rak” nie trafia w „Irak”. */
+	function znajdz(tekst: string, s: string, od = 0): number {
+		let i = tekst.indexOf(s, od);
+		while (i > 0 && tekst[i - 1] !== ' ') i = tekst.indexOf(s, i + 1);
+		return i;
+	}
+
+	/** Słowa zapytania i ich krótsze formy (odmiana: „Tuska” → „tusk”, „rakiety” → „rakie”). */
+	function slowa(q: string): { pelne: string; krotkie: string; pl: boolean }[] {
+		const wynik = new Map<string, { pelne: string; krotkie: string; pl: boolean }>();
+		for (const t of norm(q, true).split(' ')) {
+			if (!(t.length > 1 || /\d/.test(t))) continue;
+			const pl = norm(t) !== t;
+			const pelne = pl ? t : norm(t);
+			const krotkie = pelne.length >= 6 ? pelne.slice(0, -2) : pelne.length === 5 ? pelne.slice(0, -1) : pelne;
+			wynik.set(`${pl ? 1 : 0}${pelne}`, { pelne, krotkie, pl });
+		}
+		return [...wynik.values()];
+	}
+
+	let wpisy: (WpisIndeksu & { n: Record<Pole, string>; np: Record<Pole, string> })[] = [];
+	let gracze: (GraczIndeksu & { nn: string; np: string })[] = [];
+
+	const dzien = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'short', year: 'numeric' });
+
+	function odmiana(n: number, jeden: string, kilka: string, wiele: string) {
+		if (n === 1) return `${n} ${jeden}`;
+		const r10 = n % 10;
+		const r100 = n % 100;
+		return `${n} ${r10 >= 2 && r10 <= 4 && (r100 < 12 || r100 > 14) ? kilka : wiele}`;
+	}
+
+	/** Wstawia tekst do elementu, z trafieniami w <mark>. Tylko węzły tekstowe, bez innerHTML. */
+	function podswietl(el: HTMLElement, tekst: string, szukane: Termin[]) {
+		const bez = norm(tekst);
+		const z = norm(tekst, true);
+		const zakresy: [number, number][] = [];
+		for (const { s, pl } of szukane) {
+			if (!s) continue;
+			const n = pl ? z : bez;
+			let i = znajdz(n, s);
+			while (i !== -1) {
+				// Zaznaczamy całe słowo: „Anthrop” w zapytaniu świeci się jako „Anthropic”.
+				const koniec = n.indexOf(' ', i + s.length);
+				zakresy.push([i, koniec === -1 ? n.length : koniec]);
+				i = znajdz(n, s, i + s.length);
+			}
+		}
+		zakresy.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+		// Nakładające się trafienia („tusk” i „tuska”) łączymy w jedno zaznaczenie.
+		const scalone: [number, number][] = [];
+		for (const [od, doo] of zakresy) {
+			const ost = scalone[scalone.length - 1];
+			if (ost && od <= ost[1]) ost[1] = Math.max(ost[1], doo);
+			else scalone.push([od, doo]);
+		}
+		let poz = 0;
+		for (const [od, doo] of scalone) {
+			if (od > poz) el.append(tekst.slice(poz, od));
+			const m = document.createElement('mark');
+			m.textContent = tekst.slice(od, doo);
+			el.append(m);
+			poz = doo;
+		}
+		el.append(tekst.slice(poz));
+	}
+
+	/** Fragment treści wokół pierwszego trafienia. */
+	function fragment(tekst: string, szukane: Termin[]): string {
+		const bez = norm(tekst);
+		const z = norm(tekst, true);
+		const i = Math.min(...szukane.map(({ s, pl }) => znajdz(pl ? z : bez, s)).filter((x) => x >= 0));
+		if (!Number.isFinite(i)) return tekst.slice(0, 200);
+		const od = Math.max(0, tekst.lastIndexOf(' ', Math.max(0, i - 80)) + 1);
+		const koniec = tekst.indexOf(' ', Math.min(tekst.length, i + 140));
+		const kawalek = tekst.slice(od, koniec === -1 ? tekst.length : koniec);
+		return `${od > 0 ? '…' : ''}${kawalek}${koniec === -1 ? '' : '…'}`;
+	}
+
+	function szukaj(q: string) {
+		const s = slowa(q);
+		lista.replaceChildren();
+		graczeLista.replaceChildren();
+		start.hidden = s.length > 0;
+		if (s.length === 0) {
+			licznik.textContent = '';
+			graczeRamka.hidden = true;
+			return;
+		}
+
+		const wyniki = wpisy
+			.map((w) => {
+				let wynik = 0;
+				const trafione = new Map<string, Termin>();
+				for (const { pelne, krotkie, pl } of s) {
+					const pola = pl ? w.np : w.n;
+					let najlepsze = 0;
+					for (const [p, waga] of WAGI) {
+						if (znajdz(pola[p], pelne) !== -1) najlepsze = Math.max(najlepsze, waga);
+						else if (krotkie !== pelne && znajdz(pola[p], krotkie) !== -1) najlepsze = Math.max(najlepsze, waga * 0.6);
+					}
+					if (najlepsze === 0) return null; // każde słowo musi gdzieś pasować
+					wynik += najlepsze;
+					// Zaznaczamy krótszą formę, więc przy „Tuska” świeci się też „Tusk”.
+					trafione.set(`${pl ? 1 : 0}${krotkie}`, { s: krotkie, pl });
+				}
+				return { w, wynik, trafione: [...trafione.values()] };
+			})
+			.filter((x) => x !== null)
+			.sort((a, b) => b.wynik - a.wynik || b.w.d.localeCompare(a.w.d));
+
+		const pasujacyGracze = gracze.filter((g) => s.every(({ krotkie, pl }) => znajdz(pl ? g.np : g.nn, krotkie) !== -1));
+		graczeRamka.hidden = pasujacyGracze.length === 0;
+		for (const g of pasujacyGracze.slice(0, 8)) {
+			const li = document.createElement('li');
+			const a = document.createElement('a');
+			a.href = g.a;
+			a.textContent = g.n;
+			const ile = document.createElement('span');
+			ile.textContent = odmiana(g.l, 'wpis', 'wpisy', 'wpisów');
+			li.append(a, ' ', ile);
+			graczeLista.append(li);
+		}
+
+		licznik.textContent =
+			wyniki.length > 0
+				? `${odmiana(wyniki.length, 'wpis', 'wpisy', 'wpisów')} dla „${q.trim()}”`
+				: `Nic nie znalazłem dla „${q.trim()}”. Spróbuj krótszego słowa albo nazwy gracza.`;
+
+		for (const { w, trafione } of wyniki) {
+			const li = document.createElement('li');
+			li.className = 'wynik';
+
+			const meta = document.createElement('p');
+			meta.className = 'meta';
+			const et = document.createElement('a');
+			et.className = `etykieta etykieta--${w.k}`;
+			et.href = `/${w.k}/`;
+			et.textContent = w.kn;
+			const czas = document.createElement('time');
+			czas.dateTime = w.d;
+			czas.textContent = dzien.format(new Date(`${w.d}T12:00:00`));
+			meta.append(et, czas);
+
+			const h = document.createElement('h2');
+			h.className = 'wynik__tytul';
+			const a = document.createElement('a');
+			a.href = w.a;
+			podswietl(a, w.t, trafione);
+			h.append(a);
+
+			const opis = document.createElement('p');
+			opis.className = 'wynik__opis';
+			// Zajawka, a gdy słowa są tylko w treści albo w mapie, fragment z miejscem trafienia.
+			const jest = (p: Pole) => trafione.some((t) => znajdz((t.pl ? w.np : w.n)[p], t.s) !== -1);
+			const zrodlo = jest('z') || jest('t') ? null : (['g', 'w', 's', 'b'] as Pole[]).find(jest);
+			podswietl(opis, zrodlo ? fragment(w[zrodlo], trafione) : w.z, trafione);
+
+			li.append(meta, h, opis);
+			lista.append(li);
+		}
+	}
+
+	let czekaj: ReturnType<typeof setTimeout> | undefined;
+	function zmiana() {
+		clearTimeout(czekaj);
+		czekaj = setTimeout(() => {
+			const q = pole.value;
+			szukaj(q);
+			const adres = q.trim() ? `?q=${encodeURIComponent(q.trim())}` : location.pathname;
+			history.replaceState(null, '', adres);
+		}, 120);
+	}
+
+	formularz.addEventListener('submit', (e) => {
+		e.preventDefault();
+		clearTimeout(czekaj);
+		szukaj(pole.value);
+		pole.blur(); // na telefonie chowa klawiaturę, żeby było widać wyniki
+	});
+	pole.addEventListener('input', zmiana);
+
+	const q = new URLSearchParams(location.search).get('q') ?? '';
+	pole.value = q;
+	if (q) licznik.textContent = 'Szukam…';
+
+	fetch('/szukaj/indeks.json')
+		.then((r) => r.json() as Promise<{ wpisy: WpisIndeksu[]; gracze: GraczIndeksu[] }>)
+		.then((dane) => {
+			const pola = (w: WpisIndeksu, pl: boolean) =>
+				Object.fromEntries(WAGI.map(([p]) => [p, norm(w[p], pl)])) as Record<Pole, string>;
+			wpisy = dane.wpisy.map((w) => ({ ...w, n: pola(w, false), np: pola(w, true) }));
+			gracze = dane.gracze.map((g) => ({ ...g, nn: norm(g.n), np: norm(g.n, true) }));
+			szukaj(pole.value);
+		})
+		.catch(() => {
+			licznik.textContent = 'Nie udało się wczytać wyszukiwarki. Odśwież stronę.';
+		});
+</script>
+
+<style>
+	.czolo {
+		padding-block: 2.5rem 2rem;
+		border-bottom: 6px solid var(--kreska-mocna);
+		background: var(--tlo-wnek);
+	}
+	.czolo__wyzej {
+		display: block;
+		margin: 0 0 0.6rem;
+		font-family: var(--font-sans);
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--tusz-cichy);
+	}
+	.szukaj {
+		max-width: 46rem;
+	}
+	.szukaj__pole {
+		display: flex;
+		border: 2px solid var(--tusz);
+		background: var(--tlo);
+	}
+	.szukaj__pole:focus-within {
+		outline: 3px solid var(--akcent-tlo);
+		outline-offset: 2px;
+	}
+	.szukaj input {
+		flex: 1;
+		min-width: 0;
+		padding: 0.75rem 0.9rem;
+		border: 0;
+		background: transparent;
+		color: var(--tusz);
+		font-family: var(--font-serif), Georgia, serif;
+		font-size: clamp(1.3rem, 3.5vw, 1.8rem);
+		outline: none;
+	}
+	.szukaj input::placeholder {
+		color: var(--tusz-cichy);
+		font-style: italic;
+	}
+	.szukaj button {
+		padding: 0 1.3rem;
+		border: 0;
+		background: var(--tusz);
+		color: var(--tlo);
+		font-family: var(--font-sans);
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		cursor: pointer;
+	}
+	.szukaj button:hover {
+		background: var(--akcent);
+	}
+	:global([data-theme='bialy']) .szukaj button:hover {
+		background: var(--akcent-tlo);
+		color: var(--tusz);
+	}
+	.szukaj__opis {
+		margin: 0.7rem 0 0;
+		font-size: 1rem;
+		font-style: italic;
+		color: var(--tusz-cichy);
+	}
+
+	.wyniki {
+		padding-top: 1.5rem;
+	}
+	.wyniki__licznik {
+		margin: 0 0 1rem;
+		font-family: var(--font-sans);
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--tusz-cichy);
+	}
+	.wyniki__licznik:empty {
+		display: none;
+	}
+	.wyniki__gracze {
+		margin-bottom: 1.75rem;
+	}
+	.wyniki__gracze ul,
+	.wyniki__podpowiedzi {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin: 0.75rem 0 0;
+		padding: 0;
+		list-style: none;
+		font-family: var(--font-sans);
+		font-size: 0.88rem;
+	}
+	.wyniki__gracze li,
+	.wyniki__podpowiedzi li {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.4rem;
+		padding: 0.4rem 0.75rem;
+		border: 1.5px solid var(--tusz);
+	}
+	.wyniki__gracze a,
+	.wyniki__podpowiedzi a {
+		font-weight: 700;
+		color: var(--tusz);
+		text-decoration: none;
+	}
+	.wyniki__gracze a:hover,
+	.wyniki__podpowiedzi a:hover {
+		color: var(--akcent);
+	}
+	.wyniki__gracze span {
+		font-size: 0.78rem;
+		color: var(--tusz-cichy);
+	}
+
+	.wyniki__lista {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		max-width: 50rem;
+	}
+	.wyniki__lista :global(.wynik) {
+		display: grid;
+		gap: 0.4rem;
+		padding-block: 1.2rem;
+		border-top: 1px solid var(--kreska);
+	}
+	.wyniki__lista :global(.wynik:first-child) {
+		border-top: 0;
+		padding-top: 0.25rem;
+	}
+	.wyniki__lista :global(.wynik__tytul) {
+		margin: 0;
+		font-size: 1.45rem;
+		line-height: 1.18;
+		letter-spacing: -0.01em;
+	}
+	.wyniki__lista :global(.wynik__tytul a) {
+		color: var(--tusz);
+		text-decoration: none;
+	}
+	.wyniki__lista :global(.wynik__tytul a:hover) {
+		text-decoration: underline;
+		text-decoration-color: var(--akcent-tlo);
+		text-decoration-thickness: 2px;
+	}
+	.wyniki__lista :global(.wynik__opis) {
+		margin: 0;
+		font-size: 1.02rem;
+		line-height: 1.5;
+		color: var(--tusz-cichy);
+	}
+	.wyniki :global(mark) {
+		padding: 0 0.08em;
+		background: var(--zakreslacz);
+		color: var(--na-zakreslaczu);
+	}
+
+	@media (max-width: 640px) {
+		.czolo {
+			padding-block: 1.75rem 1.5rem;
+		}
+		.szukaj button {
+			padding: 0 0.9rem;
+		}
+		.wyniki__lista :global(.wynik__tytul) {
+			font-size: 1.25rem;
+		}
+	}
+</style>

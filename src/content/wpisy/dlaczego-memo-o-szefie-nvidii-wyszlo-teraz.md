@@ -17,18 +17,22 @@ okladka_licencja: "CC BY 2.0"
 okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=148923909"
 interesy:
   - kto: "Jensen Huang"
+    gracze: ["Jensen Huang"]
     mowi: "Przyznał się do zdrady małżeńskiej i przeprosił rodzinę oraz pracowników."
     zyskuje: "Traci firmę, którą prowadził przez 33 lata."
   - kto: "Zarząd Nvidii"
+    gracze: ["Nvidia"]
     mowi: "Nie ma powodów sądzić, że ucierpiało bezpieczeństwo narodowe."
     zyskuje: "Może zyskać większy wpływ na kierunek firmy. Po raz pierwszy ma osobnego przewodniczącego rady."
   - kto: "Zwolennicy ostrych ograniczeń eksportu chipów do Chin"
     mowi: "W źródłach nie ma ich stanowiska wprost."
     zyskuje: "Mogą zyskać argument, że firma lobbująca za sprzedażą do Chin była celem wywiadu."
   - kto: "Administracja Trumpa"
+    gracze: ["Donald Trump"]
     mowi: "Trump broni Huanga i proponuje na jego miejsce Tima Cooka."
     zyskuje: "To ona zgodziła się na eksport chipów H200 do Chin. Co zyskuje, a co traci?"
   - kto: "Konkurenci i inwestorzy grający na spadki"
+    gracze: ["Inwestorzy"]
     mowi: "W źródłach nie ma ich stanowiska."
     zyskuje: "Mogą zyskać na zamieszaniu i spadku kursu."
 zrodla:

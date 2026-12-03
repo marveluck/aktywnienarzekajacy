@@ -18,18 +18,22 @@ okladka_licencja: "CC BY 4.0"
 okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=193761529"
 interesy:
   - kto: "Elon Musk i Tesla"
+    gracze: ["Elon Musk", "Tesla"]
     mowi: "Na pytanie o Cybercaba za 30 tys. dolarów lub mniej przed 2027 rokiem: „Tak się stanie” (za Teslarati). Sprzedaż obejmie cały kraj po zgodach regulatorów, a abonament 299 dolarów jest za wysoki."
     zyskuje: "Może zyskać dowód, że obietnica z 2024 roku się spełniła, i rozgłos dla Cybercaba przed pierwszymi dostawami."
   - kto: "Marques Brownlee (MKBHD)"
+    gracze: ["Marques Brownlee"]
     mowi: "Zakład dotyczył publicznej dostępności do końca 2026 roku. Zaproszenie to jeszcze nie publiczna sprzedaż, ale „ducha zakładu” uszanuje."
     zyskuje: "Może zyskać materiał do filmów i podcastu bez względu na wynik. Ryzykuje włosy i 1000 dolarów bezzwrotnej zaliczki."
   - kto: "Kupujący na zaproszenie"
     mowi: "Poza Brownlee w cytowanych źródłach głos zabiera tylko Matt Holm, który pokazał potwierdzenie zamówienia."
     zyskuje: "Może zyskać Cybercaba do własnego użytku za mniej niż 30 tys. dolarów. W zamian wpłaca bezzwrotną zaliczkę, płaci abonament i jeździ tylko w strefach Robotaxi."
   - kto: "Inwestorzy Tesli"
+    gracze: ["Inwestorzy"]
     mowi: "W źródłach nie zabierają głosu. Stocktwits podaje, że w piątek (20 listopada) akcje Tesli spadły na regularnej sesji o prawie 8%, a po sesji zyskały około 2%, bez podania przyczyny."
     zyskuje: "Może zyskać argument, że Tesla dowozi zapowiedzi Muska, jeśli pierwsze Cybercaby trafią do klientów przed końcem roku."
   - kto: "Media o Tesli i technologii"
+    gracze: ["Media"]
     mowi: "Nagłówki od „zamawia Cybercaba” po „płaci 30 tys. dolarów”."
     zyskuje: "Może zyskać na tym każda redakcja: Musk, znany youtuber i zakład o włosy w jednym tytule mogą przyciągać czytelników. Tesla North pod tekstem poleca zakup Tesli ze swoim linkiem polecającym."
 zrodla:

@@ -18,15 +18,19 @@ w_skrocie:
   - "Komunikat rządu USA, na który powołują się firmy, nie wymienia żadnych standardów ani terminów. Ocenia, że nowe wyniki nie są natychmiastowym i powszechnym zagrożeniem."
 interesy:
   - kto: "Anthropic"
+    gracze: ["Anthropic"]
     mowi: "Wynik jest teoretyczny i nie ma praktycznych skutków dla dzisiejszych systemów, ale obniża długoterminowe zaufanie firmy do matematyki nowego szyfrowania. Popiera jak najszybsze przejście na nowe standardy."
     zyskuje: "Może zyskać opinię firmy, której model robi poważne badania i która zachowuje się odpowiedzialnie. 30 listopada, jeszcze przed publikacją prac, jej akcje zdrożały o 15,86 proc. Fortune łączy to m.in. z plotkami, ale wymienia też planowane wejście do indeksu MSCI."
   - kto: "Pozostali sygnatariusze (Amazon, Apple, Cloudflare, Google, Microsoft, OpenAI, Oracle)"
+    gracze: ["Amazon", "Apple", "Cloudflare", "Google", "Microsoft", "OpenAI", "Oracle"]
     mowi: "Popierają wytyczne rządu USA i pomagają organizacjom oraz rządom przejść na nowe szyfrowanie w całym internecie."
     zyskuje: "Dostawcy chmury i usług sieciowych mogą zarobić na pomocy w tej zmianie. 30 listopada akcje Cloudflare zdrożały o 11,8 proc. (Fortune), ale nie wiadomo, ile z tego wynika z tematu szyfrowania."
   - kto: "Rząd USA (CISA, NSA, Biuro Krajowego Dyrektora ds. Cyberbezpieczeństwa)"
+    gracze: ["USA"]
     mowi: "Nowe możliwości modeli AI nie są natychmiastowym i powszechnym zagrożeniem, ale infrastrukturę trzeba szybko unowocześnić we współpracy z firmami."
     zyskuje: "Może zyskać szybszą wymianę szyfrowania, do której wzywa czerwcowy dekret prezydenta, i pokazać, że panuje nad sprawą."
   - kto: "Niezależni kryptografowie (m.in. grupa CIRG, Vinod Vaikuntanathan, Ben Recht)"
+    gracze: ["Kryptografowie"]
     mowi: "CIRG radzi dalej przechodzić na nowe szyfrowanie i łączyć je z innym rodzajem szyfrowania. Vaikuntanathan nazywa atak bardzo teoretycznym, a Recht wynikiem o niczym."
     zyskuje: "Ich dziedzina zyskuje uwagę i znaczenie, a ich ocena decyduje o tym, jak poważnie świat potraktuje wynik."
   - kto: "Firmy i urzędy, które muszą wymienić szyfrowanie"

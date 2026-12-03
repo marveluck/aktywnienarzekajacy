@@ -13,9 +13,11 @@ interface Props {
 	wariant?: 'czolowka' | 'lista' | 'kompakt';
 	pokazKategorie?: boolean;
 	zdjecie?: 'miniatura' | 'duze';
+	/** „Czytaj dalej”: gracze wspólni z czytanym wpisem, pokazani w kompakcie jako powód doboru. */
+	wspolniGracze?: { slug: string; nazwa: string }[];
 }
 
-const { wpis, wariant = 'lista', pokazKategorie = true, zdjecie } = Astro.props;
+const { wpis, wariant = 'lista', pokazKategorie = true, zdjecie, wspolniGracze = [] } = Astro.props;
 const { tytul, zajawka, data, kategoria, szkic, interesy, zrodla } = wpis.data;
 const adres = adresWpisu(wpis);
 const obraz = wariant === 'czolowka' || (wariant === 'kompakt' && zdjecie) ? obrazWpisu(wpis) : undefined;
@@ -122,6 +124,18 @@ const liczby = [
 			</h3>
 			{zdjecie === 'duze' && !male && <p class="karta__zajawka">{zajawka}</p>}
 			<p class="karta__liczby">{liczby.join(' · ')}</p>
+			{/* Tylko w kompakcie bez miniatury (tak wygląda „Czytaj dalej”), bo tamten ma stałe wiersze siatki. */}
+			{wspolniGracze.length > 0 && !(male && zdjecie === 'miniatura') && (
+				<p class="karta__wspolni">
+					{wspolniGracze.length === 1 ? 'Wspólny gracz ' : 'Wspólni gracze '}
+					{wspolniGracze.map((g, i) => (
+						<>
+							{i > 0 && ', '}
+							<a href={`/kto/${g.slug}/`}>{g.nazwa}</a>
+						</>
+					))}
+				</p>
+			)}
 			{male && zdjecie === 'miniatura' && (
 				<a class="karta__miniatura" href={adres} tabindex="-1" aria-hidden="true">
 					<img
@@ -160,6 +174,22 @@ const liczby = [
 	.karta__zajawka {
 		margin: 0;
 		color: var(--tusz-cichy);
+	}
+	.karta__wspolni {
+		margin: 0.15rem 0 0;
+		font-family: var(--font-sans);
+		font-size: 0.75rem;
+		color: var(--tusz-cichy);
+	}
+	.karta__wspolni a {
+		font-weight: 600;
+		color: var(--tusz);
+		text-decoration-color: var(--akcent-tlo);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.18em;
+	}
+	.karta__wspolni a:hover {
+		color: var(--akcent);
 	}
 	.karta__liczby {
 		margin: 0;

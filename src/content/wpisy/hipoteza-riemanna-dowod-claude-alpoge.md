@@ -18,18 +18,23 @@ w_skrocie:
   - "Instytut Matematyczny Claya, który za dowód hipotezy Riemanna wyznaczył nagrodę 1 mln dolarów, nadal wymienia ją jako nierozwiązaną."
 interesy:
   - kto: "Levent Alpöge, matematyk Anthropic"
+    gracze: ["Levent Alpöge"]
     mowi: "Wierzy, że razem z Claude'em znalazł dowód. Czytelny opis zapowiada później, a cyniczne odczytanie terminu nazywa fałszywym."
     zyskuje: "Może zyskać miejsce w historii matematyki, jeśli dowód się obroni. Jeśli nie, ryzykuje reputację."
   - kto: "Anthropic"
+    gracze: ["Anthropic"]
     mowi: "Do 21 listopada, 10:30 UTC, Fello AI nie znalazł żadnego oświadczenia firmy."
     zyskuje: "Może zyskać argument, że jej model współtworzy przełomy w matematyce, i to dzień po debiucie na giełdzie."
   - kto: "Społeczność Lean (m.in. Sutherland, Glazer, Buzzard)"
+    gracze: ["Społeczność Lean"]
     mowi: "Sutherland: kod się kompiluje. Glazer: twierdzenie w kodzie to uogólniona hipoteza. Buzzard: czekamy na komparator."
     zyskuje: "Może zyskać uznanie dla Lean jako narzędzia do sprawdzania dowodów, których żaden matematyk jeszcze nie potwierdził."
   - kto: "Konkurencja Anthropic (m.in. OpenAI, Google DeepMind)"
+    gracze: ["OpenAI", "Google"]
     mowi: "W źródłach, które cytujemy, nie ma jej stanowiska."
     zyskuje: "Może zyskać, jeśli dowód upadnie. Jeśli się obroni, wzrośnie wiara w AI w nauce, a na tym zyska cała branża."
   - kto: "Media"
+    gracze: ["Media"]
     mowi: "Nagłówki od „twierdzi, że udowodnił” po „prawie na pewno prawdziwy” i „rozwiązana?”."
     zyskuje: "Może zyskać na tym każda redakcja: AI i najsłynniejszy problem matematyki w jednym tytule przyciągają czytelników."
 zrodla:
