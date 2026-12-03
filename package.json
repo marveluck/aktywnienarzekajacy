@@ -9,12 +9,16 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "komentarze": "wrangler pages dev dist --port 8788 --d1 KOMENTARZE --compatibility-date 2026-11-01"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.6",
     "astro": "^7.4.13",
     "sharp": "^0.35.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.170.0"
   }
 }

@@ -150,6 +150,34 @@ Otwórz Claude Code w folderze `~/Documents/aktywnienarzekajacy` i napisz na prz
 - **Uruchomienie ręczne:** w tym samym miejscu przycisk „Run workflow”.
 - **Reklamy:** po ich włączeniu strona znika, a zadanie niczego nie pobiera (darmowe dane Open-Meteo są tylko niekomercyjne). Wyłącz wtedy też zadanie.
 
+## Komentarze
+
+Pod każdym opublikowanym wpisem jest sekcja „Komentarze”. Czytelnik nie zakłada konta i nie podaje e-maila, tylko podpis i treść. Komentarz nie pojawia się od razu. Najpierw trafia do kolejki, którą przeglądasz na stronie **aktywnienarzekajacy.pl/moderacja/** (Google jej nie indeksuje). Koszt 0 zł w darmowym planie Cloudflare.
+
+- **Moderacja:** wejdź na /moderacja/ i wpisz hasło moderacji. Przy każdym komentarzu wybierasz „Publikuj”, „Odrzuć” albo „Spam”. Opublikowany komentarz widać pod wpisem najpóźniej po minucie. Pod komentarzem możesz dopisać „Odpowiedź autora”. Odrzucone komentarze i spam znikają same po 30 dniach. Opublikowany możesz ukryć w zakładce „Opublikowane”.
+- **Powiadomień e-mailem nie ma.** Zaglądaj na /moderacja/ np. raz dziennie. Liczba przy „Do sprawdzenia” mówi, ile czeka.
+- **Ochrona przed spamem:** ukryte pole-pułapka, odrzucenie formularza wysłanego w mniej niż 3 sekundy, najwyżej 5 komentarzy na godzinę z jednego adresu IP (w bazie jest tylko skrót IP, kasowany po 30 dniach), komentarz z więcej niż dwoma linkami od razu trafia do spamu.
+- **Prośba o usunięcie komentarza** przychodzi na kontakt@. Znajdź komentarz na /moderacja/ w „Opublikowanych”, kliknij „Ukryj”, potem w „Odrzuconych” „Usuń na zawsze”.
+
+### Uruchomienie na Cloudflare (raz, przed pierwszą publikacją komentarzy)
+
+Zrób to **przed** wysłaniem zmian z komentarzami na GitHuba. Bez tych kroków strona działa, ale pod wpisami jest komunikat, że komentarze nie działają.
+
+1. Cloudflare → **Storage & databases → D1 SQL database → Create database**. Nazwa `komentarze`, lokalizacja „Western Europe” (Europa Zachodnia).
+2. **Workers & Pages → aktywnienarzekajacy → Settings → Bindings → Add → D1 database.** Nazwa zmiennej `KOMENTARZE` (wielkimi literami), baza `komentarze`. Zapisz.
+3. W tym samym projekcie **Settings → Variables and Secrets → Add**. Typ **Secret**, nazwa `MODERACJA_HASLO`, wartość to długie hasło (co najmniej 20 znaków, najlepiej wygenerowane przez menedżer haseł). Zapisz je w menedżerze haseł. Nikomu go nie wysyłaj, także Claude'owi.
+4. Dopiero teraz commit i push. Tabela w bazie zakłada się sama przy pierwszym komentarzu.
+
+Zmiana hasła to ten sam krok 3 i ponowne wdrożenie (Deployments → „Retry deployment” przy ostatnim).
+
+### Test komentarzy na komputerze
+
+1. `npm run build`
+2. `npm run komentarze` (lokalny Cloudflare z bazą na http://localhost:8788; baza leży w folderze `.wrangler/`, poza GitHubem)
+3. `npm run dev` i wpis na http://localhost:4321. Podgląd przekazuje komentarze do serwera z punktu 2.
+
+Hasło moderacji do testów jest w pliku `.dev.vars` (tylko na tym komputerze, poza GitHubem). Komentarze widać tylko pod opublikowanymi wpisami, pod szkicami nie.
+
 ## Później: reklamy (AdSense)
 
 Kiedy strona będzie działać na własnej domenie i będzie miała kilkanaście własnych wpisów (Google nie podaje progu), potrzebne będą:

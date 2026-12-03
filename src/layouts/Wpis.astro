@@ -4,6 +4,7 @@ import type { MarkdownHeading } from 'astro';
 import Data from '../components/Data.astro';
 import Etykieta from '../components/Etykieta.astro';
 import KartaWpisu from '../components/KartaWpisu.astro';
+import Komentarze from '../components/Komentarze.astro';
 import MapaInteresow from '../components/MapaInteresow.astro';
 import Reklama from '../components/Reklama.astro';
 import Zrodla from '../components/Zrodla.astro';
@@ -75,6 +76,11 @@ const dane = daneWpisu(wpis, adresWpisu(wpis));
 				<p class="wpis__skroty">
 					{interesy.length > 0 && <a href="#mapa">{odmiana(interesy.length, 'strona', 'strony', 'stron')} sprawy</a>}
 					<a href="#zrodla">{zrodla.length > 0 ? odmiana(zrodla.length, 'źródło', 'źródła', 'źródeł') : 'źródła'}</a>
+					{!szkic && (
+						<a href="#komentarze" data-komentarze-skrot>
+							komentarze
+						</a>
+					)}
 				</p>
 			</div>
 		</header>
@@ -161,6 +167,9 @@ const dane = daneWpisu(wpis, adresWpisu(wpis));
 				}
 
 				<Zrodla zrodla={zrodla} />
+
+				{/* Komentarze tylko pod opublikowanymi wpisami (szkic nie ma jeszcze adresu na stronie). */}
+				{!szkic && <Komentarze wpis={wpis.id} />}
 			</div>
 
 			<aside class="wpis__bok">
@@ -183,6 +192,13 @@ const dane = daneWpisu(wpis, adresWpisu(wpis));
 										Źródła
 									</a>
 								</li>
+								{!szkic && (
+									<li>
+										<a href="#komentarze" data-spis="komentarze">
+											Komentarze
+										</a>
+									</li>
+								)}
 							</ol>
 						</nav>
 					)

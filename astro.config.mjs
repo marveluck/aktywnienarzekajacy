@@ -29,6 +29,8 @@ export default defineConfig({
 	// rozdzialy(): dzieli treść na rozdziały (## …), żeby „Gdzie leży środek” i „Moje narzekanie” miały własny wygląd.
 	integrations: [
 		sitemap({
+			// Strona moderacji komentarzy nie jest dla Google.
+			filter: (adres) => !adres.includes('/moderacja/'),
 			serialize(element) {
 				const sciezka = new URL(element.url).pathname;
 				// Pogoda zmienia się przy każdym budowaniu (codziennie rano).
@@ -43,6 +45,13 @@ export default defineConfig({
 		}),
 		rozdzialy(),
 	],
+	// Komentarze: lokalnie /api/* obsługuje `npm run komentarze` (Cloudflare Pages Functions + D1 na porcie 8788),
+	// a podgląd na localhost:4321 przekazuje mu te zapytania. Na stronie robi to sam Cloudflare.
+	vite: {
+		server: {
+			proxy: { '/api': { target: 'http://localhost:8788', changeOrigin: true } },
+		},
+	},
 	// Fonty są pobierane przy budowaniu i serwowane z naszej domeny
 	// (bez łączenia się czytelnika z Google Fonts, czyli bez kłopotu z RODO).
 	fonts: [

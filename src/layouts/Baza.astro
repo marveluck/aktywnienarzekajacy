@@ -15,15 +15,16 @@ interface Props {
 	duzyNaglowek?: boolean;
 	artykul?: { opublikowano: Date; zmieniono?: Date; dzial?: string };
 	dane?: unknown[];
+	noindex?: boolean;
 }
 
-const { tytul, opis, obraz, obrazOpis, obrazWymiary, typ, aktywna, duzyNaglowek = false, artykul, dane } = Astro.props;
+const { tytul, opis, obraz, obrazOpis, obrazWymiary, typ, aktywna, duzyNaglowek = false, artykul, dane, noindex } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="pl">
 	<head>
-		<Glowa tytul={tytul} opis={opis} obraz={obraz} obrazOpis={obrazOpis} obrazWymiary={obrazWymiary} typ={typ} artykul={artykul} dane={dane} />
+		<Glowa tytul={tytul} opis={opis} obraz={obraz} obrazOpis={obrazOpis} obrazWymiary={obrazWymiary} typ={typ} artykul={artykul} dane={dane} noindex={noindex} />
 		<slot name="head" />
 	</head>
 	<body>

@@ -77,6 +77,7 @@ Styl gazety: winieta „aktywnie NARZEKAJĄCY” (Anton), tekst i tytuły w News
 
 - `npm run dev` uruchamia podgląd na http://localhost:4321, gdzie widać też szkice; `npx astro dev stop` go zatrzymuje
 - `npm run build` buduje stronę do `dist/` i jest dobrym testem przed publikacją
+- `npm run komentarze` uruchamia lokalnie Pages Functions z bazą D1 na http://localhost:8788 (najpierw `npm run build`). Podgląd na 4321 przekazuje do niego `/api/*`. Hasło do testów jest w `.dev.vars` (poza repo).
 
 ## Gdzie co jest
 
@@ -84,3 +85,4 @@ Styl gazety: winieta „aktywnie NARZEKAJĄCY” (Anton), tekst i tytuły w News
 - `src/content/strony/o-mnie.md`: strona „O co chodzi”
 - `.pages.yml`: panel edycji Pages CMS; pola muszą się zgadzać ze schematem w `src/content.config.ts`
 - `INSTRUKCJA.md`: instrukcja dla Mateusza (domena, publikacja, dodawanie wpisów)
+- Komentarze (od 3.12.2026): `src/components/Komentarze.astro` (sekcja pod każdym opublikowanym wpisem, wstawiona w `src/layouts/Wpis.astro`), `functions/api/komentarze.ts` i `functions/api/moderacja.ts` (Cloudflare Pages Functions), wspólny kod w `serwer/komentarze.ts`, baza D1 pod nazwą `KOMENTARZE`, hasło moderacji w sekrecie `MODERACJA_HASLO`, kolejka na `/moderacja/`. Każdy komentarz czeka na zatwierdzenie przez Mateusza. Bez skryptów firm trzecich (decyzja z 3.12.2026). Turnstile od Cloudflare dokładamy dopiero wtedy, gdy boty zaleją kolejkę, i tylko po zgodzie Mateusza. Nie moderujesz komentarzy sam i nie prosisz o hasło. Test lokalny i kroki w Cloudflare są w `INSTRUKCJA.md` („Komentarze”).

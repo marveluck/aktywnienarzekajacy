@@ -3,7 +3,7 @@ tytul: "Polityka prywatności"
 opis: "Jakie dane przetwarza aktywnienarzekajacy.pl, po co, kto je przetwarza i jakie masz prawa."
 ---
 
-Ostatnia aktualizacja: 2 grudnia 2026 roku.
+Ostatnia aktualizacja: 3 grudnia 2026 roku.
 
 ## Kto odpowiada za Twoje dane
 
@@ -11,7 +11,7 @@ Administratorem danych jest Mateusz Leciejewski, prowadzący działalność gosp
 
 ## Co się dzieje, gdy czytasz stronę
 
-Strona nie ma kont ani komentarzy. Żeby ją czytać, nie musisz podawać żadnych danych. Adres e-mail podajesz tylko wtedy, gdy chcesz dostawać newsletter.
+Strona nie ma kont. Żeby ją czytać, nie musisz podawać żadnych danych. Podajesz je tylko wtedy, gdy zapisujesz się na newsletter albo piszesz komentarz.
 
 Stronę dostarcza Cloudflare (Cloudflare, Inc.). Przy każdym wejściu serwery Cloudflare automatycznie przetwarzają dane techniczne: adres IP, rodzaj przeglądarki i urządzenia, odwiedzany adres i czas wizyty. Służy to dostarczeniu strony oraz ochronie przed atakami i nadużyciami. Podstawą jest nasz prawnie uzasadniony interes, czyli działanie i bezpieczeństwo strony (art. 6 ust. 1 lit. f RODO).
 
@@ -34,6 +34,16 @@ Jeśli zapiszesz się na [newsletter](/newsletter/), przetwarzamy Twój adres e-
 Możesz wypisać się w każdej chwili: linkiem w każdej wiadomości albo pisząc na kontakt@aktywnienarzekajacy.pl. Adres przechowujemy do wypisania. Potem zostaje na liście wypisanych, żeby nic więcej do Ciebie nie trafiło i żeby można było wykazać, na co była zgoda. Jeśli chcesz, żebyśmy usunęli go całkiem, napisz.
 
 Formularz wysyła adres prosto do serwerów MailerLite, więc widzą one wtedy także Twój adres IP. Listę i wysyłkę obsługuje MailerLite (MailerLite Limited, 88 Harcourt Street, Dublin 2, Irlandia), który przetwarza dane w naszym imieniu. MailerLite mierzy otwarcia wiadomości i kliknięcia w linki, między innymi za pomocą małego obrazka w treści, i może przy tym zapisać adres IP oraz rodzaj przeglądarki albo programu pocztowego. Dane są przechowywane w centrum danych w Unii Europejskiej. MailerLite i jego podwykonawcy mogą jednak przetwarzać je także poza Europejskim Obszarem Gospodarczym, a przy przekazaniu do państwa bez uznanej ochrony stosują standardowe klauzule umowne. Więcej w [polityce prywatności MailerLite](https://www.mailerlite.com/legal/privacy-policy) i [umowie powierzenia](https://www.mailerlite.com/legal/data-processing-agreement).
+
+## Komentarze
+
+Pod wpisami możesz zostawić komentarz bez zakładania konta i bez podawania adresu e-mail. Zapisujemy podpis, który sam wybierasz (może to być pseudonim), treść komentarza, wpis, pod którym go piszesz, i czas wysłania. Adres IP od razu zamieniamy na skrót utworzony tajnym kluczem i zapisujemy tylko ten skrót. Służy on do ograniczenia liczby komentarzy wysyłanych z jednego miejsca i do ochrony przed spamem. Kasujemy go po 30 dniach.
+
+Każdy komentarz czytamy przed publikacją. Opublikowany komentarz widzi każdy czytelnik, razem z podpisem i datą. Nie publikujemy obelg, gróźb, mowy nienawiści, reklam ani cudzych danych osobowych, więc nie wpisuj do komentarza danych innych osób ani swoich, jeśli nie chcesz, żeby były widoczne. Komentarze odrzucone i uznane za spam kasujemy po 30 dniach. Opublikowane zostają tak długo jak wpis, pod którym są, chyba że poprosisz o ich usunięcie.
+
+Podstawą jest nasz prawnie uzasadniony interes, czyli prowadzenie dyskusji pod wpisami i ochrona strony przed nadużyciami (art. 6 ust. 1 lit. f RODO). Pisanie komentarzy jest dobrowolne. Jeśli chcesz usunąć albo poprawić swój komentarz, napisz na kontakt@aktywnienarzekajacy.pl i podaj wpis, podpis i przybliżony czas wysłania. Nie znamy Twojego adresu e-mail, więc możemy poprosić o szczegóły, które potwierdzą, że komentarz jest Twój.
+
+Komentarze przechowuje Cloudflare w swojej bazie danych (Cloudflare D1), w ramach tej samej usługi, która dostarcza stronę. Cloudflare przetwarza je w naszym imieniu na zasadach opisanych wyżej, w części o czytaniu strony. Formularz i lista komentarzy działają naszym własnym skryptem, bez narzędzi innych firm.
 
 ## Twoje prawa
 

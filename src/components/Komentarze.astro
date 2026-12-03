@@ -1,0 +1,356 @@
+---
+// Komentarze pod wpisem. Lista i formularz działają własnym skryptem (fetch do /api/komentarze),
+// bez skryptów firm trzecich i bez kont. Każdy komentarz czeka na moderację (/moderacja/).
+// Serwer: functions/api/komentarze.ts, baza D1.
+interface Props {
+	/** Adres wpisu, czyli id z kolekcji (to samo co w /wpisy/<adres>/). */
+	wpis: string;
+}
+
+const { wpis } = Astro.props;
+---
+
+<section class="komentarze" id="komentarze" aria-labelledby="komentarze-tytul" data-komentarze data-wpis={wpis}>
+	<h2 id="komentarze-tytul" class="naglowek-sekcji">
+		Komentarze <span class="komentarze__licznik" data-licznik></span>
+	</h2>
+
+	<p class="komentarze__stan" data-stan role="status">Wczytuję komentarze…</p>
+	<ol class="komentarze__lista" data-lista hidden></ol>
+	<noscript><p class="komentarze__stan">Komentarze widać i można dodać po włączeniu JavaScriptu.</p></noscript>
+
+	<form class="komentarz-form" data-formularz hidden novalidate>
+		<h3 class="komentarz-form__tytul">Napisz komentarz</h3>
+		<p class="komentarz-form__zasady">
+			Publikuję komentarze na temat wpisu, także te, które się ze mną nie zgadzają. Nie publikuję obelg, gróźb,
+			mowy nienawiści, reklam ani cudzych danych osobowych. Każdy komentarz czytam przed publikacją, więc pojawi
+			się z opóźnieniem.
+		</p>
+
+		<label for="k-podpis">Podpis <span>(imię albo pseudonim, będzie widoczny)</span></label>
+		<input id="k-podpis" name="podpis" type="text" minlength="2" maxlength="40" autocomplete="nickname" required />
+
+		<label for="k-tresc">Komentarz</label>
+		<textarea id="k-tresc" name="tresc" rows="5" minlength="3" maxlength="2000" required></textarea>
+		<p class="komentarz-form__znaki" data-znaki aria-live="off">0 / 2000</p>
+
+		<div class="komentarz-form__pulapka" aria-hidden="true">
+			<label for="k-strona">Nie wypełniaj tego pola</label>
+			<input id="k-strona" name="strona" type="text" tabindex="-1" autocomplete="off" />
+		</div>
+
+		<button type="submit">Wyślij komentarz</button>
+		<p class="komentarz-form__wynik" data-wynik role="status"></p>
+		<p class="komentarz-form__uwaga">
+			Zapisuję podpis, treść i datę komentarza. Adres IP zamieniam na skrót, który chroni przed spamem i znika po
+			30 dniach. Więcej piszę w <a href="/polityka-prywatnosci/#rozdzial-komentarze">polityce prywatności</a>.
+		</p>
+	</form>
+</section>
+
+<script>
+	interface Komentarz {
+		id: number;
+		podpis: string;
+		tresc: string;
+		odpowiedz: string | null;
+		utworzono: string;
+	}
+
+	const sekcja = document.querySelector<HTMLElement>('[data-komentarze]');
+	if (sekcja) {
+		const wpis = sekcja.dataset.wpis ?? '';
+		const stan = sekcja.querySelector<HTMLElement>('[data-stan]')!;
+		const lista = sekcja.querySelector<HTMLOListElement>('[data-lista]')!;
+		const licznik = sekcja.querySelector<HTMLElement>('[data-licznik]')!;
+		const formularz = sekcja.querySelector<HTMLFormElement>('[data-formularz]')!;
+		const pole = formularz.querySelector<HTMLTextAreaElement>('textarea')!;
+		const znaki = formularz.querySelector<HTMLElement>('[data-znaki]')!;
+		const wynik = formularz.querySelector<HTMLElement>('[data-wynik]')!;
+		const przycisk = formularz.querySelector<HTMLButtonElement>('button')!;
+		const skrot = document.querySelector<HTMLElement>('[data-komentarze-skrot]');
+		const otwarto = Date.now();
+		formularz.hidden = false;
+
+		const data = new Intl.DateTimeFormat('pl-PL', {
+			day: 'numeric',
+			month: 'long',
+			year: 'numeric',
+			hour: '2-digit',
+			minute: '2-digit',
+			timeZone: 'Europe/Warsaw',
+		});
+		const odmiana = (n: number) => {
+			if (n === 1) return '1 komentarz';
+			const r10 = n % 10;
+			const r100 = n % 100;
+			return `${n} ${r10 >= 2 && r10 <= 4 && (r100 < 12 || r100 > 14) ? 'komentarze' : 'komentarzy'}`;
+		};
+		const akapit = (klasa: string, tekst: string) => {
+			const p = document.createElement('p');
+			p.className = klasa;
+			p.textContent = tekst;
+			return p;
+		};
+
+		// Tylko textContent: treść komentarza nigdy nie jest wstawiana jako HTML.
+		const element = (k: Komentarz) => {
+			const li = document.createElement('li');
+			li.className = 'komentarz';
+			li.id = `komentarz-${k.id}`;
+			const glowa = document.createElement('p');
+			glowa.className = 'komentarz__glowa';
+			const kto = document.createElement('strong');
+			kto.textContent = k.podpis;
+			const kiedy = document.createElement('time');
+			kiedy.dateTime = k.utworzono;
+			kiedy.textContent = data.format(new Date(k.utworzono));
+			glowa.append(kto, kiedy);
+			li.append(glowa, akapit('komentarz__tresc', k.tresc));
+			if (k.odpowiedz) {
+				const odp = document.createElement('div');
+				odp.className = 'komentarz__odpowiedz';
+				odp.append(akapit('komentarz__kto', 'Odpowiada autor'), akapit('komentarz__tresc', k.odpowiedz));
+				li.append(odp);
+			}
+			return li;
+		};
+
+		const wczytaj = async () => {
+			try {
+				const r = await fetch(`/api/komentarze?wpis=${encodeURIComponent(wpis)}`, { credentials: 'omit' });
+				const d = await r.json();
+				if (!d.ok) throw new Error(d.blad);
+				const komentarze: Komentarz[] = d.komentarze;
+				lista.replaceChildren(...komentarze.map(element));
+				lista.hidden = komentarze.length === 0;
+				stan.textContent = komentarze.length === 0 ? 'Nikt jeszcze nie skomentował tego wpisu.' : '';
+				stan.hidden = komentarze.length > 0;
+				licznik.textContent = komentarze.length > 0 ? String(komentarze.length) : '';
+				if (skrot) skrot.textContent = komentarze.length > 0 ? odmiana(komentarze.length) : 'skomentuj';
+				if (location.hash.startsWith('#komentarz-')) document.querySelector(location.hash)?.scrollIntoView();
+			} catch {
+				stan.textContent = 'Nie udało się wczytać komentarzy. Odśwież stronę za chwilę.';
+			}
+		};
+		wczytaj();
+
+		pole.addEventListener('input', () => {
+			znaki.textContent = `${pole.value.length} / ${pole.maxLength}`;
+		});
+
+		formularz.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			const dane = new FormData(formularz);
+			const podpis = String(dane.get('podpis') ?? '').trim();
+			const tresc = String(dane.get('tresc') ?? '').trim();
+			const pokaz = (tekst: string, rodzaj: 'ok' | 'blad') => {
+				wynik.textContent = tekst;
+				wynik.dataset.rodzaj = rodzaj;
+			};
+			if (podpis.length < 2) return pokaz('Podpisz się imieniem albo pseudonimem (co najmniej 2 znaki).', 'blad');
+			if (tresc.length < 3) return pokaz('Napisz komentarz (co najmniej 3 znaki).', 'blad');
+
+			przycisk.disabled = true;
+			pokaz('Wysyłam…', 'ok');
+			try {
+				const r = await fetch('/api/komentarze', {
+					method: 'POST',
+					headers: { 'content-type': 'application/json' },
+					credentials: 'omit',
+					body: JSON.stringify({
+						wpis,
+						podpis,
+						tresc,
+						strona: dane.get('strona') ?? '',
+						czas: Math.round((Date.now() - otwarto) / 1000),
+					}),
+				});
+				const d = await r.json().catch(() => ({}));
+				if (d.ok) {
+					pokaz(d.wiadomosc, 'ok');
+					pole.value = '';
+					znaki.textContent = `0 / ${pole.maxLength}`;
+				} else {
+					pokaz(d.blad ?? 'Nie udało się wysłać. Spróbuj za chwilę.', 'blad');
+				}
+			} catch {
+				pokaz('Nie udało się połączyć. Spróbuj za chwilę.', 'blad');
+			}
+			przycisk.disabled = false;
+		});
+	}
+</script>
+
+<style>
+	.komentarze {
+		margin-top: 3rem;
+	}
+	.komentarze__licznik {
+		color: var(--tusz-cichy);
+	}
+	.komentarze__stan {
+		margin: 0.75rem 0 0;
+		font-style: italic;
+		color: var(--tusz-cichy);
+	}
+	.komentarze__lista {
+		margin: 0.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.komentarze :global(.komentarz) {
+		padding-block: 1rem;
+		border-bottom: 1px solid var(--kreska);
+		scroll-margin-top: 1.5rem;
+	}
+	.komentarze :global(.komentarz:target) {
+		background: var(--tlo-wnek);
+		box-shadow: -0.75rem 0 0 var(--tlo-wnek), 0.75rem 0 0 var(--tlo-wnek);
+	}
+	.komentarze :global(.komentarz__glowa) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.2rem 0.75rem;
+		margin: 0 0 0.35rem;
+		font-family: var(--font-sans);
+		font-size: 0.85rem;
+	}
+	.komentarze :global(.komentarz__glowa strong) {
+		color: var(--tusz);
+	}
+	.komentarze :global(.komentarz__glowa time) {
+		font-size: 0.78rem;
+		color: var(--tusz-cichy);
+	}
+	.komentarze :global(.komentarz__tresc) {
+		margin: 0;
+		font-size: 1.02rem;
+		line-height: 1.55;
+		white-space: pre-line;
+		overflow-wrap: anywhere;
+	}
+	.komentarze :global(.komentarz__odpowiedz) {
+		margin: 0.85rem 0 0 1rem;
+		padding-left: 0.9rem;
+		border-left: 3px solid var(--akcent-tlo);
+	}
+	.komentarze :global(.komentarz__kto) {
+		margin: 0 0 0.25rem;
+		font-family: var(--font-sans);
+		font-size: 0.7rem;
+		font-weight: 800;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--akcent);
+	}
+
+	.komentarz-form {
+		display: grid;
+		gap: 0.6rem;
+		margin-top: 2rem;
+		padding: 1.5rem;
+		border: 2px solid var(--tusz);
+		box-shadow: 6px 6px 0 var(--akcent-tlo);
+		font-family: var(--font-sans);
+		font-size: 0.95rem;
+	}
+	.komentarz-form[hidden] {
+		display: none;
+	}
+	.komentarz-form__tytul {
+		margin: 0;
+		font-size: 1.3rem;
+		font-weight: 800;
+	}
+	.komentarz-form__zasady {
+		margin: 0 0 0.4rem;
+		font-size: 0.88rem;
+		line-height: 1.5;
+		color: var(--tusz-cichy);
+	}
+	.komentarz-form label {
+		font-weight: 700;
+	}
+	.komentarz-form label span {
+		font-weight: 400;
+		color: var(--tusz-cichy);
+	}
+	.komentarz-form input,
+	.komentarz-form textarea {
+		width: 100%;
+		padding: 0.7rem 0.8rem;
+		font: inherit;
+		color: var(--tusz);
+		background: transparent;
+		border: 1px solid var(--kreska-mocna);
+		border-radius: 0;
+	}
+	.komentarz-form textarea {
+		min-height: 8rem;
+		resize: vertical;
+		font-family: var(--font-serif);
+		font-size: 1.02rem;
+		line-height: 1.5;
+	}
+	.komentarz-form input:focus-visible,
+	.komentarz-form textarea:focus-visible {
+		outline: 2px solid var(--akcent-tlo);
+		outline-offset: 1px;
+	}
+	.komentarz-form__znaki {
+		margin: -0.35rem 0 0;
+		font-size: 0.78rem;
+		text-align: right;
+		color: var(--tusz-cichy);
+	}
+	.komentarz-form__pulapka {
+		position: absolute;
+		left: -10000px;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+	.komentarz-form button {
+		justify-self: start;
+		min-height: 44px;
+		padding: 0.7rem 1.4rem;
+		font: inherit;
+		font-weight: 700;
+		color: var(--tusz);
+		background: transparent;
+		border: 2px solid var(--tusz);
+		cursor: pointer;
+	}
+	.komentarz-form button:hover {
+		background: var(--tusz);
+		color: var(--tlo);
+	}
+	.komentarz-form button:disabled {
+		opacity: 0.5;
+		cursor: wait;
+	}
+	.komentarz-form__wynik {
+		margin: 0;
+		font-weight: 700;
+	}
+	.komentarz-form__wynik:empty {
+		display: none;
+	}
+	.komentarz-form__wynik[data-rodzaj='blad'] {
+		color: var(--akcent);
+	}
+	.komentarz-form__uwaga {
+		margin: 0;
+		font-size: 0.8rem;
+		line-height: 1.45;
+		color: var(--tusz-cichy);
+	}
+	@media (max-width: 640px) {
+		.komentarz-form {
+			padding: 1.1rem;
+			box-shadow: 4px 4px 0 var(--akcent-tlo);
+		}
+	}
+</style>

@@ -1,0 +1,457 @@
+---
+// Moderacja komentarzy. Strona jest publiczna, ale bez hasła nic nie pokaże: dane i akcje idą przez
+// /api/moderacja, które sprawdza hasło MODERACJA_HASLO. Hasło trzymamy tylko w sessionStorage tej karty.
+// Google jej nie indeksuje (noindex) i nie ma jej w mapie strony.
+import Baza from '../layouts/Baza.astro';
+import { pobierzWpisy } from '../lib/wpisy';
+
+const tytuly = Object.fromEntries((await pobierzWpisy()).map((w) => [w.id, w.data.tytul]));
+---
+
+<Baza tytul="Moderacja komentarzy" opis="Kolejka komentarzy do sprawdzenia." noindex>
+	<article class="szeroki moderacja">
+		<header class="moderacja__glowa">
+			<p class="kicker">Moderacja</p>
+			<h1>Komentarze</h1>
+		</header>
+
+		<form class="logowanie" data-logowanie>
+			<label for="m-haslo">Hasło moderacji</label>
+			<input id="m-haslo" type="password" autocomplete="current-password" required />
+			<button type="submit">Wejdź</button>
+			<p class="logowanie__wynik" data-logowanie-wynik role="status"></p>
+			<p class="logowanie__uwaga">
+				Hasło jest w Cloudflare w ustawieniach projektu jako sekret MODERACJA_HASLO. Przeglądarka pamięta je tylko
+				do zamknięcia tej karty.
+			</p>
+		</form>
+
+		<div class="panel" data-panel hidden>
+			<div class="panel__pasek">
+				<div class="zakladki" role="tablist" aria-label="Rodzaj komentarzy">
+					<button type="button" role="tab" data-status="oczekuje" aria-selected="true">
+						Do sprawdzenia <span data-liczba="oczekuje"></span>
+					</button>
+					<button type="button" role="tab" data-status="opublikowany" aria-selected="false">
+						Opublikowane <span data-liczba="opublikowany"></span>
+					</button>
+					<button type="button" role="tab" data-status="odrzucony" aria-selected="false">
+						Odrzucone <span data-liczba="odrzucony"></span>
+					</button>
+					<button type="button" role="tab" data-status="spam" aria-selected="false">
+						Spam <span data-liczba="spam"></span>
+					</button>
+				</div>
+				<div class="panel__narzedzia">
+					<button type="button" data-odswiez>Odśwież</button>
+					<button type="button" data-wyloguj>Wyloguj</button>
+				</div>
+			</div>
+			<p class="panel__stan" data-stan role="status"></p>
+			<p class="panel__opis" data-opis></p>
+			<ol class="kolejka" data-kolejka></ol>
+		</div>
+	</article>
+	<script is:inline type="application/json" id="tytuly-wpisow" set:html={JSON.stringify(tytuly).replace(/</g, '\\u003c')} />
+</Baza>
+
+<script>
+	type Status = 'oczekuje' | 'opublikowany' | 'odrzucony' | 'spam';
+	interface Komentarz {
+		id: number;
+		wpis: string;
+		podpis: string;
+		tresc: string;
+		odpowiedz: string | null;
+		status: Status;
+		utworzono: string;
+	}
+
+	const KLUCZ = 'moderacja-haslo';
+	const OPISY: Record<Status, string> = {
+		oczekuje: 'Te komentarze czekają na decyzję. Czytelnicy ich nie widzą.',
+		opublikowany: 'Te komentarze widać pod wpisami. Ukryty komentarz przechodzi do odrzuconych.',
+		odrzucony: 'Odrzucone komentarze znikają same po 30 dniach.',
+		spam: 'Spam (także komentarze z więcej niż dwoma linkami) znika sam po 30 dniach.',
+	};
+	const PRZYCISKI: Record<Status, [string, string][]> = {
+		oczekuje: [
+			['publikuj', 'Publikuj'],
+			['odrzuc', 'Odrzuć'],
+			['spam', 'Spam'],
+		],
+		opublikowany: [['odrzuc', 'Ukryj']],
+		odrzucony: [
+			['publikuj', 'Publikuj'],
+			['usun', 'Usuń na zawsze'],
+		],
+		spam: [
+			['przywroc', 'Do sprawdzenia'],
+			['usun', 'Usuń na zawsze'],
+		],
+	};
+
+	const tytuly: Record<string, string> = JSON.parse(document.getElementById('tytuly-wpisow')?.textContent ?? '{}');
+	const logowanie = document.querySelector<HTMLFormElement>('[data-logowanie]')!;
+	const poleHasla = logowanie.querySelector<HTMLInputElement>('input')!;
+	const wynikLogowania = document.querySelector<HTMLElement>('[data-logowanie-wynik]')!;
+	const panel = document.querySelector<HTMLElement>('[data-panel]')!;
+	const stan = document.querySelector<HTMLElement>('[data-stan]')!;
+	const opis = document.querySelector<HTMLElement>('[data-opis]')!;
+	const kolejka = document.querySelector<HTMLOListElement>('[data-kolejka]')!;
+	const zakladki = [...document.querySelectorAll<HTMLButtonElement>('[data-status]')];
+
+	let haslo = sessionStorage.getItem(KLUCZ) ?? '';
+	let status: Status = 'oczekuje';
+	const data = new Intl.DateTimeFormat('pl-PL', {
+		day: 'numeric',
+		month: 'long',
+		hour: '2-digit',
+		minute: '2-digit',
+		timeZone: 'Europe/Warsaw',
+	});
+
+	class BrakDostepu extends Error {}
+
+	async function api(adres: string, cialo?: unknown) {
+		const r = await fetch(adres, {
+			method: cialo ? 'POST' : 'GET',
+			headers: { authorization: `Bearer ${haslo}`, 'content-type': 'application/json' },
+			body: cialo ? JSON.stringify(cialo) : undefined,
+			credentials: 'omit',
+			cache: 'no-store',
+		});
+		const d = await r.json().catch(() => ({ ok: false, blad: `Serwer odpowiedział błędem ${r.status}.` }));
+		if (r.status === 401) throw new BrakDostepu(d.blad);
+		if (!d.ok) throw new Error(d.blad);
+		return d;
+	}
+
+	function wyloguj(powod = '') {
+		haslo = '';
+		sessionStorage.removeItem(KLUCZ);
+		panel.hidden = true;
+		logowanie.hidden = false;
+		wynikLogowania.textContent = powod;
+		poleHasla.value = '';
+		poleHasla.focus();
+	}
+
+	const el = <K extends keyof HTMLElementTagNameMap>(tag: K, klasa = '', tekst = '') => {
+		const e = document.createElement(tag);
+		if (klasa) e.className = klasa;
+		if (tekst) e.textContent = tekst;
+		return e;
+	};
+
+	function karta(k: Komentarz) {
+		const li = el('li', 'mod');
+		const glowa = el('p', 'mod__glowa');
+		const link = el('a', 'mod__wpis', tytuly[k.wpis] ?? k.wpis);
+		link.href = `/wpisy/${k.wpis}/${k.status === 'opublikowany' ? `#komentarz-${k.id}` : ''}`;
+		link.target = '_blank';
+		glowa.append(link, el('strong', '', k.podpis), el('time', '', data.format(new Date(k.utworzono))));
+		li.append(glowa, el('p', 'mod__tresc', k.tresc));
+
+		if (k.odpowiedz) {
+			const odp = el('div', 'mod__odpowiedz');
+			odp.append(el('p', 'mod__kto', 'Twoja odpowiedź'), el('p', 'mod__tresc', k.odpowiedz));
+			li.append(odp);
+		}
+
+		const akcje = el('div', 'mod__akcje');
+		for (const [akcja, napis] of PRZYCISKI[k.status]) {
+			const b = el('button', akcja === 'publikuj' ? 'glowny' : akcja === 'usun' ? 'niebezpieczny' : '', napis);
+			b.type = 'button';
+			b.addEventListener('click', () => wykonaj(k.id, akcja, b));
+			akcje.append(b);
+		}
+		li.append(akcje);
+
+		if (k.status === 'oczekuje' || k.status === 'opublikowany') {
+			const rozwin = el('details', 'mod__odpowiedz-form');
+			rozwin.append(el('summary', '', k.odpowiedz ? 'Zmień odpowiedź' : 'Odpowiedz jako autor'));
+			const pole = el('textarea');
+			pole.rows = 3;
+			pole.maxLength = 2000;
+			pole.value = k.odpowiedz ?? '';
+			pole.setAttribute('aria-label', 'Odpowiedź autora');
+			const zapisz = el('button', '', 'Zapisz odpowiedź');
+			zapisz.type = 'button';
+			zapisz.addEventListener('click', () => wykonaj(k.id, 'odpowiedz', zapisz, pole.value));
+			rozwin.append(pole, zapisz, el('p', 'mod__pomoc', 'Pusta odpowiedź usuwa ją spod komentarza.'));
+			li.append(rozwin);
+		}
+		return li;
+	}
+
+	async function wczytaj() {
+		stan.textContent = 'Wczytuję…';
+		try {
+			const d = await api(`/api/moderacja?status=${status}`);
+			for (const [s, n] of Object.entries(d.liczby as Record<string, number>)) {
+				const span = document.querySelector(`[data-liczba="${s}"]`);
+				if (span) span.textContent = n > 0 ? String(n) : '';
+			}
+			kolejka.replaceChildren(...(d.komentarze as Komentarz[]).map(karta));
+			stan.textContent = d.komentarze.length === 0 ? 'Pusto. Nic tu nie czeka.' : '';
+			opis.textContent = OPISY[status];
+			logowanie.hidden = true;
+			panel.hidden = false;
+		} catch (e) {
+			if (e instanceof BrakDostepu) return wyloguj(e.message);
+			stan.textContent = (e as Error).message || 'Nie udało się wczytać komentarzy.';
+			logowanie.hidden = true;
+			panel.hidden = false;
+		}
+	}
+
+	async function wykonaj(id: number, akcja: string, przycisk: HTMLButtonElement, odpowiedz?: string) {
+		if (akcja === 'usun' && !confirm('Usunąć ten komentarz na zawsze? Tego nie da się cofnąć.')) return;
+		przycisk.disabled = true;
+		try {
+			await api('/api/moderacja', { id, akcja, odpowiedz });
+			await wczytaj();
+		} catch (e) {
+			if (e instanceof BrakDostepu) return wyloguj(e.message);
+			alert((e as Error).message || 'Nie udało się.');
+			przycisk.disabled = false;
+		}
+	}
+
+	logowanie.addEventListener('submit', (e) => {
+		e.preventDefault();
+		haslo = poleHasla.value;
+		sessionStorage.setItem(KLUCZ, haslo);
+		wynikLogowania.textContent = 'Sprawdzam…';
+		wczytaj();
+	});
+	for (const z of zakladki) {
+		z.addEventListener('click', () => {
+			status = z.dataset.status as Status;
+			zakladki.forEach((x) => x.setAttribute('aria-selected', String(x === z)));
+			wczytaj();
+		});
+	}
+	document.querySelector('[data-odswiez]')?.addEventListener('click', () => wczytaj());
+	document.querySelector('[data-wyloguj]')?.addEventListener('click', () => wyloguj());
+
+	if (haslo) wczytaj();
+</script>
+
+<style>
+	.moderacja {
+		padding-top: 2.75rem;
+		padding-bottom: 3rem;
+		font-family: var(--font-sans);
+	}
+	.moderacja__glowa {
+		margin-bottom: 1.5rem;
+		padding-bottom: 1rem;
+		border-bottom: 1px solid var(--kreska-mocna);
+	}
+	.moderacja h1 {
+		margin: 0.6rem 0 0;
+		font-family: var(--font-serif);
+		font-size: clamp(2.2rem, 6vw, 3.4rem);
+		font-weight: 800;
+		line-height: 1.02;
+		letter-spacing: -0.025em;
+	}
+	.moderacja :global(button) {
+		min-height: 40px;
+		padding: 0.45rem 1rem;
+		font: inherit;
+		font-size: 0.9rem;
+		font-weight: 700;
+		color: var(--tusz);
+		background: transparent;
+		border: 2px solid var(--tusz);
+		cursor: pointer;
+	}
+	.moderacja :global(button:hover) {
+		background: var(--tlo-wnek);
+	}
+	.moderacja :global(button:disabled) {
+		opacity: 0.5;
+		cursor: wait;
+	}
+	.moderacja :global(button.glowny) {
+		background: var(--tusz);
+		color: var(--tlo);
+	}
+	.moderacja :global(button.glowny:hover) {
+		background: var(--akcent-tlo);
+		border-color: var(--akcent-tlo);
+		color: var(--tlo);
+	}
+	:global([data-theme='bialy']) .moderacja :global(button.glowny:hover) {
+		color: var(--tusz);
+	}
+	.moderacja :global(button.niebezpieczny) {
+		border-color: var(--akcent);
+		color: var(--akcent);
+	}
+
+	.logowanie {
+		display: grid;
+		gap: 0.6rem;
+		max-width: 26rem;
+		padding: 1.5rem;
+		border: 2px solid var(--tusz);
+		box-shadow: 6px 6px 0 var(--akcent-tlo);
+	}
+	.logowanie[hidden],
+	.panel[hidden] {
+		display: none;
+	}
+	.logowanie label {
+		font-weight: 700;
+	}
+	.logowanie input,
+	.moderacja :global(textarea) {
+		width: 100%;
+		padding: 0.65rem 0.8rem;
+		font: inherit;
+		color: var(--tusz);
+		background: transparent;
+		border: 1px solid var(--kreska-mocna);
+		border-radius: 0;
+	}
+	.logowanie button {
+		justify-self: start;
+	}
+	.logowanie__wynik {
+		margin: 0;
+		font-weight: 700;
+		color: var(--akcent);
+	}
+	.logowanie__wynik:empty {
+		display: none;
+	}
+	.logowanie__uwaga {
+		margin: 0;
+		font-size: 0.82rem;
+		line-height: 1.45;
+		color: var(--tusz-cichy);
+	}
+
+	.panel__pasek {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding-bottom: 0.75rem;
+		border-bottom: 3px solid var(--kreska-mocna);
+	}
+	.zakladki,
+	.panel__narzedzia {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+	.zakladki button {
+		border-width: 1px;
+		border-color: var(--kreska);
+		font-weight: 600;
+	}
+	.zakladki button[aria-selected='true'] {
+		border: 2px solid var(--tusz);
+		font-weight: 800;
+	}
+	.zakladki span {
+		color: var(--tusz-cichy);
+	}
+	.zakladki [data-status='oczekuje'] span {
+		color: var(--akcent);
+		font-weight: 800;
+	}
+	.panel__stan,
+	.panel__opis {
+		margin: 0.75rem 0 0;
+		color: var(--tusz-cichy);
+	}
+	.panel__stan:empty {
+		display: none;
+	}
+	.panel__opis {
+		font-size: 0.85rem;
+	}
+
+	.kolejka {
+		margin: 0.5rem 0 0;
+		padding: 0;
+		list-style: none;
+		max-width: 52rem;
+	}
+	.moderacja :global(.mod) {
+		display: grid;
+		gap: 0.6rem;
+		padding-block: 1.2rem;
+		border-bottom: 1px solid var(--kreska);
+	}
+	.moderacja :global(.mod__glowa) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 0.9rem;
+		margin: 0;
+		font-size: 0.85rem;
+	}
+	.moderacja :global(.mod__wpis) {
+		flex-basis: 100%;
+		font-family: var(--font-serif);
+		font-size: 1.05rem;
+		font-weight: 600;
+		color: var(--tusz);
+	}
+	.moderacja :global(.mod__glowa time) {
+		color: var(--tusz-cichy);
+	}
+	.moderacja :global(.mod__tresc) {
+		margin: 0;
+		font-family: var(--font-serif);
+		font-size: 1.05rem;
+		line-height: 1.55;
+		white-space: pre-line;
+		overflow-wrap: anywhere;
+	}
+	.moderacja :global(.mod__odpowiedz) {
+		margin-left: 1rem;
+		padding-left: 0.9rem;
+		border-left: 3px solid var(--akcent-tlo);
+	}
+	.moderacja :global(.mod__kto) {
+		margin: 0 0 0.2rem;
+		font-size: 0.7rem;
+		font-weight: 800;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--akcent);
+	}
+	.moderacja :global(.mod__akcje) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.moderacja :global(.mod__odpowiedz-form) {
+		font-size: 0.9rem;
+	}
+	.moderacja :global(.mod__odpowiedz-form summary) {
+		cursor: pointer;
+		font-weight: 600;
+		color: var(--tusz-cichy);
+	}
+	.moderacja :global(.mod__odpowiedz-form[open]) {
+		display: grid;
+		gap: 0.5rem;
+	}
+	.moderacja :global(.mod__odpowiedz-form button) {
+		justify-self: start;
+	}
+	.moderacja :global(.mod__pomoc) {
+		margin: 0;
+		font-size: 0.8rem;
+		color: var(--tusz-cichy);
+	}
+</style>
