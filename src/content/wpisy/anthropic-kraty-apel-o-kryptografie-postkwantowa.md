@@ -4,6 +4,11 @@ zajawka: "30 listopada Anthropic ogłosił, że Claude znalazł teoretyczną sł
 data: 2026-12-03
 kategoria: "ai"
 szkic: false
+okladka: "/media/zdjecia/anthropic-kraty-apel-o-kryptografie-postkwantowa.jpg"
+okladka_opis: "Inżynierowie IBM przy komputerze kwantowym IBM Quantum System One w Ehningen w Niemczech, 28 maja 2021 roku. Zdjęcie ilustracyjne, IBM nie występuje w opisywanej sprawie."
+okladka_autor: "IBM Research"
+okladka_licencja: "CC BY 2.0"
+okladka_zrodlo: "https://commons.wikimedia.org/wiki/File:IBM_Q_System_One_(Fraunhofer)_installation.jpg"
 tytul_seo: "Kryptografia postkwantowa. Apel 8 firm po pracach Anthropic"
 opis_seo: "Anthropic znalazł teoretyczną słabość nowego szyfrowania, a dwa dni później z Google, Apple i Microsoftem wezwał do przejścia na nie. Co z tego wynika."
 w_skrocie:
