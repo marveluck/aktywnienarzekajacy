@@ -1,5 +1,5 @@
 // Zdjęcie wpisu: pole `okladka` z autorem, licencją i źródłem. Stoi na górze wpisu z podpisem,
-// w czołówce i przy udostępnianiu. Tylko na wolnej licencji (CC0, domena publiczna, CC BY, CC BY-SA),
+// w czołówce, na listach strony głównej (małe wersje) i przy udostępnianiu. Tylko na wolnej licencji (CC0, domena publiczna, CC BY, CC BY-SA),
 // nigdy z portali ani agencji. Wpis bez zdjęcia nie ma grafiki (decyzja Mateusza z 21.11.2026),
 // a przy udostępnianiu dostaje domyślny obrazek strony.
 import { existsSync } from 'node:fs';
@@ -37,6 +37,13 @@ export async function wymiaryPliku(src?: string): Promise<[number, number] | und
 	if (!existsSync(sciezka)) return undefined;
 	const { width, height } = await sharp(sciezka).metadata();
 	return width && height ? [width, height] : undefined;
+}
+
+/** Szerokości małych wersji zdjęcia na listy (WebP, strona generuje je przy budowaniu). */
+export const SZEROKOSCI_MINIATUR = [240, 400, 640] as const;
+
+export function adresMiniatury(wpis: Wpis, szerokosc: (typeof SZEROKOSCI_MINIATUR)[number]): string {
+	return `/media/miniatury/${szerokosc}/${wpis.id}.webp`;
 }
 
 /** Link do treści licencji: „CC BY-SA 2.0” → …/by-sa/2.0/deed.pl, „CC BY 3.0 PL” → …/by/3.0/pl/deed.pl. */

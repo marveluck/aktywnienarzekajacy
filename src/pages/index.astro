@@ -34,7 +34,7 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 					<h2 id="najnowsze" class="naglowek-sekcji">Najnowsze</h2>
 					{
 						najnowsze.length > 0 ? (
-							najnowsze.map((w) => <KartaWpisu wpis={w} wariant="kompakt" />)
+							najnowsze.map((w) => <KartaWpisu wpis={w} wariant="kompakt" zdjecie="miniatura" />)
 						) : (
 							<p class="pusto">{czolowka ? 'Tu pojawią się kolejne wpisy.' : 'Jeszcze pusto. Pierwszy wpis już wkrótce.'}</p>
 						)
@@ -59,8 +59,8 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 							<h2 id={`dzial-${k.slug}`} class="dzial__nazwa">
 								<a href={`/${k.slug}/`}>{k.nazwa}</a>
 							</h2>
-							{wpisy.map((w) => (
-								<KartaWpisu wpis={w} wariant="kompakt" pokazKategorie={false} />
+							{wpisy.map((w, i) => (
+								<KartaWpisu wpis={w} wariant="kompakt" pokazKategorie={false} zdjecie={i === 0 ? 'duze' : undefined} />
 							))}
 							<a class="dzial__wiecej" href={`/${k.slug}/`}>
 								Cały dział {k.nazwa} →
@@ -141,6 +141,12 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 		letter-spacing: 0.01em;
 		text-transform: uppercase;
 	}
+	/* Dział bez nadpisu grupy dostaje tyle samo miejsca, żeby nazwy i zdjęcia w kolumnach stały równo. */
+	@media (min-width: 641px) {
+		.dzial:not(:has(.dzial__grupa)) .dzial__nazwa {
+			margin-top: 1.24rem;
+		}
+	}
 	.dzial__nazwa a {
 		color: var(--kolor-kat);
 		text-decoration: none;
@@ -216,6 +222,19 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 		/* Na węższych ekranach zostaje jedna reklama (pasek niżej), żeby nie stały dwie pod rząd. */
 		.pierwsza__bok :global(.reklama) {
 			display: none;
+		}
+	}
+	/* Tablet: „Najnowsze” stoją pod czołówką na całą szerokość, więc w dwóch kolumnach. */
+	@media (min-width: 641px) and (max-width: 960px) {
+		.pierwsza__bok section {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: 2rem;
+			align-items: start;
+		}
+		.pierwsza__bok .naglowek-sekcji,
+		.pierwsza__bok .pusto {
+			grid-column: 1 / -1;
 		}
 	}
 	@media (max-width: 640px) {

@@ -60,6 +60,7 @@ Styl gazety: winieta „aktywnie NARZEKAJĄCY” (Anton), tekst i tytuły w News
 ## Grafiki
 
 - Wpis bez zdjęcia nie ma grafiki (decyzja Mateusza z 21.11.2026: żadnych generowanych okładek). Przy udostępnianiu dostaje domyślny obrazek strony `public/og-domyslny.png`.
+- Na stronie głównej zdjęcie wpisu widać w czołówce, jako miniaturę w „Najnowszych” i w dużym rozmiarze nad pierwszym wpisem działu. Małe wersje WebP (240, 400 i 640 px) powstają same przy budowaniu (`src/pages/media/miniatury/`), więc do `public/media/zdjecia/` trafia tylko jeden plik 1280 px.
 - **Zdjęcia** tylko na wolnej licencji: CC0, domena publiczna, CC BY, CC BY-SA (bez NC i ND), z Wikimedia Commons albo Openverse. Nigdy z portali, agencji (PAP, Reuters, Getty), Instagrama ani z Google Grafiki. Autora i licencję sprawdzasz na stronie pliku (dla Commons przez API). Podpis to „Fot. autor, licencja (link), źródło”.
 - Każde pobranie zdjęcia wymaga zgody Mateusza: przed pobraniem podajesz nazwę pliku, źródło, autora, licencję i rozmiar. Pobierasz do osobnego folderu w scratchpadzie, potem zmniejszasz do 1280 px (sharp) do `public/media/zdjecia/`.
 - Pionowe zdjęcie (portret) strona pokazuje sama w naturalnej wielkości na środku pasa, a boki wypełnia rozmyta kopia tego samego zdjęcia (CSS, plik się nie zmienia). Nie rozszerzamy tła przez AI.

@@ -1,24 +1,29 @@
 ---
 // Wpis na liście. Warianty: „czolowka” (najnowszy, duży), „lista” (z datą z boku), „kompakt” (sam tytuł).
+// „kompakt” może mieć zdjęcie: „miniatura” (małe, obok tytułu) albo „duze” (nad tytułem, pierwszy wpis działu).
+// Bez zdjęcia nie zostaje puste pole: miniatura znika, a pierwszy wpis działu dostaje zajawkę.
 import { adresWpisu, minutyCzytania, odmiana, type Wpis } from '../lib/wpisy';
 import Data from './Data.astro';
 import Etykieta from './Etykieta.astro';
 import MapaInteresow from './MapaInteresow.astro';
-import { obrazWpisu, wymiaryPliku } from '../lib/okladki';
+import { adresMiniatury, obrazWpisu, wymiaryPliku } from '../lib/okladki';
 
 interface Props {
 	wpis: Wpis;
 	wariant?: 'czolowka' | 'lista' | 'kompakt';
 	pokazKategorie?: boolean;
+	zdjecie?: 'miniatura' | 'duze';
 }
 
-const { wpis, wariant = 'lista', pokazKategorie = true } = Astro.props;
+const { wpis, wariant = 'lista', pokazKategorie = true, zdjecie } = Astro.props;
 const { tytul, zajawka, data, kategoria, szkic, interesy, zrodla } = wpis.data;
 const adres = adresWpisu(wpis);
-const obraz = wariant === 'czolowka' ? obrazWpisu(wpis) : undefined;
+const obraz = wariant === 'czolowka' || (wariant === 'kompakt' && zdjecie) ? obrazWpisu(wpis) : undefined;
 const wymiary = obraz ? (obraz.wymiary ?? (await wymiaryPliku(obraz.src))) : undefined;
 // Portret w polu 16:9: w naturalnych proporcjach, boki wypełnia rozmyta kopia zdjęcia.
 const pionowa = wymiary ? wymiary[1] > wymiary[0] : false;
+// Małe wersje są tylko dla zdjęć, których plik leży w public/ (stąd warunek na wymiary).
+const male = wariant === 'kompakt' && wymiary ? obraz : undefined;
 const liczby = [
 	interesy.length > 0 ? `${odmiana(interesy.length, 'strona', 'strony', 'stron')} sprawy` : null,
 	zrodla.length > 0 ? odmiana(zrodla.length, 'źródło', 'źródła', 'źródeł') : null,
@@ -81,7 +86,32 @@ const liczby = [
 
 {
 	wariant === 'kompakt' && (
-		<article class="karta karta--kompakt">
+		<article
+			class:list={[
+				'karta karta--kompakt',
+				{ 'karta--wiodaca': zdjecie === 'duze', 'karta--z-miniatura': male && zdjecie === 'miniatura' },
+			]}
+		>
+			{male && zdjecie === 'duze' && (
+				<a
+					class:list={['karta__okladka', { 'karta__okladka--pionowa': pionowa }]}
+					href={adres}
+					tabindex="-1"
+					aria-hidden="true"
+					style={pionowa ? `--tlo: url('${adresMiniatury(wpis, 240)}')` : undefined}
+				>
+					<img
+						src={adresMiniatury(wpis, 400)}
+						srcset={`${adresMiniatury(wpis, 400)} 400w, ${adresMiniatury(wpis, 640)} 640w`}
+						sizes="(max-width: 640px) calc(100vw - 2rem), 20rem"
+						alt={male.opis}
+						width={wymiary?.[0]}
+						height={wymiary?.[1]}
+						loading="lazy"
+						decoding="async"
+					/>
+				</a>
+			)}
 			<p class="meta">
 				{pokazKategorie && <Etykieta slug={kategoria} />}
 				<Data data={data} krotka />
@@ -90,7 +120,22 @@ const liczby = [
 			<h3 class="karta__tytul">
 				<a href={adres}>{tytul}</a>
 			</h3>
+			{zdjecie === 'duze' && !male && <p class="karta__zajawka">{zajawka}</p>}
 			<p class="karta__liczby">{liczby.join(' · ')}</p>
+			{male && zdjecie === 'miniatura' && (
+				<a class="karta__miniatura" href={adres} tabindex="-1" aria-hidden="true">
+					<img
+						src={adresMiniatury(wpis, 240)}
+						srcset={`${adresMiniatury(wpis, 240)} 240w, ${adresMiniatury(wpis, 400)} 400w`}
+						sizes="5.5rem"
+						alt={male.opis}
+						width="240"
+						height="180"
+						loading="lazy"
+						decoding="async"
+					/>
+				</a>
+			)}
 		</article>
 	)
 }
@@ -215,6 +260,61 @@ const liczby = [
 	.karta--kompakt .karta__tytul {
 		font-size: 1.15rem;
 		line-height: 1.25;
+	}
+
+	/* Kompakt z małym zdjęciem po prawej: lewa krawędź tytułów zostaje równa, też bez zdjęcia. */
+	.karta--z-miniatura {
+		grid-template-columns: minmax(0, 1fr) 5.5rem;
+		column-gap: 0.85rem;
+	}
+	.karta--z-miniatura .meta,
+	.karta--z-miniatura .karta__liczby {
+		grid-column: 1 / -1;
+	}
+	.karta--z-miniatura .karta__tytul {
+		grid-column: 1;
+		grid-row: 2;
+		font-size: 1.08rem;
+	}
+	.karta--z-miniatura .karta__liczby {
+		grid-row: 3;
+	}
+	.karta__miniatura {
+		grid-column: 2;
+		grid-row: 2;
+		align-self: start;
+		margin-top: 0.2rem;
+	}
+	.karta__miniatura img {
+		display: block;
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+		object-position: 50% 15%;
+		background: var(--tlo-wnek);
+	}
+
+	/* Pierwszy wpis działu: zdjęcie na całą szerokość kolumny, a bez zdjęcia zajawka. */
+	.karta--wiodaca {
+		gap: 0.45rem;
+		padding-top: 0.6rem;
+		border-top: 0;
+	}
+	.karta--wiodaca .karta__okladka {
+		margin-bottom: 0.2rem;
+		background-color: var(--tlo-wnek);
+	}
+	.karta--wiodaca .karta__okladka--pionowa {
+		background-color: var(--tusz);
+	}
+	.karta--wiodaca .karta__tytul {
+		font-size: 1.4rem;
+		line-height: 1.18;
+		letter-spacing: -0.01em;
+	}
+	.karta--wiodaca .karta__zajawka {
+		font-size: 1.02rem;
+		line-height: 1.45;
 	}
 
 	@media (max-width: 640px) {
