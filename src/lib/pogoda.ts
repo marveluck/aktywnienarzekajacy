@@ -9,7 +9,7 @@
 //
 // Plik ma być zwykłym TypeScriptem bez importów z projektu, bo czyta go też narzedzia/pogoda-zapisz.mjs.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { wschodZachod } from './niebo';
+import { wschodZachod } from './niebo.ts';
 
 export interface Miasto {
 	slug: string;
