@@ -1,6 +1,6 @@
 {
 "zrodlo":"Based on data and products of the European Centre for Medium-Range Weather Forecasts (ECMWF), CC BY 4.0, https://www.ecmwf.int. Przetworzone: punkty 10 miast, poprawka na wysokość, widełki i szanse z wariantów.",
-"pobrano":"2026-12-08T13:36:09Z",
+"pobrano":"2026-12-08T14:09:58Z",
 "przebieg":"2026-12-08T00:00Z",
 "warianty":51,
 "wysokosc_kratki":{"warszawa":94,"krakow":232,"lodz":210,"wroclaw":128,"poznan":90,"gdansk":3,"szczecin":24,"bialystok":152,"lublin":205,"katowice":278},
