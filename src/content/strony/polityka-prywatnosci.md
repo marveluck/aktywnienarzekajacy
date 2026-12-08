@@ -3,7 +3,7 @@ tytul: "Polityka prywatności"
 opis: "Jakie dane przetwarza aktywnienarzekajacy.pl, po co, kto je przetwarza i jakie masz prawa."
 ---
 
-Ostatnia aktualizacja: 3 grudnia 2026 roku.
+Ostatnia aktualizacja: 8 grudnia 2026 roku.
 
 ## Kto odpowiada za Twoje dane
 
@@ -19,9 +19,9 @@ Cloudflare przetwarza te dane w naszym imieniu i przechowuje je przez okres opis
 
 ## Pamięć przeglądarki i ciasteczka
 
-Sama strona nie zapisuje ciasteczek i nie używa narzędzi analitycznych. Jeśli wybierzesz motyw (papier, biały albo ciemny), Twoja przeglądarka zapamięta ten wybór w swojej pamięci (localStorage, pod nazwą „motyw”). Ta informacja zostaje na Twoim urządzeniu i nie jest nam wysyłana. Usuniesz ją, czyszcząc dane strony w ustawieniach przeglądarki.
+Nasz własny kod strony nie zapisuje ciasteczek i nie używa narzędzi analitycznych. Jeśli wybierzesz motyw (papier, biały albo ciemny), Twoja przeglądarka zapamięta ten wybór w swojej pamięci (localStorage, pod nazwą „motyw”). Ta informacja zostaje na Twoim urządzeniu i nie jest nam wysyłana. Usuniesz ją, czyszcząc dane strony w ustawieniach przeglądarki.
 
-Czcionki, zdjęcia i pozostałe pliki strony ładują się z naszej domeny, bez zewnętrznych serwerów. Linki do źródeł prowadzą do innych stron, które mają własne zasady prywatności.
+Czcionki, zdjęcia i pozostałe pliki strony ładują się z naszej domeny. Linki do źródeł prowadzą do innych stron, które mają własne zasady prywatności.
 
 ## Gdy do nas piszesz
 

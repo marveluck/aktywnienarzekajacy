@@ -115,9 +115,13 @@ export function grupa(slug: string) {
 }
 
 // Reklamy (Google AdSense). Domyślnie WYŁĄCZONE: strona nie ładuje żadnego skryptu reklamowego.
-// Zanim zmienisz `wlaczone` na true, potrzebne są: zatwierdzone konto AdSense, komunikat o zgodach (CMP)
-// ustawiony w AdSense, polityka prywatności na stronie i ustalenia z księgową. Szczegóły: INSTRUKCJA.md.
-// Uwaga: `wlaczone: true` usuwa też podstronę /pogoda/ (patrz POGODA_WLACZONA niżej).
+// Działają w dwóch etapach (szczegóły w INSTRUKCJA.md):
+// 1. Weryfikacja. Wpisany `klient` przy `wlaczone: false` dodaje tylko znacznik <meta name="google-adsense-account">
+//    i plik /ads.txt. To wystarczy, żeby AdSense potwierdził stronę i ją sprawdził. Żaden skrypt Google się nie ładuje.
+// 2. Reklamy. `wlaczone: true` ładuje skrypt AdSense (a z nim baner zgód), pokazuje reklamy w miejscach ze `sloty`,
+//    dopisuje część o reklamach w polityce prywatności i link „Ustawienia prywatności” w stopce.
+//    Wcześniej potrzebne są: zatwierdzona strona, komunikat o zgodach (CMP) opublikowany w AdSense
+//    i ustalenia z księgową. Uwaga: `wlaczone: true` usuwa też podstronę /pogoda/ (patrz POGODA_WLACZONA niżej).
 export const REKLAMY: {
 	wlaczone: boolean;
 	klient: string;
@@ -126,7 +130,7 @@ export const REKLAMY: {
 } = {
 	wlaczone: false,
 	// Identyfikator wydawcy z panelu AdSense, np. 'ca-pub-1234567890123456'.
-	klient: '',
+	klient: 'ca-pub-1123929576316243',
 	// Identyfikatory jednostek reklamowych z AdSense (Reklamy → Według jednostki reklamowej).
 	sloty: { bok: '', poziom: '', 'w-tekscie': '' },
 	// Szare ramki „Tu będzie reklama” w podglądzie na Twoim komputerze. Na stronie w sieci ich nie ma.

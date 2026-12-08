@@ -1,7 +1,10 @@
 ---
-import { AUTOR, HASLO, KATEGORIE, POGODA_WLACZONA } from '../ustawienia';
+import { AUTOR, HASLO, KATEGORIE, POGODA_WLACZONA, REKLAMY } from '../ustawienia';
 
 const rok = new Date().getFullYear();
+// Przy reklamach: link do zmiany zgód (wymóg okna zgód Google) i zdanie, że reklamy dobiera Google.
+// W podglądzie z ramkami (REKLAMY.podgladLokalnie) widać je też na Twoim komputerze.
+const reklamy = (REKLAMY.wlaczone && REKLAMY.klient !== '') || (import.meta.env.DEV && REKLAMY.podgladLokalnie);
 ---
 
 <footer class="stopka">
@@ -39,10 +42,38 @@ const rok = new Date().getFullYear();
 		</nav>
 	</div>
 	<div class="szeroki stopka__dol">
-		<p>© {rok} · pisze {AUTOR} · <a href="/polityka-prywatnosci/">Polityka prywatności</a></p>
-		<p>Źródła pod każdym tekstem. Opinie podpisane jako opinie.</p>
+		<p>
+			© {rok} · pisze {AUTOR} · <a href="/polityka-prywatnosci/">Polityka prywatności</a>
+			{
+				reklamy && (
+					<>
+						{' · '}
+						<a href="/polityka-prywatnosci/#reklamy-google" data-ustawienia-prywatnosci>
+							Ustawienia prywatności
+						</a>
+					</>
+				)
+			}
+		</p>
+		<p>Źródła pod każdym tekstem. Opinie podpisane jako opinie.{reklamy && ' Reklamy dobiera Google, nie redakcja.'}</p>
 	</div>
 </footer>
+
+{
+	reklamy && (
+		<script is:inline>
+			// „Ustawienia prywatności” otwiera okno zgód Google (googlefc), żeby można było zmienić albo cofnąć zgodę.
+			// Gdy okno się nie załadowało (np. blokada reklam), link prowadzi do opisu w polityce prywatności.
+			document.querySelector('[data-ustawienia-prywatnosci]')?.addEventListener('click', (e) => {
+				const fc = window.googlefc;
+				if (fc && typeof fc.showRevocationMessage === 'function') {
+					e.preventDefault();
+					fc.showRevocationMessage();
+				}
+			});
+		</script>
+	)
+}
 
 <style>
 	.stopka {

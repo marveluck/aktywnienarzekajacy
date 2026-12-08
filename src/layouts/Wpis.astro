@@ -243,10 +243,15 @@ const dane = daneWpisu(wpis, adresWpisu(wpis));
 </Baza>
 
 <script>
-	// Reklama w tekście: przenosi ją przed trzeci rozdział (jeśli jest).
+	// Reklama w tekście: przenosi ją przed trzeci rozdział (jeśli jest), a potem ładuje (patrz Reklama.astro),
+	// ale tylko gdy jest widoczna, czyli na węższym ekranie bez kolumny bocznej.
 	const reklama = document.querySelector('[data-reklama-w-tekscie]');
 	const trzeci = document.querySelectorAll('.tresc--wpis > .rozdzial')[2];
 	if (reklama && reklama.children.length > 0 && trzeci) trzeci.before(reklama);
+	if (reklama instanceof HTMLElement && reklama.offsetParent !== null && reklama.querySelector('ins.adsbygoogle')) {
+		const w = window as unknown as { adsbygoogle?: unknown[] };
+		(w.adsbygoogle = w.adsbygoogle || []).push({});
+	}
 
 	// Pasek postępu czytania u góry ekranu.
 	const pasek = document.querySelector<HTMLElement>('.postep span');
@@ -449,7 +454,7 @@ const dane = daneWpisu(wpis, adresWpisu(wpis));
 
 	.wpis__uklad {
 		display: grid;
-		grid-template-columns: minmax(0, var(--szer-waska)) 18rem;
+		grid-template-columns: minmax(0, var(--szer-waska)) 19rem; /* 19rem = 304 px: mieści reklamę 300 × 250 */
 		justify-content: space-between;
 		gap: 3rem;
 		padding-top: 2.5rem;
@@ -460,6 +465,13 @@ const dane = daneWpisu(wpis, adresWpisu(wpis));
 	.wpis__reklama-w-tekscie:not(:has(*)) {
 		display: none;
 	}
+	/* Na szerokim ekranie reklama stoi w kolumnie bocznej, więc w tekście jej nie ma (najwyżej jedna obok czytanego
+	   tekstu). Reklama w tekście jest dla telefonów i tabletów, gdzie kolumny bocznej nie widać. */
+	@media (min-width: 1081px) {
+		.wpis__reklama-w-tekscie {
+			display: none;
+		}
+	}
 	.wpis__bok {
 		display: grid;
 		align-content: start;
@@ -467,6 +479,13 @@ const dane = daneWpisu(wpis, adresWpisu(wpis));
 		position: sticky;
 		top: 1.5rem;
 		align-self: start;
+	}
+	/* Na niskim ekranie spis treści z reklamą bywa wyższy niż okno. Wtedy kolumnę da się przewinąć osobno,
+	   zamiast ucinać jej dół. */
+	.wpis__bok {
+		max-height: calc(100vh - 3rem);
+		overflow-y: auto;
+		scrollbar-width: thin;
 	}
 
 	.spis__tytul {

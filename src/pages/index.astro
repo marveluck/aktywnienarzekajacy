@@ -44,8 +44,6 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 			</aside>
 		</div>
 
-		<Reklama miejsce="poziom" />
-
 		{
 			pelne.length > 0 && (
 				<div class="dzialy">
@@ -70,6 +68,9 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 				</div>
 			)
 		}
+
+		{/* Pasek pod działami, nie od razu pod czołówką: na komputerze nie stoi tuż pod reklamą z boku. */}
+		<Reklama miejsce="poziom" />
 
 		{
 			puste.length > 0 && (
@@ -97,7 +98,7 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 <style>
 	.pierwsza {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) 20rem;
+		grid-template-columns: minmax(0, 1fr) 21rem; /* 21rem minus 2rem odstępu = 304 px: mieści reklamę 300 × 250 */
 		gap: 3rem;
 		align-items: start;
 		padding-top: 2.25rem;

@@ -178,11 +178,20 @@ Zmiana hasła to ten sam krok 3 i ponowne wdrożenie (Deployments → „Retry d
 
 Hasło moderacji do testów jest w pliku `.dev.vars` (tylko na tym komputerze, poza GitHubem). Komentarze widać tylko pod opublikowanymi wpisami, pod szkicami nie.
 
-## Później: reklamy (AdSense)
+## Reklamy (AdSense)
 
-Kiedy strona będzie działać na własnej domenie i będzie miała kilkanaście własnych wpisów (Google nie podaje progu), potrzebne będą:
+Decyzja z 7.12.2026: reklamy włączamy, bo strona służy też do nauki podpinania usług i utrzymania. Kod jest gotowy i działa w dwóch etapach, sterowanych blokiem `REKLAMY` w `src/ustawienia.ts`.
 
-1. **Polityka prywatności** i **baner zgód**. Polityka jest na stronie `/polityka-prywatnosci/` (uzupełnij miejsca z ✏️). Część o reklamach Google pojawi się w niej sama po włączeniu reklam. W UE AdSense wymaga platformy zgód (CMP) certyfikowanej przez Google. AdSense ma własną, darmową, w sekcji „Prywatność i wiadomości”.
-2. **Włączenie reklam na stronie.** Miejsca na reklamy są już w projekcie, ale wyłączone: na stronie nic się nie pokazuje i nie ładuje się żaden skrypt reklamowy. Na Twoim komputerze (`npm run dev`) widać je jako szare ramki „Tu będzie reklama”. Są trzy: kolumna boczna, pasek na całą szerokość i reklama w tekście przed rozdziałem „Gdzie leży środek”. Włączasz je w `src/ustawienia.ts` w bloku `REKLAMY`: wpisujesz identyfikator wydawcy (`ca-pub-…`) i identyfikatory jednostek z AdSense, potem `wlaczone: true`. Plik `/ads.txt` utworzy się wtedy sam. Miejsce bez identyfikatora zostaje puste, więc możesz zacząć np. od jednej reklamy. To ok. 15 minut pracy z Claude'em. **Uwaga:** włączenie reklam usuwa podstronę `/pogoda/`, bo darmowe dane pogodowe (Open-Meteo) są tylko do użytku niekomercyjnego.
-3. **Podatki:** przychód z AdSense przy JDG z VAT to usługa dla Google Ireland, więc w grę wchodzą m.in. VAT-UE i miejsce świadczenia usługi. Zanim złożysz wniosek, ustal z księgową, jak to rozliczać.
-4. Na stronie nie piszemy o reklamach (decyzja z 20.11.2026). Jeśli zmienisz zdanie, powiedz Claude'owi, a dopisze to w „O co chodzi”.
+**Etap 1, weryfikacja.** Po założeniu konta AdSense wpisujesz identyfikator wydawcy (`ca-pub-…`) w `klient`, a `wlaczone` zostaje `false`. Strona dostaje wtedy tylko znacznik `<meta name="google-adsense-account">` i plik `/ads.txt`. Czytelnik nie widzi żadnej zmiany i nie ładuje się żaden skrypt Google, a pogoda zostaje. W AdSense wybierasz weryfikację „Metatag”, klikasz „Weryfikuj” i „Poproś o sprawdzenie”. Sprawdzenie trwa zwykle od kilku dni do 2–4 tygodni.
+
+**Etap 2, reklamy.** Po zatwierdzeniu strony, opublikowaniu komunikatu o zgodach (Prywatność i wiadomości → Europejskie przepisy, z przyciskiem „Nie wyrażam zgody”) i utworzeniu jednostek reklamowych wpisujesz ich identyfikatory w `sloty` i ustawiasz `wlaczone: true`. Wtedy:
+
+- ładuje się skrypt AdSense, a z nim okno zgód Google;
+- reklamy pojawiają się w trzech rodzajach miejsc, najwyżej dwie na stronie. Na komputerze jest reklama w kolumnie bocznej (tylko prostokąt 300 × 250 albo 336 × 280) i pasek poziomy: pod wpisem, pod działami na stronie głównej albo po czwartym wpisie na liście działu. Na telefonie i tablecie we wpisie reklama w tekście stoi przed trzecim rozdziałem, a pasek pod wpisem;
+- w polityce prywatności pojawia się rozdział „Reklamy Google” (`src/content/strony/polityka-prywatnosci-reklamy.md`);
+- w stopce pojawia się link „Ustawienia prywatności” (otwiera okno zgód) i zdanie „Reklamy dobiera Google, nie redakcja.”;
+- znika podstrona `/pogoda/`, bo darmowe dane Open-Meteo są tylko do użytku niekomercyjnego. Wyłącz wtedy też codzienne zadanie pogody.
+
+W AdSense zostaw wyłączone „Reklamy automatyczne”, bo inaczej Google sam dokłada reklamy (także pełnoekranowe) poza miejscami z projektu. Ramki „Tu będzie reklama” zobaczysz na swoim komputerze (`npm run dev`) po ustawieniu `podgladLokalnie: true`. Miejsce bez identyfikatora zostaje puste, więc możesz zacząć od jednej reklamy.
+
+**Podatki:** przychód z AdSense przy JDG z VAT to usługa dla Google Ireland, więc w grę wchodzą m.in. VAT-UE i miejsce świadczenia usługi. Typ konta (osoba prywatna albo firma) i rozliczenie ustal z księgową, najlepiej przed pierwszą wypłatą.

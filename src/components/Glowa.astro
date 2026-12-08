@@ -97,6 +97,8 @@ const reklamy = REKLAMY.wlaczone && REKLAMY.klient !== '';
 }
 {dane.map((d) => <script type="application/ld+json" is:inline set:html={jsonLd(d)} />)}
 
+{/* Znacznik, po którym AdSense rozpoznaje właściciela strony. Sam niczego nie ładuje, więc stoi od chwili wpisania identyfikatora wydawcy. */}
+{REKLAMY.klient && <meta name="google-adsense-account" content={REKLAMY.klient} />}
 {
 	reklamy && (
 		<script

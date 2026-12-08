@@ -514,13 +514,15 @@ a.etykieta:hover {
 }
 
 /* Opinia autora: ostatni rozdział z własnym tytułem (klasę dodaje src/lib/rozdzialy.mjs).
-   Podpisany „Opinia autora”, z linią z boku i tytułem kursywą (wygląd przywrócony 23.11.2026). */
-.tresc .rozdzial--opinia {
+   Podpisany „Opinia autora”, z linią z boku i tytułem kursywą (wygląd przywrócony 23.11.2026).
+   Tylko we wpisach (.tresc--wpis). Na stronach takich jak polityka prywatności czy „O co chodzi” ostatni
+   rozdział to zwykły rozdział, a nie opinia. */
+.tresc--wpis .rozdzial--opinia {
 	position: relative;
 	padding-left: 1.4rem;
 	border-left: 4px solid var(--akcent-tlo);
 }
-.tresc .rozdzial--opinia::before {
+.tresc--wpis .rozdzial--opinia::before {
 	content: 'Opinia autora';
 	display: block;
 	margin-bottom: 0.4rem;
@@ -531,7 +533,7 @@ a.etykieta:hover {
 	text-transform: uppercase;
 	color: var(--akcent);
 }
-.tresc .rozdzial--opinia > h2 {
+.tresc--wpis .rozdzial--opinia > h2 {
 	border-top: 0;
 	padding-top: 0;
 	font-style: italic;
@@ -591,11 +593,7 @@ a.etykieta:hover {
 .reklama--w-tekscie {
 	--wysokosc-reklamy: 280px;
 }
-@media (max-width: 640px) {
-	.reklama--poziom {
-		--wysokosc-reklamy: 250px;
-	}
-}
+/* Pasek dostaje tylko reklamy poziome (Reklama.astro), więc i na telefonie zostaje niski. */
 
 /* ===== Motyw biały: żółte akcenty jako tło pod czarnym tekstem ===== */
 :root[data-theme='bialy'] .znak__aktywnie {
@@ -608,7 +606,7 @@ a.etykieta:hover {
 	background: var(--akcent-tlo);
 	color: var(--na-zakreslaczu);
 }
-:root[data-theme='bialy'] .tresc .rozdzial--opinia::before {
+:root[data-theme='bialy'] .tresc--wpis .rozdzial--opinia::before {
 	display: inline-block;
 	padding: 0.15em 0.45em;
 	background: var(--akcent-tlo);

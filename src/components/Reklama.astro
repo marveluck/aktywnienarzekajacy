@@ -11,6 +11,14 @@ const { miejsce } = Astro.props;
 const slot = REKLAMY.sloty[miejsce];
 const wlaczona = REKLAMY.wlaczone && REKLAMY.klient !== '' && slot !== '';
 const podglad = !wlaczona && import.meta.env.DEV && REKLAMY.podgladLokalnie;
+// Dozwolone kształty reklamy w danym miejscu. Z boku tylko prostokąt (300 × 250 albo 336 × 280), bo kolumna boczna
+// stoi w miejscu przy przewijaniu i wysoka reklama 300 × 600 wystawałaby poza ekran. Pasek tylko poziomy.
+// W tekście bez wysokich pionowych formatów, żeby nie rozrywały czytania.
+const format: Record<MiejsceReklamy, string> = {
+	bok: 'rectangle',
+	poziom: 'horizontal',
+	'w-tekscie': 'rectangle, horizontal',
+};
 const opis: Record<MiejsceReklamy, string> = {
 	bok: 'kolumna boczna, np. 300 × 250',
 	poziom: 'pasek na całą szerokość',
@@ -29,10 +37,19 @@ const opis: Record<MiejsceReklamy, string> = {
 						style="display:block"
 						data-ad-client={REKLAMY.klient}
 						data-ad-slot={slot}
-						data-ad-format="auto"
+						data-ad-format={format[miejsce]}
 						data-full-width-responsive="true"
 					/>
-					<script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+					{/* Ładuje reklamę tylko w widocznym miejscu (kolumny bocznej nie ma na telefonie), żeby Google nie dostał
+					    zapytania o reklamę, której nikt nie zobaczy. Reklamę w tekście skrypt w Wpis.astro najpierw przenosi
+					    przed trzeci rozdział i dopiero wtedy ładuje, bo przeniesienie załadowanej reklamy przeładowałoby ramkę. */}
+					{miejsce !== 'w-tekscie' && (
+						<script is:inline>
+							if (document.currentScript.previousElementSibling.offsetParent !== null) {
+								(window.adsbygoogle = window.adsbygoogle || []).push({});
+							}
+						</script>
+					)}
 				</>
 			) : (
 				<div class="reklama__miejsce">

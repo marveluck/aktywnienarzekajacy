@@ -1,7 +1,8 @@
 ---
 // Polityka prywatności. Treść: src/content/strony/polityka-prywatnosci.md.
 // Część o reklamach (polityka-prywatnosci-reklamy.md) pokazuje się tylko przy włączonych reklamach,
-// więc dopóki ich nie ma, na stronie nie ma też nic o reklamach.
+// więc dopóki ich nie ma, na stronie nie ma też nic o reklamach. W podglądzie z ramkami
+// (REKLAMY.podgladLokalnie) widać ją też na Twoim komputerze.
 import { getEntry, render } from 'astro:content';
 import Baza from '../layouts/Baza.astro';
 import { REKLAMY } from '../ustawienia';
@@ -10,7 +11,8 @@ const strona = await getEntry('strony', 'polityka-prywatnosci');
 if (!strona) throw new Error('Brak pliku src/content/strony/polityka-prywatnosci.md');
 const { Content } = await render(strona);
 
-const reklamy = REKLAMY.wlaczone && REKLAMY.klient !== '' ? await getEntry('strony', 'polityka-prywatnosci-reklamy') : undefined;
+const pokazReklamy = (REKLAMY.wlaczone && REKLAMY.klient !== '') || (import.meta.env.DEV && REKLAMY.podgladLokalnie);
+const reklamy = pokazReklamy ? await getEntry('strony', 'polityka-prywatnosci-reklamy') : undefined;
 const Reklamy = reklamy ? (await render(reklamy)).Content : undefined;
 ---
 
