@@ -144,11 +144,24 @@ Otwórz Claude Code w folderze `~/Documents/aktywnienarzekajacy` i napisz na prz
 
 - **Komentarz i „Portale kontra modele”:** panel Pages CMS, zakładka „Pogoda”. Puste pola nie są widoczne. Komentarz ma własny tytuł (pytanie albo krótkie zdanie) i datę; liczby w nim są z dnia, którego dotyczy, więc przy nowej sytuacji pogodowej trzeba go odświeżyć (Claude może to zrobić na prośbę).
 - **Niebo w tle karty i „W skrócie”:** liczą się same. W dzień błękit i słońce, w nocy gwiazdy i księżyc w prawdziwej fazie (według pory dnia w danym mieście u czytelnika). Chmury, deszcz i śnieg są z prognozy na ten dzień. Kto ma w systemie ograniczenie ruchu, dostaje niebo bez animacji.
-- **Odświeżanie:** raz dziennie rano zadanie „Pogoda: codzienne odświeżanie” w GitHub Actions zapisuje prognozę (plik `src/dane/pogoda-zapisy.json`), robi commit i push. Cloudflare buduje wtedy stronę z nowymi danymi. Koszt 0 zł.
+- **Skąd dane (od 8.12.2026):** otwarte dane ECMWF na licencji CC BY 4.0, czyli 51 wariantów modelu IFS na 15 dni. Licencja pozwala na użycie komercyjne, więc pogoda zostaje także przy reklamach. Warunek: podpis ECMWF na dole /pogoda/ i w `/pogoda/dane.json`. Nie usuwaj go. Sekcji „Dalsze tygodnie” już nie ma, bo prognozy na 46 dni w darmowych danych ECMWF nie ma.
+- **Odświeżanie:** codziennie o 9:15 (latem o 10:15) zadanie „Pogoda: codzienne odświeżanie” w GitHub Actions uruchamia `narzedzia/pogoda-ecmwf.py`. Skrypt pobiera z ECMWF ok. 5 GB, zostawia tylko punkty 10 miast i zapisuje:
+  - `src/dane/pogoda-prognoza.json`: prognozę;
+  - `src/dane/pogoda-pomiary.json`: co wyszło w minionych dobach;
+  - `src/dane/pogoda-zapisy.json`: zapis do rozliczenia, dopisuje go `narzedzia/pogoda-zapisz.mjs`.
+
+  Potem zadanie robi commit i push, a Cloudflare buduje stronę z nowymi danymi. Strona przy budowaniu niczego nie pobiera. Zadanie trwa ok. 2–6 minut i kosztuje 0 zł.
+- **Rozliczenie** porównuje zapisane prognozy z najwyższą temperaturą doby z pierwszych godzin kolejnych przebiegów ECMWF. Liczy się od 8.12.2026. Starsze zapisy z Open-Meteo są tylko w historii gita. ECMWF trzyma pliki ok. 3 dni, więc gdy zadanie stoi dłużej, w pomiarach zostaje dziura.
+- **Ręcznie na komputerze** (rzadko potrzebne):
+  - `python3 -m venv ~/.venv-pogoda`
+  - `~/.venv-pogoda/bin/pip install -r narzedzia/pogoda-wymagania.txt`
+  - `~/.venv-pogoda/bin/python narzedzia/pogoda-ecmwf.py`
+  - `node narzedzia/pogoda-zapisz.mjs`
+
+  Potem commit i push plików `src/dane/pogoda-*.json`.
 - **Przed własnym pushem z komputera** pobierz zmiany: `git pull --rebase`.
-- **Wyłączenie:** GitHub → Actions → „Pogoda: codzienne odświeżanie” → „Disable workflow”. Strona zostanie, a po 36 godzinach pokaże ostrzeżenie o starych danych.
+- **Wyłączenie:** GitHub → Actions → „Pogoda: codzienne odświeżanie” → „Disable workflow”. Strona zostanie, a po 36 godzinach pokaże ostrzeżenie o starych danych. Całą podstronę wyłącza `POGODA_WLACZONA = false` w `src/ustawienia.ts`. Wtedy zadanie też niczego nie pobiera.
 - **Uruchomienie ręczne:** w tym samym miejscu przycisk „Run workflow”.
-- **Reklamy:** po ich włączeniu strona znika, a zadanie niczego nie pobiera (darmowe dane Open-Meteo są tylko niekomercyjne). Wyłącz wtedy też zadanie.
 
 ## Komentarze
 
@@ -190,7 +203,7 @@ Decyzja z 7.12.2026: reklamy włączamy, bo strona służy też do nauki podpina
 - reklamy pojawiają się w trzech rodzajach miejsc, najwyżej dwie na stronie. Na komputerze jest reklama w kolumnie bocznej (tylko prostokąt 300 × 250 albo 336 × 280) i pasek poziomy: pod wpisem, pod działami na stronie głównej albo po czwartym wpisie na liście działu. Na telefonie i tablecie we wpisie reklama w tekście stoi przed trzecim rozdziałem, a pasek pod wpisem;
 - w polityce prywatności pojawia się rozdział „Reklamy Google” (`src/content/strony/polityka-prywatnosci-reklamy.md`);
 - w stopce pojawia się link „Ustawienia prywatności” (otwiera okno zgód) i zdanie „Reklamy dobiera Google, nie redakcja.”;
-- znika podstrona `/pogoda/`, bo darmowe dane Open-Meteo są tylko do użytku niekomercyjnego. Wyłącz wtedy też codzienne zadanie pogody.
+- podstrona `/pogoda/` zostaje, bo od 8.12.2026 korzysta z danych ECMWF, które wolno używać komercyjnie.
 
 W AdSense zostaw wyłączone „Reklamy automatyczne”, bo inaczej Google sam dokłada reklamy (także pełnoekranowe) poza miejscami z projektu. Ramki „Tu będzie reklama” zobaczysz na swoim komputerze (`npm run dev`) po ustawieniu `podgladLokalnie: true`. Miejsce bez identyfikatora zostaje puste, więc możesz zacząć od jednej reklamy.
 

@@ -121,7 +121,7 @@ export function grupa(slug: string) {
 // 2. Reklamy. `wlaczone: true` ładuje skrypt AdSense (a z nim baner zgód), pokazuje reklamy w miejscach ze `sloty`,
 //    dopisuje część o reklamach w polityce prywatności i link „Ustawienia prywatności” w stopce.
 //    Wcześniej potrzebne są: zatwierdzona strona, komunikat o zgodach (CMP) opublikowany w AdSense
-//    i ustalenia z księgową. Uwaga: `wlaczone: true` usuwa też podstronę /pogoda/ (patrz POGODA_WLACZONA niżej).
+//    i ustalenia z księgową. Od 8.12.2026 reklamy nie wyłączają już /pogoda/ (dane ECMWF, patrz POGODA_WLACZONA niżej).
 export const REKLAMY: {
 	wlaczone: boolean;
 	klient: string;
@@ -137,12 +137,10 @@ export const REKLAMY: {
 	podgladLokalnie: false,
 };
 
-// Podstrona /pogoda/ korzysta z darmowego API Open-Meteo, które wolno używać TYLKO niekomercyjnie:
-// strona z reklamami albo subskrypcją liczy się jako komercyjna (https://open-meteo.com/en/terms),
-// a płatny plan z prognozą na tygodnie kosztował 29.11.2026 r. 99 € miesięcznie. Dlatego włączenie reklam
-// automatycznie usuwa /pogoda/ i linki do niej. Przy subskrypcji ustaw tu `false` ręcznie.
-// Nie obchodź tego bez płatnego planu albo pisemnej zgody Open-Meteo.
-export const POGODA_WLACZONA = !REKLAMY.wlaczone;
+// Podstrona /pogoda/ (od 8.12.2026 na otwartych danych ECMWF, CC BY 4.0: wolno też przy reklamach,
+// pod warunkiem podpisu na stronie). `false` usuwa /pogoda/ i linki do niej, a codzienne zadanie
+// przestaje pobierać dane.
+export const POGODA_WLACZONA = true;
 
 export type MiejsceReklamy = 'bok' | 'poziom' | 'w-tekscie';
 

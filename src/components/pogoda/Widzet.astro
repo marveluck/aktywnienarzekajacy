@@ -5,30 +5,25 @@
 // a liczby po bokach to jej granice, nie prognoza.
 import {
 	DNI_Z_LICZBA,
-	dalszeTygodnie,
 	dzienKrotko,
 	dzienMiesiac,
 	dzienTygodnia,
 	nazwaDnia,
 	stopnie,
-	werdykt,
-	zakres,
 	type Dzien,
 	type Miasto,
 	type Punkt,
-	type Tydzien,
 } from '../../lib/pogoda';
 import { fazaKsiezyca, sciezkaKsiezyca, wschodZachod } from '../../lib/niebo';
 
 interface Props {
 	miasto: Miasto;
 	dni?: Dzien[];
-	tygodnie?: Tydzien[];
 	punkty: Punkt[];
 	dataPisma: string;
 }
 
-const { miasto, dni = [], tygodnie = [], punkty, dataPisma } = Astro.props;
+const { miasto, dni = [], punkty, dataPisma } = Astro.props;
 
 // Skala paska: od najzimniejszej nocy do najcieplejszego dnia (8 na 10 wariantów) z zapasem 1°.
 const wartosci = dni.flatMap((d) => [d.noc.p10, d.dzien.p90]);
@@ -102,12 +97,23 @@ function scena(d: Dzien) {
 	const ch = d.chmury ?? (pada ? 90 : 0);
 	const niebo: Niebo = pada ?? (ch >= 75 ? 'pochmurno' : ch >= 35 ? 'chmury' : 'czyste');
 	const los = losuj(`${miasto.slug}|${d.data}`);
-	const ile = { czyste: 1, chmury: 4, pochmurno: 7, deszcz: 7, snieg: 6 }[niebo];
-	const chmury = Array.from({ length: ile }, (_, k) => {
-		const w = 220 + los() * 320;
-		const o = niebo === 'czyste' ? 0.3 : 0.45 + los() * 0.4;
-		return `left:${(los() * 100 - 20).toFixed(1)}%;top:${Math.round(20 + los() * 280 + k * 14)}px;width:${Math.round(w)}px;height:${Math.round(w * (0.18 + los() * 0.14))}px;--o:${o.toFixed(2)};--czas:${Math.round(40 + los() * 50)}s`;
-	});
+	const z = (a: number, b: number) => a + los() * (b - a);
+	// Ile chmur w każdej warstwie: daleka, środkowa, bliska, niska (ta ostatnia za kafelkami).
+	const ile = { czyste: [1, 0, 0, 0], chmury: [3, 3, 2, 1], pochmurno: [4, 4, 4, 3], deszcz: [4, 4, 4, 3], snieg: [4, 3, 4, 2] }[niebo];
+	const chmury = WARSTWY.flatMap((wa, nr) =>
+		Array.from({ length: ile[nr] }, (_, k) => {
+			const czas = z(...wa.czas);
+			// Chmury jednej warstwy rozłożone równo na trasie, żeby nie jechały stadem.
+			const start = ((k + z(0, 0.7)) / ile[nr]) * czas;
+			const top = wa.nazwa === 'niska' ? `${z(...wa.top).toFixed(0)}%` : `${Math.round(z(...wa.top))}px`;
+			const ksztalt = 'abc'[Math.floor(los() * 3)];
+			const o = niebo === 'czyste' ? 0.4 : z(...wa.o);
+			return {
+				klasa: `chmura chmura--${ksztalt} chmura--${wa.nazwa}`,
+				styl: `--w:${Math.round(z(...wa.w))}px;top:${top};--o:${o.toFixed(2)};--czas:${czas.toFixed(0)}s;animation-delay:-${start.toFixed(0)}s`,
+			};
+		}),
+	);
 	// Faza o 21:00 czasu polskiego tego dnia.
 	const faza = fazaKsiezyca(Date.parse(`${d.data}T20:00:00Z`));
 	return { niebo, pada, chmury, ksiezyc: sciezkaKsiezyca(faza, 50, 50, 40), id: `k-${miasto.slug}-${d.data}` };
@@ -146,7 +152,15 @@ const opad = (ile: number, kolor: string) =>
 		return `${x}px ${y}px ${kolor},${x}px ${y - 640}px ${kolor}`;
 	}).join(',');
 const SNIEG = [opad(160, 'rgba(255,255,255,.85)'), opad(100, 'rgba(255,255,255,.55)')];
-const DESZCZ = [opad(200, 'rgba(195,218,255,.5)'), opad(130, 'rgba(195,218,255,.3)')];
+const DESZCZ = [opad(220, 'rgba(205,224,255,.6)'), opad(150, 'rgba(205,224,255,.35)')];
+// Warstwy chmur: im bliżej, tym większe, wyraźniejsze i szybsze (paralaksa). Czas = jeden przelot przez kartę w sekundach.
+type Zakres = [number, number];
+const WARSTWY: { nazwa: string; w: Zakres; top: Zakres; czas: Zakres; o: Zakres }[] = [
+	{ nazwa: 'daleka', w: [200, 340], top: [0, 230], czas: [210, 290], o: [0.45, 0.65] },
+	{ nazwa: 'srodkowa', w: [300, 480], top: [20, 380], czas: [120, 170], o: [0.65, 0.85] },
+	{ nazwa: 'bliska', w: [420, 680], top: [50, 520], czas: [70, 100], o: [0.82, 0.96] },
+	{ nazwa: 'niska', w: [500, 760], top: [38, 82], czas: [90, 130], o: [0.55, 0.8] },
+];
 const KRATERY: [number, number, number][] = [
 	[38, 36, 7],
 	[58, 28, 5],
@@ -163,8 +177,6 @@ const krotko = (d: string) => {
 };
 const etykieta = (i: number, d: string) => (i === 0 ? 'Dziś' : i === 1 ? 'Jutro' : nazwaDnia(d));
 
-const dalsze = dalszeTygodnie(dni, tygodnie);
-const OPISY = { cieplej: 'raczej cieplej', chlodniej: 'raczej chłodniej', niewiadomo: 'nie wiadomo' };
 ---
 
 <div class="widzet" data-lat={miasto.lat} data-lon={miasto.lon} style={`--niebo-1:${n1};--niebo-2:${n2};--barwy:${barwy}`}>
@@ -184,6 +196,7 @@ const OPISY = { cieplej: 'raczej cieplej', chlodniej: 'raczej chłodniej', niewi
 											<i class={`gw gw--${k + 1}`} style={`box-shadow:${g}`} />
 										))}
 									</div>
+									<i class="scena__meteor" />
 									<div class="scena__slonce" />
 									<svg class="scena__ksiezyc" viewBox="0 0 100 100">
 										<defs>
@@ -205,8 +218,8 @@ const OPISY = { cieplej: 'raczej cieplej', chlodniej: 'raczej chłodniej', niewi
 										</g>
 									</svg>
 									<div class="scena__chmury">
-										{sc.chmury.map((st) => (
-											<i class="chmura" style={st} />
+										{sc.chmury.map((c) => (
+											<i class={c.klasa} style={c.styl} />
 										))}
 									</div>
 									{sc.pada && (
@@ -327,32 +340,6 @@ const OPISY = { cieplej: 'raczej cieplej', chlodniej: 'raczej chłodniej', niewi
 				)
 			}
 
-			{
-				dalsze.length > 0 && (
-					<section class="kafel" data-blok aria-labelledby={`t-${miasto.slug}`}>
-						<h3 class="kafel__tytul" id={`t-${miasto.slug}`}>
-							<span>Dalsze tygodnie</span>
-							<span class="kafel__pomoc">szansa, że cieplej niż zwykle</span>
-						</h3>
-						<ol class="tygodnie">
-							{dalsze.map((t) => (
-								<li class="tydzien" data-do={t.do}>
-									<span class="tydzien__kiedy">{zakres(t.od, t.do)}</span>
-									<span class="tydzien__werdykt">{OPISY[werdykt(t)]}</span>
-									<span class="udzial" aria-hidden="true">
-										<span style={`width:${t.cieplej}%`} />
-									</span>
-									<span class="tydzien__proc">{t.cieplej}%</span>
-								</li>
-							))}
-						</ol>
-						<p class="kafel__stopka">
-							„Zwykle” to średnia z ostatnich 20–30 lat liczona tym samym modelem. Poniżej 70% w którąś stronę: nie
-							wiadomo.
-						</p>
-					</section>
-				)
-			}
 		</div>
 	</div>
 </div>
@@ -438,7 +425,14 @@ const OPISY = { cieplej: 'raczej cieplej', chlodniej: 'raczej chłodniej', niewi
 		z-index: 0;
 		overflow: hidden;
 		pointer-events: none;
+		container-type: inline-size;
+		--skala: 1;
 		background: linear-gradient(180deg, var(--d1), var(--d2) 40%, var(--d3));
+	}
+	.widzet:not([data-pora='noc']) .scena[data-niebo='czyste'] {
+		background:
+			radial-gradient(80% 560px at 14% 110px, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 70%),
+			linear-gradient(180deg, var(--d1), var(--d2) 40%, var(--d3));
 	}
 	.scena[data-niebo='chmury'] {
 		--d1: #3a6c9c;
@@ -523,16 +517,46 @@ const OPISY = { cieplej: 'raczej cieplej', chlodniej: 'raczej chłodniej', niewi
 	.gw--2 {
 		width: 1.6px;
 		height: 1.6px;
-		animation: migotanie 4.5s ease-in-out infinite alternate;
+		animation: migotanie 3.2s ease-in-out infinite alternate;
 	}
 	.gw--3 {
 		width: 2.3px;
 		height: 2.3px;
-		animation: migotanie 6.5s ease-in-out infinite alternate-reverse;
+		animation: migotanie 2.3s ease-in-out infinite alternate-reverse;
 	}
 	@keyframes migotanie {
 		to {
-			opacity: 0.35;
+			opacity: 0.12;
+		}
+	}
+	/* Spadająca gwiazda raz na kilkanaście sekund, tylko w pogodną noc. */
+	.scena__meteor {
+		position: absolute;
+		top: 70px;
+		left: 64%;
+		display: none;
+		width: 140px;
+		height: 1.5px;
+		border-radius: 1px;
+		background: linear-gradient(90deg, #fff, rgba(255, 255, 255, 0));
+		opacity: 0;
+		animation: meteor 17s ease-in 3s infinite;
+	}
+	.widzet[data-pora='noc'] .scena:is([data-niebo='czyste'], [data-niebo='chmury']) .scena__meteor {
+		display: block;
+	}
+	@keyframes meteor {
+		0% {
+			opacity: 0;
+			transform: rotate(-22deg) translateX(0);
+		}
+		1.2% {
+			opacity: 1;
+		}
+		6%,
+		100% {
+			opacity: 0;
+			transform: rotate(-22deg) translateX(-380px);
 		}
 	}
 
@@ -571,6 +595,37 @@ const OPISY = { cieplej: 'raczej cieplej', chlodniej: 'raczej chłodniej', niewi
 		);
 		box-shadow: 0 0 140px 60px rgba(255, 250, 230, 0.2);
 	}
+	.scena__slonce::before,
+	.scena__slonce::after {
+		content: '';
+		position: absolute;
+		border-radius: 50%;
+	}
+	.scena__slonce::before {
+		inset: -110%;
+		background: radial-gradient(circle, rgba(255, 249, 226, 0.34), rgba(255, 249, 226, 0) 62%);
+		animation: tetno 6s ease-in-out infinite alternate;
+	}
+	.scena__slonce::after {
+		inset: -200%;
+		background:
+			repeating-conic-gradient(rgba(255, 253, 240, 0.11) 0deg, rgba(255, 253, 240, 0) 4deg 10deg, rgba(255, 253, 240, 0.11) 14deg),
+			repeating-conic-gradient(from 7deg, rgba(255, 253, 240, 0.07) 0deg, rgba(255, 253, 240, 0) 6deg 17deg, rgba(255, 253, 240, 0.07) 23deg);
+		-webkit-mask-image: radial-gradient(circle, #000 10%, rgba(0, 0, 0, 0.5) 30%, transparent 60%);
+		mask-image: radial-gradient(circle, #000 10%, rgba(0, 0, 0, 0.5) 30%, transparent 60%);
+		animation: obrot 140s linear infinite;
+	}
+	@keyframes tetno {
+		to {
+			transform: scale(1.18);
+			opacity: 0.6;
+		}
+	}
+	@keyframes obrot {
+		to {
+			transform: rotate(1turn);
+		}
+	}
 	.widzet[data-pora='noc'] .scena__slonce {
 		display: none;
 	}
@@ -580,6 +635,10 @@ const OPISY = { cieplej: 'raczej cieplej', chlodniej: 'raczej chłodniej', niewi
 	.scena[data-niebo='pochmurno'] .scena__slonce {
 		opacity: 0.3;
 	}
+	.scena[data-niebo='pochmurno'] .scena__slonce::after,
+	.scena[data-niebo='pochmurno'] .scena__slonce::before {
+		display: none;
+	}
 	.scena[data-niebo='deszcz'] .scena__slonce,
 	.scena[data-niebo='snieg'] .scena__slonce,
 	.widzet[data-pora='noc'] .scena[data-niebo='deszcz'] .scena__ksiezyc,
@@ -587,38 +646,86 @@ const OPISY = { cieplej: 'raczej cieplej', chlodniej: 'raczej chłodniej', niewi
 		display: none;
 	}
 
-	/* Chmury: miękkie plamy z gradientu, powoli dryfują. */
+	/* Chmury: kształt z kilku miękkich kłębów (maska), kolor od jasnego wierzchu do ciemniejszego spodu.
+	   Każda chmura przelatuje przez całą kartę z lewej na prawo, bliższe szybciej (paralaksa).
+	   Animujemy tylko transform, więc telefon przesuwa gotowy obrazek i nie rysuje go od nowa. */
 	.scena__chmury {
 		position: absolute;
 		inset: 0;
 	}
 	.chmura {
-		--k: 255, 255, 255;
+		--g: 255, 255, 255;
+		--s: 208, 220, 236;
 		position: absolute;
-		border-radius: 50%;
-		background: radial-gradient(closest-side, rgba(var(--k), 0.9), rgba(var(--k), 0.35) 55%, rgba(var(--k), 0));
+		left: 0;
+		width: calc(var(--w) * var(--skala));
 		opacity: var(--o);
-		animation: dryf var(--czas) ease-in-out infinite alternate;
+		background: linear-gradient(180deg, rgb(var(--g)) 30%, rgb(var(--s)));
+		-webkit-mask: var(--m);
+		mask: var(--m);
+		animation: przelot var(--czas) linear infinite;
+		will-change: transform;
+	}
+	.chmura--a {
+		aspect-ratio: 2.4;
+		--m: radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.6) 55%, transparent) 50% 100% / 100% 52% no-repeat,
+			radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.6) 55%, transparent) 6% 78% / 36% 66% no-repeat,
+			radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.6) 55%, transparent) 36% 18% / 42% 92% no-repeat,
+			radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.6) 55%, transparent) 66% 34% / 38% 80% no-repeat,
+			radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.6) 55%, transparent) 94% 76% / 30% 58% no-repeat;
+	}
+	.chmura--b {
+		aspect-ratio: 3.6;
+		--m: radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.6) 55%, transparent) 50% 80% / 100% 66% no-repeat,
+			radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.6) 55%, transparent) 18% 30% / 52% 82% no-repeat,
+			radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.6) 55%, transparent) 80% 40% / 56% 86% no-repeat;
+	}
+	.chmura--c {
+		aspect-ratio: 1.7;
+		--m: radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.6) 55%, transparent) 50% 100% / 94% 44% no-repeat,
+			radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.6) 55%, transparent) 10% 66% / 46% 70% no-repeat,
+			radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.6) 55%, transparent) 54% 8% / 50% 80% no-repeat,
+			radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.6) 55%, transparent) 92% 60% / 42% 64% no-repeat;
+	}
+	.chmura--daleka {
+		--s: 226, 234, 244;
 	}
 	.widzet[data-pora='noc'] .chmura {
-		--k: 170, 182, 210;
+		--g: 120, 132, 162;
+		--s: 56, 64, 90;
 	}
-	.scena[data-niebo='pochmurno'] .chmura,
-	.scena[data-niebo='deszcz'] .chmura,
+	.scena[data-niebo='pochmurno'] .chmura {
+		--g: 204, 210, 218;
+		--s: 112, 120, 133;
+	}
+	.scena[data-niebo='deszcz'] .chmura {
+		--g: 168, 176, 187;
+		--s: 78, 86, 99;
+	}
 	.scena[data-niebo='snieg'] .chmura {
-		--k: 210, 216, 224;
+		--g: 226, 230, 236;
+		--s: 146, 154, 167;
 	}
-	.widzet[data-pora='noc'] .scena[data-niebo='pochmurno'] .chmura,
-	.widzet[data-pora='noc'] .scena[data-niebo='deszcz'] .chmura,
-	.widzet[data-pora='noc'] .scena[data-niebo='snieg'] .chmura {
-		--k: 120, 130, 148;
+	.widzet[data-pora='noc'] .scena:is([data-niebo='pochmurno'], [data-niebo='deszcz'], [data-niebo='snieg']) .chmura {
+		--g: 90, 96, 110;
+		--s: 34, 38, 48;
 	}
-	@keyframes dryf {
+	/* O zmierzchu spód chmur łapie pomarańczowe światło. */
+	.widzet[data-zmierzch] .scena:is([data-niebo='czyste'], [data-niebo='chmury']) .chmura {
+		--g: 255, 216, 190;
+		--s: 168, 132, 150;
+	}
+	.widzet[data-pora='noc'][data-zmierzch] .scena:is([data-niebo='czyste'], [data-niebo='chmury']) .chmura {
+		--g: 196, 150, 150;
+		--s: 66, 64, 96;
+	}
+	@keyframes przelot {
 		from {
-			transform: translateX(-4%);
+			transform: translateX(-100%);
 		}
 		to {
-			transform: translateX(6%);
+			transform: translateX(110vw);
+			transform: translateX(100cqw);
 		}
 	}
 
@@ -633,6 +740,18 @@ const OPISY = { cieplej: 'raczej cieplej', chlodniej: 'raczej chłodniej', niewi
 	}
 	.scena__opad--deszcz {
 		transform: rotate(8deg) scale(1.15);
+	}
+	.scena__opad--snieg {
+		inset: 0 -40px auto;
+		animation: kolysanie 7s ease-in-out infinite alternate;
+	}
+	@keyframes kolysanie {
+		from {
+			translate: -26px 0;
+		}
+		to {
+			translate: 26px 0;
+		}
 	}
 	.kr {
 		position: absolute;
@@ -667,7 +786,13 @@ const OPISY = { cieplej: 'raczej cieplej', chlodniej: 'raczej chłodniej', niewi
 	@media (prefers-reduced-motion: reduce) {
 		.gw,
 		.chmura,
-		.kr {
+		.kr,
+		.scena__opad,
+		.scena__slonce::before,
+		.scena__slonce::after {
+			animation-play-state: paused;
+		}
+		.scena__meteor {
 			animation: none;
 		}
 	}
@@ -691,9 +816,12 @@ const OPISY = { cieplej: 'raczej cieplej', chlodniej: 'raczej chłodniej', niewi
 	}
 	.kafel {
 		padding: 0.8rem 1rem 0.9rem;
-		border: 1px solid rgba(255, 255, 255, 0.12);
+		border: 1px solid rgba(255, 255, 255, 0.14);
 		border-radius: 1.1rem;
-		background: rgba(6, 14, 30, 0.24);
+		background: rgba(8, 18, 38, 0.22);
+		-webkit-backdrop-filter: blur(18px) saturate(160%);
+		backdrop-filter: blur(18px) saturate(160%);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 	}
 	.kafel__tytul {
 		display: flex;
@@ -724,8 +852,7 @@ const OPISY = { cieplej: 'raczej cieplej', chlodniej: 'raczej chłodniej', niewi
 	}
 
 	/* Lista dni */
-	.lista,
-	.tygodnie {
+	.lista {
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -870,53 +997,6 @@ const OPISY = { cieplej: 'raczej cieplej', chlodniej: 'raczej chłodniej', niewi
 		transform: rotate(-4deg);
 	}
 
-	/* Dalsze tygodnie */
-	.tydzien {
-		display: grid;
-		grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.1fr) 3.5rem 2.4rem;
-		grid-template-areas: 'kiedy werdykt udzial proc';
-		gap: 0 0.65rem;
-		align-items: center;
-		min-height: 2.8rem;
-		border-bottom: 1px solid var(--kreska-w);
-		font-size: 0.95rem;
-	}
-	.tydzien__kiedy {
-		grid-area: kiedy;
-		font-weight: 600;
-	}
-	.tydzien__werdykt {
-		grid-area: werdykt;
-		color: var(--cichy);
-	}
-	.udzial {
-		grid-area: udzial;
-		position: relative;
-		height: 0.32rem;
-		overflow: hidden;
-		border-radius: 1rem;
-		background: rgba(111, 220, 255, 0.5);
-	}
-	.udzial span {
-		display: block;
-		height: 100%;
-		background: #ff9f0a;
-	}
-	.udzial::after {
-		content: '';
-		position: absolute;
-		inset-block: 0;
-		left: 50%;
-		width: 2px;
-		background: rgba(0, 0, 0, 0.35);
-	}
-	.tydzien__proc {
-		grid-area: proc;
-		text-align: right;
-		font-weight: 600;
-		font-variant-numeric: tabular-nums;
-	}
-
 	.tylko-czytnik {
 		position: absolute;
 		width: 1px;
@@ -929,6 +1009,9 @@ const OPISY = { cieplej: 'raczej cieplej', chlodniej: 'raczej chłodniej', niewi
 	@media (max-width: 560px) {
 		.widzet {
 			border-radius: 1.4rem;
+		}
+		.scena {
+			--skala: 0.6;
 		}
 		.kafel {
 			padding-inline: 0.8rem;
@@ -943,13 +1026,6 @@ const OPISY = { cieplej: 'raczej cieplej', chlodniej: 'raczej chłodniej', niewi
 		}
 		.wiersz__data {
 			display: block;
-		}
-		.tydzien {
-			grid-template-columns: minmax(0, 1fr) 3.2rem 2.3rem;
-			grid-template-areas:
-				'kiedy udzial proc'
-				'werdykt werdykt werdykt';
-			padding-block: 0.5rem;
 		}
 	}
 </style>

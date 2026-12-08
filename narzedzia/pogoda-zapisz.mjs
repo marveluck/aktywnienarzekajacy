@@ -1,5 +1,6 @@
 // Zapisuje dzisiejszą prognozę do src/dane/pogoda-zapisy.json, żeby /pogoda/ mogła ją później rozliczyć.
-// Uruchomienie: node narzedzia/pogoda-zapisz.mjs (codziennie robi to .github/workflows/pogoda.yml).
+// Uruchomienie: node narzedzia/pogoda-zapisz.mjs, po narzedzia/pogoda-ecmwf.py (codziennie robi to
+// .github/workflows/pogoda.yml). Niczego nie pobiera: czyta src/dane/pogoda-prognoza.json.
 // Jeden zapis na dzień (ponowne uruchomienie tego samego dnia nic nie zmienia: prognozy po fakcie nie poprawiamy).
 // Starych zapisów nie kasuj ani nie edytuj. Po ręcznym uruchomieniu plik trzeba zacommitować i wypchnąć.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -11,7 +12,7 @@ const dzien = (iso) => new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Eu
 const r = (v) => Math.round(v * 10) / 10;
 
 if (!POGODA_WLACZONA) {
-	console.log('Pogoda jest wyłączona (reklamy lub ustawienie). Niczego nie pobieram ani nie zapisuję.');
+	console.log('Pogoda jest wyłączona (POGODA_WLACZONA w src/ustawienia.ts). Niczego nie zapisuję.');
 	process.exit(0);
 }
 
@@ -27,17 +28,19 @@ if (zapisy.some((z) => dzien(z.wydano) === dzien(new Date().toISOString()))) {
 	process.exit(0);
 }
 
-const dane = await pobierzPogode();
-if (!dane.dni || !dane.tygodnie || dzien(dane.pobrano) !== dzien(new Date().toISOString())) {
-	console.error('Nie udało się pobrać dzisiejszej, pełnej prognozy. Niczego nie zapisuję.');
+const dane = pobierzPogode();
+if (!dane.dni || dzien(dane.pobrano) !== dzien(new Date().toISOString())) {
+	console.error('Brak dzisiejszej, pełnej prognozy w src/dane/pogoda-prognoza.json. Niczego nie zapisuję.');
 	process.exit(1);
 }
 
 const naMiasto = (fn) => Object.fromEntries(MIASTA.map((m) => [m.slug, fn(m.slug)]));
+const trojki = (s, pora) => dane.dni[s].map((d) => [d.data, r(d[pora].p10), r(d[pora].srodek), r(d[pora].p90)]);
 zapisy.push({
 	wydano: dane.pobrano,
-	dni: naMiasto((s) => dane.dni[s].map((d) => [d.data, r(d.dzien.p10), r(d.dzien.srodek), r(d.dzien.p90)])),
-	tygodnie: naMiasto((s) => dane.tygodnie[s].map((t) => [t.od, t.cieplej, r(t.odchylenie)])),
+	przebieg: dane.przebieg,
+	dni: naMiasto((s) => trojki(s, 'dzien')),
+	noce: naMiasto((s) => trojki(s, 'noc')),
 });
 
 mkdirSync(new URL('.', PLIK), { recursive: true });

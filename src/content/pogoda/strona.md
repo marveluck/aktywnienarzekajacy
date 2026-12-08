@@ -1,5 +1,5 @@
 ---
-tytul: "Pogoda długoterminowa dla Polski: 15 dni i 6 tygodni"
+tytul: "Pogoda długoterminowa dla Polski na 15 dni"
 opis: "Pogoda długoterminowa dla 10 miast w Polsce: 7 dni w liczbach, dalej widełki i szanse. Widać, ile model wie, a potem rozliczam go z wyników."
 # Mapa interesów na dole strony.
 interesy:

@@ -1,6 +1,7 @@
 ---
-// Strona /pogoda/. Dane pobierają się przy budowaniu (src/lib/pogoda.ts), ręczne dodatki są
-// w src/content/pogoda/strona.md (panel: „Pogoda”), zapisane prognozy w src/dane/pogoda-zapisy.json.
+// Strona /pogoda/. Dane ECMWF są w src/dane/pogoda-prognoza.json i pogoda-pomiary.json (codziennie zapisuje je
+// narzedzia/pogoda-ecmwf.py), ręczne dodatki w src/content/pogoda/strona.md (panel: „Pogoda”), zapisane
+// prognozy do rozliczenia w src/dane/pogoda-zapisy.json.
 import { getEntry, render } from 'astro:content';
 import MapaInteresow from '../../components/MapaInteresow.astro';
 import Rozliczenie from '../../components/pogoda/Rozliczenie.astro';
@@ -10,10 +11,11 @@ import {
 	DNI_Z_LICZBA,
 	dzienMiesiac,
 	MIASTA,
+	PODPIS_ECMWF,
 	pobierzPogode,
 	rozlicz,
 	stopnie,
-	zakres,
+	wczytajPomiary,
 	zazalenie,
 	zeZnakiem,
 	type Zapis,
@@ -21,7 +23,7 @@ import {
 import { okruszki, SITE } from '../../lib/seo';
 import { POGODA_WLACZONA } from '../../ustawienia';
 
-// Pusta lista = strona w ogóle nie powstaje (po włączeniu reklam, patrz POGODA_WLACZONA).
+// Pusta lista = strona w ogóle nie powstaje (patrz POGODA_WLACZONA).
 export function getStaticPaths() {
 	return POGODA_WLACZONA ? [{ params: { nic: undefined } }] : [];
 }
@@ -36,10 +38,10 @@ const jestKomentarz = Boolean(strona.body?.trim());
 const pliki = import.meta.glob<Zapis[]>('../../dane/pogoda-zapisy.json', { eager: true, import: 'default' });
 const zapisy = Object.values(pliki)[0] ?? [];
 
-const dane = await pobierzPogode();
-const porownania = await rozlicz(zapisy);
-const saPorownania = porownania != null && Object.values(porownania).some((l) => l.length > 0);
-const jestPrognoza = Boolean(dane.dni || dane.tygodnie);
+const dane = pobierzPogode();
+const porownania = rozlicz(zapisy, wczytajPomiary());
+const saPorownania = Object.values(porownania).some((l) => l.length > 0);
+const jestPrognoza = Boolean(dane.dni);
 
 const warszawa = { timeZone: 'Europe/Warsaw' } as const;
 const pobrano = new Date(dane.pobrano).toLocaleString('pl-PL', {
@@ -52,6 +54,10 @@ const pobrano = new Date(dane.pobrano).toLocaleString('pl-PL', {
 });
 const dataPisma = new Date(dane.pobrano).toLocaleDateString('pl-PL', { ...warszawa, day: 'numeric', month: 'long', year: 'numeric' });
 const dzienPierwszegoZapisu = zapisy[0] ? new Date(zapisy[0].wydano).toLocaleDateString('sv-SE', warszawa) : undefined;
+const przebieg = dane.przebieg
+	? new Date(dane.przebieg).toLocaleString('pl-PL', { ...warszawa, day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+	: null;
+const rok = (dane.przebieg ?? dane.pobrano).slice(0, 4);
 
 // Przełącznik miast bez skryptu: widać tylko blok wybranego miasta.
 const css = `@supports selector(:has(*)){.pogoda [data-miasto]{display:none}${MIASTA.map(
@@ -63,13 +69,6 @@ const tydzien = MIASTA.flatMap((m) => (dane.dni?.[m.slug] ?? []).slice(0, DNI_Z_
 const najzimniej = tydzien.length ? tydzien.reduce((a, b) => (b.d.noc.srodek < a.d.noc.srodek ? b : a)) : null;
 const najcieplej = tydzien.length ? tydzien.reduce((a, b) => (b.d.dzien.srodek > a.d.dzien.srodek ? b : a)) : null;
 const snieg = tydzien.filter((x) => (x.d.snieg ?? 0) >= 30).sort((a, b) => (b.d.snieg ?? 0) - (a.d.snieg ?? 0))[0];
-const wigilia = MIASTA.flatMap((m) => {
-	const t = dane.tygodnie?.[m.slug]?.find((t) => t.od <= `${t.od.slice(0, 4)}-12-24` && `${t.od.slice(0, 4)}-12-24` <= t.do);
-	return t ? [t] : [];
-});
-const wigiliaOd = wigilia.length === MIASTA.length ? Math.min(...wigilia.map((t) => t.cieplej)) : null;
-const wigiliaDo = wigilia.length === MIASTA.length ? Math.max(...wigilia.map((t) => t.cieplej)) : null;
-const rokWigilii = wigilia[0]?.od.slice(0, 4);
 
 const wSkrocie = [
 	najzimniej &&
@@ -77,30 +76,20 @@ const wSkrocie = [
 	najcieplej &&
 		`Najcieplejszy dzień tygodnia: ${zeZnakiem(Math.round(najcieplej.d.dzien.srodek))} ${najcieplej.m.w}, ${dzienMiesiac(najcieplej.d.data)}.`,
 	snieg && `Największa szansa na śnieg (co najmniej 1 cm): ${snieg.d.snieg}% ${snieg.m.w}, ${dzienMiesiac(snieg.d.data)}.`,
-	wigiliaOd != null &&
-		`Tydzień z Wigilią (${zakres(wigilia[0].od, wigilia[0].do)}): w 10 miastach od ${wigiliaOd}% do ${wigiliaDo}% wariantów modelu EC46 daje cieplej niż zwykle. To szansa dla całego tygodnia, a nie prognoza na 24 grudnia.`,
 ].filter((x): x is string => Boolean(x));
 
 const pytania = [
 	{
 		p: 'Na ile dni naprzód prognoza pogody ma sens?',
-		o: 'Tu liczby są tylko na 7 dni. Od 8. do 15. dnia pokazuję widełki, w których mieści się 8 na 10 z 51 wariantów modelu ECMWF, bo z każdym dniem warianty bardziej się rozjeżdżają. Dalej, do około 6 tygodni, model EC46 mówi już tylko, czy tydzień będzie raczej cieplejszy, czy chłodniejszy niż zwykle. Ile to jest warte w praktyce, sprawdza rozliczenie na tej stronie.',
+		o: 'Tu liczby są tylko na 7 dni. Od 8. do 15. dnia pokazuję widełki, w których mieści się 8 na 10 z 51 wariantów modelu ECMWF, bo z każdym dniem warianty bardziej się rozjeżdżają. Dalej niż na 15 dni ta strona nie sięga: na konkretny dzień model wie wtedy już bardzo mało. Ile to jest warte w praktyce, sprawdza rozliczenie na tej stronie.',
 	},
-	...(wigiliaOd != null
-		? [
-				{
-					p: `Jaka będzie pogoda na Wigilię ${rokWigilii}?`,
-					o: `Na konkretny dzień kilka tygodni naprzód nikt tego uczciwie nie powie. Model EC46 podaje szansę dla całego tygodnia: na ${zakres(wigilia[0].od, wigilia[0].do)} w 10 polskich miastach od ${wigiliaOd}% do ${wigiliaDo}% wariantów daje cieplej niż zwykle (dane z ${dataPisma}). Śniegu na Wigilię nie da się dziś ani obiecać, ani wykluczyć.`,
-				},
-			]
-		: []),
 	{
 		p: 'Skąd są dane i jak często się zmieniają?',
-		o: 'Z Open-Meteo, na licencji CC BY 4.0: zespół 51 wariantów modelu ECMWF IFS na 15 dni i prognoza tygodniowa EC46. Strona pobiera je codziennie rano, a godzina pobrania jest na górze strony.',
+		o: 'Z otwartych danych ECMWF, czyli Europejskiego Centrum Prognoz Średnioterminowych, na licencji CC BY 4.0: zespół 51 wariantów modelu IFS na 15 dni. Strona pobiera je codziennie rano, po porannym przebiegu modelu, a godzinę pobrania i przebieg podaje na górze.',
 	},
 	{
 		p: 'Dla jakich miast jest prognoza?',
-		o: `Dla 10 miast: ${MIASTA.map((m) => m.nazwa).join(', ')}. Model liczy pogodę w kratkach po kilkadziesiąt kilometrów, więc to prognoza dla okolicy, a nie dla konkretnej ulicy.`,
+		o: `Dla 10 miast: ${MIASTA.map((m) => m.nazwa).join(', ')}. Model liczy pogodę w kratkach po około 20–30 km, więc to prognoza dla okolicy, a nie dla konkretnej ulicy. Temperaturę poprawiam o różnicę wysokości między kratką a miastem.`,
 	},
 	{
 		p: 'Czy to jest ostrzeżenie pogodowe?',
@@ -110,8 +99,7 @@ const pytania = [
 
 const adres = `${SITE}/pogoda/`;
 const pierwszy = dane.dni?.[MIASTA[0].slug]?.[0]?.data;
-const tygodnieMiasta = dane.tygodnie?.[MIASTA[0].slug];
-const ostatni = tygodnieMiasta?.[tygodnieMiasta.length - 1]?.do;
+const ostatni = dane.dni?.[MIASTA[0].slug]?.at(-1)?.data;
 const jsonld = [
 	{
 		'@context': 'https://schema.org',
@@ -135,13 +123,13 @@ const jsonld = [
 					'@context': 'https://schema.org',
 					'@type': 'Dataset',
 					'@id': `${adres}#dane`,
-					name: 'Prognoza pogody dla 10 miast w Polsce: 51 wariantów ECMWF na 15 dni i tygodnie EC46',
-					description: `Przetworzona prognoza długoterminowa dla miast: ${MIASTA.map((m) => m.nazwa).join(', ')}. Dla każdego dnia (do 15 dni) temperatura w dzień i w nocy jako środek oraz widełki 8 na 10 z 51 wariantów modelu ECMWF IFS, szansa na opad i śnieg oraz zachmurzenie. Dla tygodni (do ok. 6 tygodni) szansa, że będzie cieplej niż zwykle, z modelu EC46. Źródło: Open-Meteo, licencja CC BY 4.0. Aktualizacja codziennie.`,
+					name: 'Prognoza pogody dla 10 miast w Polsce: 51 wariantów ECMWF na 15 dni',
+					description: `Przetworzona prognoza długoterminowa dla miast: ${MIASTA.map((m) => m.nazwa).join(', ')}. Dla każdego dnia (do 15 dni) temperatura w dzień i w nocy jako środek oraz widełki 8 na 10 z 51 wariantów zespołu ENS modelu ECMWF IFS, szansa na opad i śnieg oraz zachmurzenie. Źródło: otwarte dane ECMWF, licencja CC BY 4.0. Aktualizacja codziennie.`,
 					url: adres,
 					inLanguage: 'pl',
 					license: 'https://creativecommons.org/licenses/by/4.0/',
-					isBasedOn: 'https://open-meteo.com/',
-					creditText: 'Weather data by Open-Meteo.com',
+					isBasedOn: 'https://www.ecmwf.int/en/forecasts/datasets/open-data',
+					creditText: PODPIS_ECMWF,
 					creator: { '@id': `${SITE}/#wydawca` },
 					dateModified: dane.pobrano,
 					...(pierwszy && ostatni ? { temporalCoverage: `${pierwszy}/${ostatni}` } : {}),
@@ -161,6 +149,8 @@ const jsonld = [
 	},
 ];
 const dev = import.meta.env.DEV;
+const UWAGA_WYSZLO =
+	'„Wyszło” to najwyższa temperatura doby z pierwszych 6 godzin czterech kolejnych przebiegów ECMWF (00, 06, 12 i 18 UTC) dla kratki modelu, a nie odczyt z jednego termometru. To ten sam model, więc błędy, które robi zawsze w tym samym miejscu, tu się nie pokażą. Rozliczenie liczę od 8 grudnia 2026 r., od przejścia na dane ECMWF.';
 ---
 
 <Baza tytul={tytul} opis={opis} aktywna="pogoda" dane={jsonld}>
@@ -170,13 +160,13 @@ const dev = import.meta.env.DEV;
 			<p class="kicker">Prognoza dla 10 miast</p>
 			<h1>Pogoda długoterminowa bez udawania</h1>
 			<p class="pogoda__lead">
-				Na tydzień liczby, na dwa tygodnie widełki, dalej tylko szansa, że będzie cieplej niż zwykle. Tyle naprawdę
-				wiadomo. Reszta to zgadywanie.
+				Na tydzień liczby, na dwa tygodnie widełki. Tyle naprawdę wiadomo. Reszta to zgadywanie.
 			</p>
 			{
 				jestPrognoza && (
 					<p class="pogoda__pobrano" data-pobrano={dane.pobrano}>
-						Dane pobrane <time datetime={dane.pobrano}>{pobrano}</time>. To nie jest ostrzeżenie pogodowe: te wydaje{' '}
+						Dane pobrane <time datetime={dane.pobrano}>{pobrano}</time>
+						{przebieg && `, przebieg modelu ECMWF z ${przebieg}`}. To nie jest ostrzeżenie pogodowe: te wydaje{' '}
 						<a href="https://meteo.imgw.pl/">IMGW</a>.
 					</p>
 				)
@@ -192,7 +182,7 @@ const dev = import.meta.env.DEV;
 				<section class="awaria">
 					<h2>Dziś bez prognozy</h2>
 					<p>
-						Nie udało się pobrać danych z Open-Meteo. Zamiast zgadywać, nic nie pokazuję. Sprawdź{' '}
+						Brak aktualnych danych z ECMWF. Zamiast zgadywać, nic nie pokazuję. Sprawdź{' '}
 						<a href="https://meteo.imgw.pl/">prognozę IMGW</a>.
 					</p>
 				</section>
@@ -210,12 +200,10 @@ const dev = import.meta.env.DEV;
 
 					{MIASTA.map((m) => {
 						const dni = dane.dni?.[m.slug];
-						const punkty = zazalenie(m, dni, dane.tygodnie?.[m.slug]);
+						const punkty = zazalenie(m, dni);
 						return (
 							<div data-miasto={m.slug}>
-								{!dane.dni && <p class="pusto">Prognozy na pierwsze dwa tygodnie nie udało się dziś pobrać.</p>}
-								{!dane.tygodnie && <p class="pusto">Prognozy na dalsze tygodnie nie udało się dziś pobrać.</p>}
-								<Widzet miasto={m} dni={dni} tygodnie={dane.tygodnie?.[m.slug]} punkty={punkty} dataPisma={dataPisma} />
+								<Widzet miasto={m} dni={dni} punkty={punkty} dataPisma={dataPisma} />
 							</div>
 						);
 					})}
@@ -315,10 +303,10 @@ const dev = import.meta.env.DEV;
 								</li>
 								<li>„Opad 40%”: w 4 na 10 wariantów spada co najmniej 1 mm. „Śnieg 60%”: w 6 na 10 co najmniej 1 cm śniegu.</li>
 								<li>
-									Przy tygodniach „zwykle” to średnia z ostatnich 20–30 lat liczona tym samym modelem, a nie z polskich
-									stacji. Poniżej 70% w którąś stronę jest „nie wiadomo”.
+									Doba liczy się w czasie UTC, czyli w Polsce od 1:00 do 1:00 zimą i od 2:00 do 2:00 latem. „W dzień” to
+									najwyższa temperatura doby, „w nocy” najniższa.
 								</li>
-								<li>Model widzi okolicę w kratkach po kilkadziesiąt kilometrów. Twojego podwórka nie zna.</li>
+								<li>Model widzi okolicę w kratkach po około 20–30 km. Twojego podwórka nie zna.</li>
 								<li>Link do wybranego miasta możesz wysłać dalej: adres strony zmienia się razem z wyborem.</li>
 							</ul>
 						</section>
@@ -339,18 +327,13 @@ const dev = import.meta.env.DEV;
 										<Rozliczenie porownania={porownania![m.slug]} />
 									</div>
 								))}
-								<p class="rozliczenie__uwaga">
-									„Wyszło” to temperatura z archiwum Open-Meteo (reanaliza, czyli pogoda odtworzona z pomiarów dla kratki
-									modelu), a nie odczyt z jednego termometru.
-								</p>
+								<p class="rozliczenie__uwaga">{UWAGA_WYSZLO}</p>
 							</>
 						) : (
 							<p class="rozliczenie__czeka">
-								{porownania == null
-									? 'Nie udało się dziś pobrać archiwum, więc nie ma porównania.'
-									: dzienPierwszegoZapisu
-										? `Pierwszy zapis: ${dzienMiesiac(dzienPierwszegoZapisu)}. Porównanie pojawi się, gdy zapisane dni miną.`
-										: 'Pierwszego zapisu jeszcze nie ma.'}
+								{dzienPierwszegoZapisu
+									? `Pierwszy zapis: ${dzienMiesiac(dzienPierwszegoZapisu)}. Porównanie pojawi się, gdy zapisane dni miną.`
+									: 'Pierwszego zapisu jeszcze nie ma.'}
 							</p>
 						)
 					}
@@ -375,12 +358,24 @@ const dev = import.meta.env.DEV;
 		</div>
 
 		<footer class="skad">
-			<h2 class="naglowek-sekcji">Skąd dane: Open-Meteo i ECMWF</h2>
+			<h2 class="naglowek-sekcji">Skąd dane: ECMWF</h2>
+			<p class="skad__podpis" lang="en">{PODPIS_ECMWF}.</p>
 			<p>
-				<a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>, licencja{' '}
-				<a href="https://creativecommons.org/licenses/by/4.0/deed.pl">CC BY 4.0</a>. Modele europejskiego centrum ECMWF:
-				zespół IFS (do 15 dni) i EC46 (tygodnie). Dane są przetworzone: z wariantów liczę widełki i szanse, liczby
-				zaokrąglam.
+				Źródło: <a href="https://www.ecmwf.int/">www.ecmwf.int</a>, otwarte dane ECMWF na licencji{' '}
+				<a href="https://creativecommons.org/licenses/by/4.0/deed.pl">CC BY 4.0</a>. Prawa autorskie: © {rok} European
+				Centre for Medium-Range Weather Forecasts (ECMWF). Model IFS, zespół ENS: 50 wariantów zaburzonych i jeden
+				kontrolny, siatka 0,25°, do 15 dni.
+			</p>
+			<p>
+				Dane są przetworzone: biorę punkt siatki najbliższy każdemu miastu, temperaturę poprawiam o różnicę wysokości
+				między kratką a miastem, z wariantów liczę widełki i szanse, liczby zaokrąglam. Przetworzone dane do pobrania:{' '}
+				<a href="/pogoda/dane.json">dane.json</a>.
+			</p>
+			<p>
+				ECMWF nie odpowiada za błędy i braki w danych, ich dostępność ani za szkody wynikłe z ich użycia (<span lang="en"
+					>ECMWF does not accept any liability whatsoever for any error or omission in the data, their availability, or
+					for any loss or damage arising from their use</span
+				>).
 			</p>
 			<p>
 				Druga opinia: <a href="https://modele.imgw.pl/prognozy-dlugoterminowe">eksperymentalna prognoza długoterminowa IMGW</a
@@ -611,6 +606,10 @@ const dev = import.meta.env.DEV;
 	}
 	.pytania dd {
 		margin: 0.25rem 0 0;
+	}
+	.skad .skad__podpis {
+		font-weight: 600;
+		color: var(--tusz);
 	}
 	.komentarz__data,
 	.portale__skad,

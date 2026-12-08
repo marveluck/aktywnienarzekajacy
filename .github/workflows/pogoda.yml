@@ -1,15 +1,19 @@
-# Codzienne odświeżanie /pogoda/ (zgoda Mateusza z 29.11.2026).
-# Raz dziennie: zapisuje prognozę do rozliczenia, robi commit TYLKO pliku src/dane/pogoda-zapisy.json
-# i wypycha go na main. Ten push uruchamia budowanie w Cloudflare Pages, więc strona dostaje świeże dane.
-# Koszt: 0 zł (darmowe minuty GitHub Actions i darmowe buildy Cloudflare Pages).
+# Codzienne odświeżanie /pogoda/ (zgoda Mateusza z 29.11.2026, od 8.12.2026 na otwartych danych ECMWF).
+# Raz dziennie: pobiera z ECMWF dzisiejszą prognozę (ok. 5 GB, w pamięci, nic nie zostaje na dysku),
+# zapisuje ją i pomiary minionych dób, dopisuje zapis do rozliczenia, robi commit TYLKO plików
+# src/dane/pogoda-*.json i wypycha go na main. Ten push uruchamia budowanie w Cloudflare Pages.
+# Koszt: 0 zł (darmowe minuty GitHub Actions, darmowe dane ECMWF na CC BY 4.0, darmowe buildy Cloudflare Pages).
+# Czas: ok. 2–6 minut dziennie (pomiar z komputera Mateusza 8.12.2026: 83 s na samo pobranie i przeliczenie).
 # Wyłączenie: GitHub → Actions → „Pogoda: codzienne odświeżanie” → „Disable workflow” (albo usuń ten plik).
-# Po włączeniu reklam skrypt niczego nie pobiera ani nie zapisuje (Open-Meteo: tylko niekomercyjnie).
+# Przy POGODA_WLACZONA = false w src/ustawienia.ts zadanie niczego nie pobiera ani nie zapisuje.
 name: "Pogoda: codzienne odświeżanie"
 
 on:
   schedule:
-    # Czas UTC: 6:23 w Polsce zimą, 7:23 latem. GitHub bywa spóźniony o kilkanaście minut.
-    - cron: "23 5 * * *"
+    # Czas UTC: 9:15 w Polsce zimą, 10:15 latem. Poranny przebieg ECMWF (00 UTC) jest gotowy ok. 8:40
+    # czasu polskiego zimą. GitHub bywa spóźniony o kilkanaście minut. Gdy przebiegu jeszcze nie ma,
+    # skrypt bierze poprzedni (12 UTC z wczoraj).
+    - cron: "15 8 * * *"
   # Przycisk „Run workflow” do ręcznego uruchomienia.
   workflow_dispatch:
 
@@ -22,31 +26,52 @@ concurrency:
 jobs:
   odswiez:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
         with:
           ref: main
 
-      # Skrypt nie ma zależności do instalowania; Node 24 sam czyta pliki .ts.
+      # Node 24 sam czyta pliki .ts (ustawienia i zapis do rozliczenia), nic nie trzeba instalować.
       - uses: actions/setup-node@v5
         with:
           node-version: 24
           package-manager-cache: false
 
-      - name: Zapisz dzisiejszą prognozę
+      - name: Czy pogoda jest włączona
+        id: wlaczona
+        run: |
+          node -e "import('./src/ustawienia.ts').then((u) => console.log('tak=' + u.POGODA_WLACZONA))" >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v6
+        if: steps.wlaczona.outputs.tak == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Zainstaluj eccodes (czytnik plików GRIB z ECMWF)
+        if: steps.wlaczona.outputs.tak == 'true'
+        run: pip install -r narzedzia/pogoda-wymagania.txt
+
+      - name: Pobierz prognozę i pomiary z ECMWF
+        if: steps.wlaczona.outputs.tak == 'true'
+        run: python3 narzedzia/pogoda-ecmwf.py
+
+      - name: Zapisz dzisiejszą prognozę do rozliczenia
+        if: steps.wlaczona.outputs.tak == 'true'
         run: node narzedzia/pogoda-zapisz.mjs
 
-      - name: Commit i push zapisu
+      - name: Commit i push danych
+        if: steps.wlaczona.outputs.tak == 'true'
         run: |
-          git add src/dane/pogoda-zapisy.json
+          git add src/dane/pogoda-prognoza.json src/dane/pogoda-pomiary.json src/dane/pogoda-zapisy.json
           if git diff --cached --quiet; then
             echo "Nic nowego do zapisania."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Pogoda: zapis prognozy $(TZ=Europe/Warsaw date +%F)"
+          git commit -m "Pogoda: dane ECMWF $(TZ=Europe/Warsaw date +%F)"
           # Gdyby w międzyczasie doszedł wpis (np. z panelu), najpierw go pobierz.
           git pull --rebase origin main
           git push origin HEAD:main

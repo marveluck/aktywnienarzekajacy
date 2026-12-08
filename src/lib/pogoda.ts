@@ -1,14 +1,11 @@
-// Dane pogodowe dla /pogoda/. Pobierane przy budowaniu strony (czytelnik nie łączy się z dostawcą).
-// Źródło: Open-Meteo.com (CC BY 4.0), darmowe TYLKO niekomercyjnie, poniżej 10 000 wywołań dziennie:
-// https://open-meteo.com/en/terms. Gdy strona dostanie reklamy lub subskrypcję, /pogoda/ znika (patrz ustawienia.ts).
-//
-// Limit: jedno pełne pobranie (10 miast, 51 przebiegów) waży w liczniku Open-Meteo kilkaset zapytań, a limit
-// to 600 na minutę i 10 000 na dobę. Dlatego: ponowienie po minucie, pamięć na dysku na 3 godziny, a gdy to
-// zawiedzie, ostatnie dane z już opublikowanej strony (/pogoda/dane.json). Bez danych funkcje zwracają null:
-// strona pokazuje komunikat, a budowanie się nie wywala.
+// Dane pogodowe dla /pogoda/: otwarte dane ECMWF (CC BY 4.0, użycie komercyjne dozwolone z podpisem,
+// https://apps.ecmwf.int/datasets/licences/general/). Pobiera je codziennie narzedzia/pogoda-ecmwf.py
+// (GitHub Actions) do src/dane/pogoda-prognoza.json i src/dane/pogoda-pomiary.json. Budowanie strony czyta
+// tylko te pliki i z niczym się nie łączy. Brak pliku = funkcje zwracają puste dane: strona pokazuje komunikat,
+// a budowanie się nie wywala.
 //
 // Plik ma być zwykłym TypeScriptem bez importów z projektu, bo czyta go też narzedzia/pogoda-zapisz.mjs.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { wschodZachod } from './niebo.ts';
 
 export interface Miasto {
@@ -20,6 +17,7 @@ export interface Miasto {
 	lon: number;
 }
 
+// Te same punkty (i wysokości do poprawki) są w narzedzia/pogoda-ecmwf.py.
 export const MIASTA: Miasto[] = [
 	{ slug: 'warszawa', nazwa: 'Warszawa', w: 'w Warszawie', lat: 52.23, lon: 21.01 },
 	{ slug: 'krakow', nazwa: 'Kraków', w: 'w Krakowie', lat: 50.06, lon: 19.94 },
@@ -44,106 +42,35 @@ export interface Widelki {
 	max: number;
 }
 
+/** Jedna doba (UTC, czyli od 1:00 do 1:00 w Polsce zimą i od 2:00 do 2:00 latem). */
 export interface Dzien {
 	data: string;
+	/** Najwyższa temperatura doby. */
 	dzien: Widelki;
+	/** Najniższa temperatura doby. */
 	noc: Widelki;
 	/** Jaka część wariantów (0–100) daje co najmniej 1 mm opadu. */
 	opad: number | null;
-	/** Jaka część wariantów (0–100) daje co najmniej 1 cm śniegu. Brak w starszych danych. */
+	/** Jaka część wariantów (0–100) daje co najmniej 1 cm śniegu. */
 	snieg?: number | null;
-	/** Środek wariantów dla średniego zachmurzenia w ciągu doby (0–100%). Brak w starszych danych. */
+	/** Środek wariantów dla średniego zachmurzenia w ciągu doby (0–100%). */
 	chmury?: number | null;
 }
 
-export interface Tydzien {
-	/** Poniedziałek tego tygodnia. */
-	od: string;
-	do: string;
-	/** Jaka część przebiegów (0–100) jest cieplejsza niż norma modelu. */
-	cieplej: number;
-	/** Średnie odchylenie temperatury od normy modelu, °C. */
-	odchylenie: number;
-	/** Odchylenie opadu od normy modelu, mm na tydzień. */
-	opad: number | null;
-}
-
 export interface DanePogody {
+	/** Kiedy skrypt pobrał dane (ISO). */
 	pobrano: string;
+	/** Start przebiegu modelu, z którego jest prognoza (ISO, UTC). */
+	przebieg?: string;
+	/** Ile wariantów weszło do widełek (50 zaburzonych i kontrolny). */
+	warianty?: number;
 	/** Dla każdego miasta (po slug). */
 	dni: Record<string, Dzien[]> | null;
-	tygodnie: Record<string, Tydzien[]> | null;
 }
 
-const STREFA = 'Europe%2FWarsaw';
-const wspolrzedne = () =>
-	`latitude=${MIASTA.map((m) => m.lat).join(',')}&longitude=${MIASTA.map((m) => m.lon).join(',')}`;
-
-async function pobierzJson(url: string): Promise<any[] | null> {
-	for (let proba = 1; proba <= 2; proba++) {
-		try {
-			const r = await fetch(url, { signal: AbortSignal.timeout(20_000) });
-			const json: any = await r.json().catch(() => null);
-			if (!r.ok) throw new Error(`HTTP ${r.status} ${json?.reason ?? ''}`);
-			if (!json) throw new Error('odpowiedź nie jest JSON-em');
-			return Array.isArray(json) ? json : [json];
-		} catch (e) {
-			const blad = (e as Error).message;
-			console.warn(`[pogoda] próba ${proba}: ${new URL(url).host}: ${blad}`);
-			// Limit minutowy mija po minucie; przy innych błędach wystarczy krótka przerwa.
-			if (proba === 1) await new Promise((ok) => setTimeout(ok, /Minutely/i.test(blad) ? 65_000 : 3000));
-		}
-	}
-	return null;
-}
-
-function percentyl(posortowane: number[], p: number) {
-	const i = (posortowane.length - 1) * p;
-	const dol = Math.floor(i);
-	const gora = Math.ceil(i);
-	return posortowane[dol] + (posortowane[gora] - posortowane[dol]) * (i - dol);
-}
-
-/** Wartości wszystkich przebiegów danej zmiennej w dniu `i` (kontrolny i „_memberNN”). */
-function przebiegi(daily: Record<string, (number | null)[]>, zmienna: string, i: number) {
-	return Object.keys(daily)
-		.filter((k) => k === zmienna || k.startsWith(`${zmienna}_member`))
-		.map((k) => daily[k][i])
-		.filter((v): v is number => typeof v === 'number')
-		.sort((a, b) => a - b);
-}
-
-function widelki(v: number[]): Widelki {
-	return { min: v[0], p10: percentyl(v, 0.1), srodek: percentyl(v, 0.5), p90: percentyl(v, 0.9), max: v[v.length - 1] };
-}
-
-async function pobierzDni(): Promise<DanePogody['dni']> {
-	const odp = await pobierzJson(
-		`https://ensemble-api.open-meteo.com/v1/ensemble?${wspolrzedne()}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,cloud_cover_mean&forecast_days=16&models=ecmwf_ifs025&timezone=${STREFA}`,
-	);
-	if (!odp || odp.length !== MIASTA.length) return null;
-	const wynik: Record<string, Dzien[]> = {};
-	for (const [n, m] of MIASTA.entries()) {
-		const daily = odp[n]?.daily;
-		if (!daily?.time) return null;
-		wynik[m.slug] = (daily.time as string[]).flatMap((data, i) => {
-			const dzien = przebiegi(daily, 'temperature_2m_max', i);
-			const noc = przebiegi(daily, 'temperature_2m_min', i);
-			// Ostatni dzień bywa pusty; z garstki przebiegów nie liczymy widełek.
-			if (dzien.length < 20 || noc.length < 20) return [];
-			const opady = przebiegi(daily, 'precipitation_sum', i);
-			const udzial = (v: number[], prog: number) =>
-				v.length >= 20 ? Math.round((v.filter((o) => o >= prog).length / v.length) * 100) : null;
-			const opad = udzial(opady, 1);
-			const snieg = udzial(przebiegi(daily, 'snowfall_sum', i), 1);
-			const zachm = przebiegi(daily, 'cloud_cover_mean', i);
-			const chmury = zachm.length >= 20 ? Math.round(percentyl(zachm, 0.5)) : null;
-			return [{ data, dzien: widelki(dzien), noc: widelki(noc), opad, snieg, chmury }];
-		});
-		if (wynik[m.slug].length === 0) return null;
-	}
-	return wynik;
-}
+/** Wymagany podpis ECMWF (warunki licencji): zdanie po angielsku zostaje bez tłumaczenia. */
+export const PODPIS_ECMWF =
+	'This service is based on data and products of the European Centre for Medium-Range Weather Forecasts (ECMWF)';
 
 export function dodajDni(data: string, ile: number) {
 	const d = new Date(`${data}T12:00:00Z`);
@@ -151,97 +78,47 @@ export function dodajDni(data: string, ile: number) {
 	return d.toISOString().slice(0, 10);
 }
 
-async function pobierzTygodnie(): Promise<DanePogody['tygodnie']> {
-	const odp = await pobierzJson(
-		`https://seasonal-api.open-meteo.com/v1/seasonal?${wspolrzedne()}&weekly=temperature_2m_anomaly,temperature_2m_anomaly_gt0,precipitation_anomaly&forecast_days=46&timezone=${STREFA}`,
-	);
-	if (!odp || odp.length !== MIASTA.length) return null;
-	const wynik: Record<string, Tydzien[]> = {};
-	for (const [n, m] of MIASTA.entries()) {
-		const w = odp[n]?.weekly;
-		if (!w?.time) return null;
-		wynik[m.slug] = (w.time as string[]).flatMap((od, i) => {
-			const cieplej = w.temperature_2m_anomaly_gt0?.[i];
-			const odchylenie = w.temperature_2m_anomaly?.[i];
-			if (typeof cieplej !== 'number' || typeof odchylenie !== 'number') return [];
-			return [{ od, do: dodajDni(od, 6), cieplej, odchylenie, opad: w.precipitation_anomaly?.[i] ?? null }];
-		});
-	}
-	return wynik;
-}
+// Ścieżki względem katalogu projektu: tak uruchamia się i budowanie, i narzedzia/pogoda-zapisz.mjs.
+const PLIK_PROGNOZY = 'src/dane/pogoda-prognoza.json';
+const PLIK_POMIAROW = 'src/dane/pogoda-pomiary.json';
 
-// Pamięć na dysku (poza repozytorium), żeby kolejne uruchomienia nie męczyły API.
-const PLIK_PAMIECI = 'node_modules/.cache/pogoda.json';
-const SWIEZE_MS = 3 * 60 * 60 * 1000;
-// Ostatnie dobre dane z opublikowanej strony; starszych niż 7 dni nie pokazujemy.
-const KOPIA_W_SIECI = 'https://aktywnienarzekajacy.pl/pogoda/dane.json';
-const NAJSTARSZA_KOPIA_MS = 7 * 24 * 60 * 60 * 1000;
-
-const wiek = (d: DanePogody) => Date.now() - Date.parse(d.pobrano);
-const komplet = (d: DanePogody | null | undefined): d is DanePogody =>
-	Boolean(d?.dni && d.tygodnie && MIASTA.every((m) => d.dni![m.slug] && d.tygodnie![m.slug]));
-
-function zDysku(): DanePogody | null {
+function czytaj<T>(plik: string): T | null {
 	try {
-		const d = JSON.parse(readFileSync(PLIK_PAMIECI, 'utf8'));
-		return komplet(d) && wiek(d) < SWIEZE_MS ? d : null;
-	} catch {
+		return JSON.parse(readFileSync(plik, 'utf8')) as T;
+	} catch (e) {
+		console.warn(`[pogoda] nie mogę przeczytać ${plik}: ${(e as Error).message}`);
 		return null;
 	}
 }
 
-async function kopiaZSieci(): Promise<DanePogody | null> {
-	try {
-		const r = await fetch(KOPIA_W_SIECI, { signal: AbortSignal.timeout(15_000) });
-		const d = r.ok ? ((await r.json()) as DanePogody) : null;
-		return komplet(d) && wiek(d) < NAJSTARSZA_KOPIA_MS ? d : null;
-	} catch {
-		return null;
-	}
-}
-
-async function zebierz(): Promise<DanePogody> {
-	const zapamietane = zDysku();
-	if (zapamietane) return zapamietane;
-	// Po kolei, nie naraz: mniejsze ryzyko przekroczenia limitu minutowego.
-	const dni = await pobierzDni().catch(() => null);
-	const tygodnie = await pobierzTygodnie().catch(() => null);
-	const swieze: DanePogody = { pobrano: new Date().toISOString(), dni, tygodnie };
-	if (komplet(swieze)) {
-		try {
-			mkdirSync('node_modules/.cache', { recursive: true });
-			writeFileSync(PLIK_PAMIECI, JSON.stringify(swieze));
-		} catch {}
-		return swieze;
-	}
-	const kopia = await kopiaZSieci();
-	if (kopia) {
-		console.warn(`[pogoda] używam ostatnich dobrych danych z ${kopia.pobrano}`);
-		return kopia;
-	}
-	return swieze;
-}
-
-let wToku: Promise<DanePogody> | undefined;
-
-/** Prognoza dla wszystkich miast. Równoległe wywołania (strona i dane.json) dzielą jedno pobranie. */
-export function pobierzPogode(): Promise<DanePogody> {
-	wToku ??= zebierz().finally(() => {
-		// Wynik żyje dalej w pliku pamięci; tu trzymamy go tylko do końca budowania.
-		setTimeout(() => (wToku = undefined), 60_000).unref?.();
-	});
-	return wToku;
+/** Prognoza dla wszystkich miast z pliku, który codziennie zapisuje narzedzia/pogoda-ecmwf.py. */
+export function pobierzPogode(): DanePogody {
+	const d = czytaj<DanePogody & { dni?: Record<string, Dzien[]> }>(PLIK_PROGNOZY);
+	const komplet = Boolean(d?.dni && MIASTA.every((m) => d.dni![m.slug]?.length));
+	if (!d || !komplet) return { pobrano: d?.pobrano ?? new Date().toISOString(), dni: null };
+	return { pobrano: d.pobrano, przebieg: d.przebieg, warianty: d.warianty, dni: d.dni! };
 }
 
 /* ---------- Rozliczenie ---------- */
 
+type Trojka = [string, number, number, number];
+
 export interface Zapis {
 	/** Kiedy pobrano zapisaną prognozę (ISO). */
 	wydano: string;
+	/** Start przebiegu modelu (ISO, UTC). */
+	przebieg?: string;
 	/** Dla każdego miasta: [data, p10, środek, p90] temperatury w dzień. */
-	dni: Record<string, [string, number, number, number][]>;
-	/** Dla każdego miasta: [poniedziałek, % cieplej niż norma, odchylenie]. Na razie tylko zapisujemy. */
-	tygodnie: Record<string, [string, number, number][]>;
+	dni: Record<string, Trojka[]>;
+	/** To samo dla temperatury w nocy. Na razie tylko zapisujemy. */
+	noce?: Record<string, Trojka[]>;
+}
+
+/** Doba (UTC) -> miasto -> [najwyższa, najniższa] z pierwszych godzin przebiegów ECMWF. */
+export type Pomiary = Record<string, Record<string, [number, number]>>;
+
+export function wczytajPomiary(): Pomiary {
+	return czytaj<Pomiary>(PLIK_POMIAROW) ?? {};
 }
 
 export interface Porownanie {
@@ -255,45 +132,30 @@ export interface Porownanie {
 	trafione: boolean;
 }
 
-const dzisWarszawa = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Warsaw' });
 const dzienWydania = (z: Zapis) => new Date(z.wydano).toLocaleDateString('sv-SE', { timeZone: 'Europe/Warsaw' });
 
 /**
- * Porównuje zapisane prognozy z tym, co wyszło (reanaliza z archiwum Open-Meteo, nie jeden termometr).
- * Null = nie udało się pobrać archiwum.
+ * Porównuje zapisane prognozy z tym, co wyszło: najwyższą temperaturą doby z pierwszych 6 godzin czterech
+ * kolejnych przebiegów ECMWF (00, 06, 12 i 18 UTC) dla kratki modelu, a nie z odczytem jednego termometru.
  */
-export async function rozlicz(zapisy: Zapis[]): Promise<Record<string, Porownanie[]> | null> {
-	const dzis = dzisWarszawa();
-	const pusto = Object.fromEntries(MIASTA.map((m) => [m.slug, [] as Porownanie[]]));
-	// Tylko dni zakończone i późniejsze niż dzień wydania prognozy.
-	const daty = zapisy.flatMap((z) =>
-		Object.values(z.dni).flatMap((lista) => lista.map(([d]) => d).filter((d) => d > dzienWydania(z) && d < dzis)),
-	);
-	if (daty.length === 0) return pusto;
-	daty.sort();
-	const odp = await pobierzJson(
-		`https://archive-api.open-meteo.com/v1/archive?${wspolrzedne()}&start_date=${daty[0]}&end_date=${daty[daty.length - 1]}&daily=temperature_2m_max&timezone=${STREFA}`,
-	);
-	if (!odp || odp.length !== MIASTA.length) return null;
-	for (const [n, m] of MIASTA.entries()) {
-		const daily = odp[n]?.daily;
-		const wyszlo = new Map<string, number | null>(
-			(daily?.time ?? []).map((d: string, i: number) => [d, daily.temperature_2m_max[i]]),
-		);
+export function rozlicz(zapisy: Zapis[], pomiary: Pomiary): Record<string, Porownanie[]> {
+	const wynik = Object.fromEntries(MIASTA.map((m) => [m.slug, [] as Porownanie[]]));
+	for (const m of MIASTA) {
 		for (const z of zapisy) {
 			const wydano = dzienWydania(z);
 			for (const [data, p10, srodek, p90] of z.dni[m.slug] ?? []) {
-				const w = wyszlo.get(data);
-				if (data <= wydano || data >= dzis || typeof w !== 'number') continue;
+				const w = pomiary[data]?.[m.slug]?.[0];
+				// Tylko dni późniejsze niż dzień wydania prognozy, z gotowym pomiarem.
+				if (data <= wydano || typeof w !== 'number') continue;
 				const wyprzedzenie = Math.round((Date.parse(data) - Date.parse(wydano)) / 86_400_000);
 				// Porównujemy zaokrąglone liczby, czyli te, które czytelnik widział.
 				const trafione = Math.round(w) >= Math.round(p10) && Math.round(w) <= Math.round(p90);
-				pusto[m.slug].push({ wydano, data, wyprzedzenie, p10, srodek, p90, wyszlo: w, trafione });
+				wynik[m.slug].push({ wydano, data, wyprzedzenie, p10, srodek, p90, wyszlo: w, trafione });
 			}
 		}
-		pusto[m.slug].sort((a, b) => b.data.localeCompare(a.data) || a.wyprzedzenie - b.wyprzedzenie);
+		wynik[m.slug].sort((a, b) => b.data.localeCompare(a.data) || a.wyprzedzenie - b.wyprzedzenie);
 	}
-	return pusto;
+	return wynik;
 }
 
 /* ---------- Teksty ---------- */
@@ -310,22 +172,6 @@ const data = (d: string, opcje: Intl.DateTimeFormatOptions) =>
 export const dzienMiesiac = (d: string) => data(d, { day: 'numeric', month: 'long' });
 export const dzienTygodnia = (d: string) => data(d, { weekday: 'short' });
 export const dzienKrotko = (d: string) => data(d, { day: 'numeric', month: '2-digit' });
-
-/** „14–20 grudnia” albo „28 grudnia – 3 stycznia”. */
-export function zakres(od: string, doo: string) {
-	return od.slice(0, 7) === doo.slice(0, 7)
-		? `${Number(od.slice(8))}–${dzienMiesiac(doo)}`
-		: `${dzienMiesiac(od)} – ${dzienMiesiac(doo)}`;
-}
-
-export type Werdykt = 'cieplej' | 'chlodniej' | 'niewiadomo';
-export const werdykt = (t: Tydzien): Werdykt => (t.cieplej >= 70 ? 'cieplej' : t.cieplej <= 30 ? 'chlodniej' : 'niewiadomo');
-
-/** Tygodnie, które zaczynają się tam, gdzie kończy się prognoza dzienna. */
-export function dalszeTygodnie(dni: Dzien[] | undefined, tygodnie: Tydzien[]) {
-	const koniec = dni?.at(-1)?.data;
-	return koniec ? tygodnie.filter((t) => t.do > dodajDni(koniec, 3)) : tygodnie;
-}
 
 /** Pierwszy dzień, w którym nawet 8 na 10 wariantów rozjeżdża się o 5° i więcej. */
 export const pierwszyMetny = (dni: Dzien[] | undefined) => dni?.find((d) => d.dzien.p90 - d.dzien.p10 >= 5);
@@ -367,7 +213,7 @@ function skrot(s: string) {
  * „Zażalenie na pogodę”: najwyżej 3 punkty. Fakt (pogrubiony) zawsze pochodzi z liczb prognozy na 7 dni
  * (środek wariantów), żart po nim to opinia. Wariant żartu zależy od miasta i dnia, więc codziennie inny.
  */
-export function zazalenie(miasto: Miasto, dni: Dzien[] | undefined, tygodnie: Tydzien[] | undefined): Punkt[] {
+export function zazalenie(miasto: Miasto, dni: Dzien[] | undefined): Punkt[] {
 	const tydzien = (dni ?? []).slice(0, DNI_Z_LICZBA);
 	if (tydzien.length === 0) return [];
 	const kandydaci: (Punkt & { waga: number })[] = [];
@@ -497,18 +343,6 @@ export function zazalenie(miasto: Miasto, dni: Dzien[] | undefined, tygodnie: Ty
 		dodaj('cieplo-zima', 60, cieply.data, [
 			[`${zeZnakiem(T(cieply))} ${W_DZIEN[nr(cieply.data)]}, w ${W_MIESIACU[m - 1]}.`, 'Kurtka zimowa wisi w szafie i zaczyna się zastanawiać, po co ją kupiłeś.'],
 			[`${zeZnakiem(T(cieply))} ${W_DZIEN[nr(cieply.data)]}, w ${W_MIESIACU[m - 1]}.`, 'Kalendarz mówi zima, termometr udaje, że nie słyszy.'],
-		]);
-	}
-
-	const wigilia = (tygodnie ?? []).find((t) => t.od <= `${t.od.slice(0, 4)}-12-24` && `${t.od.slice(0, 4)}-12-24` <= t.do);
-	if (wigilia && [11, 12].includes(miesiac)) {
-		const c = wigilia.cieplej;
-		dodaj('wigilia', 35, wigilia.do, [
-			c >= 70
-				? [`Tydzień z Wigilią: ${c}% szans, że cieplej niż zwykle.`, 'Na śnieg bym nie stawiał. Białe mogą być najwyżej obrus i opłatek.']
-				: c <= 30
-					? [`Tydzień z Wigilią: tylko ${c}% szans, że cieplej niż zwykle.`, 'Szansa na śnieg jest. Obietnicy nie da nikt, a model tym bardziej.']
-					: [`Tydzień z Wigilią: ${c}% szans, że cieplej niż zwykle.`, 'Rzut monetą. Pewne są tylko pierogi.'],
 		]);
 	}
 

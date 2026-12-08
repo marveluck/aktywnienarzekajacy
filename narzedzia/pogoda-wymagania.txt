@@ -1,0 +1,3 @@
+# Biblioteki dla narzedzia/pogoda-ecmwf.py (eccodes z ECMWF czyta pliki GRIB, ma gotową bibliotekę w paczce).
+eccodes==2.50.1
+numpy==2.0.2
