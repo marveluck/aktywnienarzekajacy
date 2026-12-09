@@ -13,6 +13,9 @@ const wpisy = defineCollection({
 	schema: z.object({
 		tytul: z.string(),
 		zajawka: z.string(),
+		// Krótkie, chwytliwe hasło do listy „W skrócie” na stronie głównej (do ok. 100 znaków, bez dwukropka).
+		// Bez hasła lista pokazuje tytuł wpisu.
+		skrot: z.preprocess(pusteNaBrak, z.string().optional()),
 		data: z.coerce.date(),
 		aktualizacja: z.preprocess(pusteNaBrak, z.coerce.date().optional()),
 		// Co zmieniło się przy aktualizacji i dlaczego. Widać to we wpisie i w rejestrze /sprostowania/.

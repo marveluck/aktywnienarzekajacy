@@ -1,6 +1,7 @@
 ---
 tytul: "Pegasus w Polsce: czy ktokolwiek poniesie odpowiedzialność?"
 zajawka: "Od marca 2024 roku śledztwo, jeden znany akt oskarżenia i nikt z wyrokiem. Sprawdzam, czy sprawa Pegasusa przycicha, czy tylko idzie wolno."
+skrot: "Pegasus w Polsce. Śledztwo od 2024 roku, jeden znany akt oskarżenia i nikt z wyrokiem. Przycicha?"
 data: 2026-12-02
 kategoria: polityka
 szkic: false

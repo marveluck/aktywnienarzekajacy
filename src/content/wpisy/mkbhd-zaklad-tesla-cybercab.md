@@ -1,6 +1,7 @@
 ---
 tytul: "Zakład MKBHD z Muskiem: czy Cybercab na zaproszenie to już publiczna sprzedaż?"
 zajawka: "Tesla przyjmuje zamówienia na Cybercaba za szacunkowo 29 990 dolarów, ale tylko od zaproszonych. Marques Brownlee wpłacił zaliczkę i nadal odróżnia zaproszenie od publicznej sprzedaży."
+skrot: "Cybercab za ok. 29 990 dolarów, ale tylko na zaproszenie. Czy to już publiczna sprzedaż?"
 data: 2026-11-23
 kategoria: ai
 szkic: false

@@ -6,6 +6,7 @@
 
 tytul: "Tytuł wpisu"
 zajawka: "Jedno, dwa zdania: o czym jest wpis. Widać je na liście wpisów i w Google."
+skrot: "Krótkie, chwytliwe hasło na stronę główną, do ok. 100 znaków, bez dwukropka."
 data: 2026-11-20          # data publikacji: RRRR-MM-DD
 kategoria: polityka       # jedna z: polityka, polska, swiat, ai, kultura, showbiznes, sport
 # SEO/GEO (opcjonalnie):

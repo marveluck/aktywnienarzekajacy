@@ -1,0 +1,114 @@
+---
+// Lista „W skrócie” na stronie głównej: kilka ostatnich wpisów, każdy w jednej pozycji z myślnikiem (data, dział
+// i krótkie hasło z pola `skrot`). Wpis bez hasła pokazuje swój tytuł.
+import { adresWpisu, type Wpis } from '../lib/wpisy';
+import { kategoria } from '../ustawienia';
+
+interface Props {
+	wpisy: Wpis[];
+}
+
+const { wpisy } = Astro.props;
+const krotkaData = (d: Date) => d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });
+---
+
+<section class="w-skrocie" aria-labelledby="w-skrocie">
+	<h2 id="w-skrocie" class="naglowek-sekcji">W skrócie</h2>
+	<ul class="w-skrocie__lista">
+		{
+			wpisy.map((w) => (
+				<li class={`w-skrocie__pozycja dzial--${w.data.kategoria}`}>
+					<span class="w-skrocie__meta">
+						<time datetime={w.data.data.toISOString().slice(0, 10)}>{krotkaData(w.data.data)}</time>
+						<span class="w-skrocie__dzial">{kategoria(w.data.kategoria)?.nazwa}</span>
+					</span>
+					<a class="w-skrocie__tytul" href={adresWpisu(w)}>
+						{w.data.skrot ?? w.data.tytul}
+					</a>{'\u00a0'}
+					<a class="w-skrocie__dalej" href={adresWpisu(w)} tabindex="-1" aria-hidden="true">
+						→
+					</a>
+				</li>
+			))
+		}
+	</ul>
+</section>
+
+<style>
+	.w-skrocie {
+		margin-top: 2.5rem;
+	}
+	.w-skrocie__lista {
+		margin: 0.75rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.w-skrocie__pozycja {
+		position: relative;
+		break-inside: avoid;
+		padding: 0 0 0.7rem 1.2rem;
+		font-size: 1rem;
+		line-height: 1.45;
+	}
+	.w-skrocie__pozycja::before {
+		content: '–';
+		position: absolute;
+		left: 0;
+		top: 0;
+		font-weight: 800;
+		color: var(--kolor-kat, var(--akcent));
+	}
+	.w-skrocie__meta {
+		margin-right: 0.35rem;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 0.72rem;
+		color: var(--tusz-cichy);
+		white-space: nowrap;
+	}
+	.w-skrocie__dzial {
+		margin-left: 0.25rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--kolor-kat, var(--akcent));
+	}
+	.w-skrocie__tytul {
+		font-weight: 600;
+		color: var(--tusz);
+		text-decoration: none;
+		background-image: linear-gradient(var(--akcent-tlo), var(--akcent-tlo));
+		background-repeat: no-repeat;
+		background-position: 0 100%;
+		background-size: 0 2px;
+		transition: background-size 0.2s ease;
+	}
+	.w-skrocie__tytul:hover {
+		color: var(--tusz);
+		background-size: 100% 2px;
+	}
+	.w-skrocie__dalej {
+		font-weight: 700;
+		color: var(--kolor-kat, var(--akcent));
+		text-decoration: none;
+	}
+	.w-skrocie__dalej:hover {
+		color: var(--tusz);
+	}
+
+	/* Na szerokim ekranie dwie kolumny, żeby lista zajmowała jak najmniej wysokości. */
+	@media (min-width: 961px) {
+		.w-skrocie__lista {
+			column-count: 2;
+			column-gap: 3rem;
+			column-rule: 1px solid var(--kreska);
+		}
+	}
+	@media (max-width: 640px) {
+		.w-skrocie {
+			margin-top: 2rem;
+		}
+		.w-skrocie__pozycja {
+			font-size: 0.97rem;
+		}
+	}
+</style>

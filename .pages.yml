@@ -31,6 +31,11 @@ content:
         type: text
         required: true
         description: "Jedno, dwa zdania o czym jest wpis. Widać je na liście wpisów i w Google."
+      - name: skrot
+        label: Hasło do listy „W skrócie”
+        type: string
+        required: false
+        description: "Krótkie, chwytliwe hasło (do ok. 100 znaków, bez dwukropka) na stronie głównej. Ma zaciekawić, ale nie przesądzać i nie obiecywać więcej, niż jest we wpisie. Bez hasła pokaże się tytuł."
       - name: data
         label: Data publikacji
         type: date

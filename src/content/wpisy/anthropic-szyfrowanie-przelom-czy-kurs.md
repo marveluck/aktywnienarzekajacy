@@ -1,6 +1,7 @@
 ---
 tytul: "Przełom w szyfrowaniu czy reklama po debiucie giełdowym?"
 zajawka: "Według doniesień Claude znalazł słabość w szyfrowaniu mającym oprzeć się komputerom kwantowym. Do wieczora 30.11 firma nic o tym nie opublikowała, a jej akcje zdrożały tego dnia o prawie 16 proc."
+skrot: "Akcje Anthropica w górę o prawie 16 proc., a odkrycia, o którym mowa, firma jeszcze nie pokazała."
 data: 2026-11-30
 kategoria: "ai"
 szkic: false

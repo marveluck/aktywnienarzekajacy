@@ -2,6 +2,7 @@
 import JakToDziala from '../components/JakToDziala.astro';
 import KartaWpisu from '../components/KartaWpisu.astro';
 import Reklama from '../components/Reklama.astro';
+import WSkrocie from '../components/WSkrocie.astro';
 import Baza from '../layouts/Baza.astro';
 import { daneStrony } from '../lib/seo';
 import { pobierzWpisy } from '../lib/wpisy';
@@ -13,6 +14,8 @@ const najnowsze = reszta.slice(0, 4);
 // Kolumny działów pokazują wpisy, których nie ma już wyżej (czołówka i „Najnowsze”),
 // żeby czytelnik nie przewijał tych samych tytułów dwa razy (decyzja Mateusza z 23.11.2026).
 const dalsze = reszta.slice(najnowsze.length);
+// „W skrócie”: do 10 ostatnich wpisów po jednym krótkim opisie, bez czołówki (stoi tuż nad listą) i bez szkiców.
+const wSkrocie = wpisy.filter((w) => w.id !== czolowka?.id && !w.data.szkic).slice(0, 10);
 const dzialy = KATEGORIE.map((k) => ({
 	k,
 	nadrzedny: k.grupa ? grupa(k.grupa) : undefined,
@@ -43,6 +46,8 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 				<Reklama miejsce="bok" />
 			</aside>
 		</div>
+
+		{wSkrocie.length > 0 && <WSkrocie wpisy={wSkrocie} />}
 
 		{
 			pelne.length > 0 && (

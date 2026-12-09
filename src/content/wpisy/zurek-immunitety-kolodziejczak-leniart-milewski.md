@@ -1,6 +1,7 @@
 ---
 tytul: "Żurek chce uchylenia immunitetów trojgu posłom. Dlaczego akurat oni i akurat teraz?"
 zajawka: "Prokuratura chce postawić zarzuty posłom Kołodziejczakowi, Leniart i Milewskiemu. Zgodę musi dać Sejm albo sam poseł, a wniosek wobec Leniart nie dotyczy Collegium Humanum."
+skrot: "Trzech posłów, trzy wnioski o immunitet. Dlaczego akurat oni i akurat teraz?"
 data: 2026-11-25
 kategoria: polityka
 szkic: false

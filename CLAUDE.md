@@ -13,6 +13,7 @@ Prywatny blog publicystyczny Mateusza. To osobny projekt: nie ma nic wspólnego 
 Plik `src/content/wpisy/<adres-wpisu>.md`. Pola we frontmatterze (schemat w `src/content.config.ts`, ściąga w `szablony/wzor-wpisu.md`):
 
 - `tytul`, `zajawka`, `data` (RRRR-MM-DD), `kategoria` (`polityka` | `polska` | `swiat` | `ai` | `kultura` | `showbiznes` | `sport`; `polska` i `swiat` to grupa Wydarzenia), `szkic` (true = ukryty na stronie)
+- `skrot`: krótkie, chwytliwe hasło do listy „W skrócie” na stronie głównej (decyzja Mateusza z 9.12.2026). Do ok. 100 znaków, bez dwukropka, z faktu albo pytania z wpisu. Ma zaciekawić, ale nie przesądzać i nie obiecywać więcej, niż jest we wpisie. Piszesz je przy każdym nowym wpisie, a bez niego lista pokazuje tytuł.
 - `interesy`: lista `{kto, mowi, zyskuje}`, od 2 do 5 stron
 - `moj_interes`: jedno zdanie albo „brak”
 - `zrodla`: lista `{tytul, wydawca, url}`
@@ -36,6 +37,7 @@ Styl gazety: winieta „aktywnie NARZEKAJĄCY” (Anton), tekst i tytuły w News
 
 - `src/components/MapaInteresow.astro`: znak rozpoznawczy strony, czyli strony sprawy (A, B, C…) z liniami zbiegającymi się w „środku”. Wariant `pelna` jest pod tytułem wpisu, `mini` na listach.
 - `src/lib/rozdzialy.mjs`: wtyczka do procesora Markdown (Sätteri, domyślny w Astro 7), która opakowuje każdy rozdział `## …` w `<section data-rozdzial="…">`. Style wyróżniają `gdzie-lezy-srodek` (żółte tło, starsze wpisy). Ostatni rozdział z tytułem innym niż stałe dostaje klasę `rozdzial--opinia`: linię z boku, podpis „Opinia autora” i tytuł kursywą.
+- `src/components/WSkrocie.astro`: lista „W skrócie” na stronie głównej, między czołówką a kolumnami działów. Do 10 ostatnich wpisów (bez czołówki i bez szkiców), każdy w jednej linii z myślnikiem: data, dział i hasło z pola `skrot` (a bez niego tytuł). Na komputerze w dwóch kolumnach.
 - Działy i grupy (Wydarzenia → Polska, Świat) są w `src/ustawienia.ts`. Kolory działów: `--kat-<slug>` w `global.css`.
 - Motywy: papier (domyślny), biały z żółtymi akcentami i ciemny, przełączane kółkami w nagłówku (`PrzelacznikMotywu.astro`, atrybut `data-theme` na `<html>`, wybór zapisany w `localStorage` na prośbę czytelnika). W białym motywie żółty jest tylko tłem i linią (`--akcent-tlo`), a tekst akcentu jest czarny (`--akcent`), bo żółty tekst na białym byłby nieczytelny.
 - Reklamy: `REKLAMY` w `src/ustawienia.ts` (domyślnie wyłączone) i komponent `src/components/Reklama.astro`. Na telefonie zostaje jedna reklama w kolumnie, żeby nie stały dwie pod rząd. Etykieta nad reklamą to „Reklama” (AdSense dopuszcza tylko neutralne podpisy).

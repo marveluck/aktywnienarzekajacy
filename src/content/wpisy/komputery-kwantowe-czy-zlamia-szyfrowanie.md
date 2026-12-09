@@ -1,6 +1,7 @@
 ---
 tytul: "Czy komputery kwantowe złamią szyfrowanie, które dziś nas chroni?"
 zajawka: "Komputer kwantowy zdolny złamać RSA jeszcze nie istnieje, ale Anthropic i OpenAI napisały, że ich badacze znaleźli słabości w części szyfrowania używanego dziś. Przewodnik po tym, co wiadomo w grudniu 2026."
+skrot: "Komputera kwantowego jeszcze nie ma, a słabości w szyfrowaniu ktoś już znalazł. Co to znaczy?"
 data: 2026-12-06
 kategoria: "ai"
 szkic: false

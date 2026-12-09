@@ -1,6 +1,7 @@
 ---
 tytul: "Strącać rakiety nad Ukrainą? USA nie widzą kontrowersji, Kreml ostrzega"
 zajawka: "NATO rozmawia o prośbie Polski, by rozważyć zestrzeliwanie rosyjskich rakiet i dronów jeszcze nad Ukrainą. Zgody w sojuszu nie ma, a Kreml mówi o konfrontacji."
+skrot: "Strącać rosyjskie rakiety nad Ukrainą? Rubio nie widzi problemu, Kreml grozi, NATO nie ma zgody"
 data: 2026-12-03T20:00:00+01:00
 kategoria: polska
 szkic: false

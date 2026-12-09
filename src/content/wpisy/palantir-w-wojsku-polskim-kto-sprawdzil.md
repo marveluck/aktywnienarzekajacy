@@ -1,6 +1,7 @@
 ---
 tytul: "Palantir w polskim wojsku: klucze mają być nasze. Kto sprawdził zamek?"
 zajawka: "Umowa Palantira z polskim wojskiem za ok. 300 mln USD: MON zapewnia, że klucze zostają u nas. Minister cyfryzacji rekomendował audyt przed podpisaniem."
+skrot: "Palantir w polskim wojsku za ok. 300 mln USD. MON zapewnia, że klucze zostają u nas. A audyt?"
 data: 2026-11-30
 kategoria: "polityka"
 szkic: false

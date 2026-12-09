@@ -1,6 +1,7 @@
 ---
 tytul: "Anthropic znalazł teoretyczną słabość nowego szyfrowania, a dwa dni później wzywa, by na nie przechodzić. Sprzeczność?"
 zajawka: "30 listopada Anthropic ogłosił, że Claude znalazł teoretyczną słabość w szyfrowaniu, które ma chronić internet przed komputerami kwantowymi. 2 grudnia razem z Google, Apple, Microsoftem i innymi wezwał, żeby jak najszybciej przechodzić na nowe standardy, wśród których jest właśnie to szyfrowanie."
+skrot: "Teoretyczna słabość nowego szyfrowania, a dwa dni później apel, żeby na nie przechodzić. Sprzeczność?"
 data: 2026-12-03
 kategoria: "ai"
 szkic: false

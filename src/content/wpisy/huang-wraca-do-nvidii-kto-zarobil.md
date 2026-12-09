@@ -1,6 +1,7 @@
 ---
 tytul: "Huang wraca do Nvidii 10 dni po rezygnacji. Czy ktoś na tym zarobił?"
 zajawka: "Rada Nvidii przywróciła Jensena Huanga przed końcem własnego dochodzenia. Kurs odbił o ok. 30 proc. od dołka, ale jest niżej niż przed aferą."
+skrot: "Szef Nvidii zrezygnował, a po 10 dniach wrócił. Kurs odbił o ok. 30 proc. Czy ktoś na tym zarobił?"
 data: 2026-11-23
 kategoria: ai
 szkic: false

@@ -1,6 +1,7 @@
 ---
 tytul: "„Chiny płacą”, „ceny spadają”. Czy Trump ma rację w sprawie ceł?"
 zajawka: "Trump mówi, że za cła płacą Chiny, a ceny i benzyna szybko tanieją. Sprawdziłem cztery jego zdania w danych Skarbu USA, BLS i EIA."
+skrot: "Za cła płacą Chiny, a benzyna tanieje? Cztery zdania Trumpa sprawdzone w danych USA"
 data: 2026-11-26
 kategoria: swiat
 szkic: false

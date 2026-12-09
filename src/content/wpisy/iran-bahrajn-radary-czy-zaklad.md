@@ -1,6 +1,7 @@
 ---
 tytul: "Radary Patriot czy cywilny zakład? Trzy wersje irańskiego ataku w Bahrajnie"
 zajawka: "Irańscy Strażnicy Rewolucji twierdzą, że trafili dwa radary Patriot armii USA, a Bahrajn mówi o cywilnym zakładzie i dwóch rannych. Niezależnie potwierdzono pożar w Sitrze, ale nie jego przyczynę."
+skrot: "Iran mówi o radarach Patriot, Bahrajn o cywilnym zakładzie. Niezależnie potwierdzono tylko pożar."
 data: 2026-11-23
 kategoria: swiat
 szkic: false

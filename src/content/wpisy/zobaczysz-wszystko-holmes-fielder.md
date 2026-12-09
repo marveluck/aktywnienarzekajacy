@@ -1,6 +1,7 @@
 ---
 tytul: "„Zobaczysz wszystko” czy to, co chce Holmes?"
 zajawka: "Skazana za oszustwo Elizabeth Holmes i jej partner sami zgłosili się po dokument o niej. „Zobaczysz wszystko” zachwyca krytyków, a ja pytam, komu służy jego zamierzona niejasność."
+skrot: "Skazana za oszustwo Holmes i jej partner sami zgłosili się po dokument o sobie. Komu służy jego niejasność?"
 data: 2026-11-28
 kategoria: kultura
 szkic: false
