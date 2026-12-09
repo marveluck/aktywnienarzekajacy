@@ -2,6 +2,8 @@
 import { AUTOR, HASLO, KATEGORIE, POGODA_WLACZONA, REKLAMY } from '../ustawienia';
 
 const rok = new Date().getFullYear();
+// Zwykły link do ustawień Google, w których czytelnik wybiera stronę jako preferowane źródło (bez skryptu Google).
+const zrodloGoogle = `https://www.google.com/preferences/source?q=${new URL(Astro.site ?? 'https://aktywnienarzekajacy.pl').hostname}`;
 // Przy reklamach: link do zmiany zgód (wymóg okna zgód Google) i zdanie, że reklamy dobiera Google.
 // W podglądzie z ramkami (REKLAMY.podgladLokalnie) widać je też na Twoim komputerze.
 const reklamy = (REKLAMY.wlaczone && REKLAMY.klient !== '') || (import.meta.env.DEV && REKLAMY.podgladLokalnie);
@@ -37,6 +39,7 @@ const reklamy = (REKLAMY.wlaczone && REKLAMY.klient !== '') || (import.meta.env.
 				<li><a href="/newsletter/">Newsletter</a></li>
 				{POGODA_WLACZONA && <li><a href="/pogoda/">Pogoda</a></li>}
 				<li><a href="https://x.com/narzekajacy" rel="me">X: @narzekajacy</a></li>
+				<li><a href={zrodloGoogle} rel="noopener">Preferowane źródło w Google</a></li>
 				<li><a href="/rss.xml">RSS</a></li>
 			</ul>
 		</nav>

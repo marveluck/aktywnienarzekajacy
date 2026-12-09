@@ -26,7 +26,8 @@ Agenci są opisani w `.claude/agents/` (reporter, redaktor, weryfikator, seo-geo
 5. `git add` tylko tych wpisów, zdjęć zatwierdzonych przez Mateusza i pliku tematów. Commit po polsku, potem `git push origin main`.
 6. Poczekaj, aż check „Cloudflare Pages” zakończy się sukcesem (`gh api repos/marveluck/aktywnienarzekajacy/commits/<sha>/check-runs`).
 7. Sprawdź na żywo: adres wpisu zwraca 200, a strona główna i dział pokazują nowy wpis.
-8. W tabeli tematów ustaw „opublikowany” i adres. Podaj Mateuszowi linki.
+8. Powiadom IndexNow: `node narzedzia/indexnow.mjs <adres-wpisu>...` (Bing, a przez niego Copilot, dowiaduje się o wpisie od razu; Google z tego nie korzysta). Skrypt sam sprawdza, czy klucz jest już na stronie, i nie zgłosi szkicu.
+9. W tabeli tematów ustaw „opublikowany” i adres. Podaj Mateuszowi linki.
 
 ## Statusy tematów (czyta je Miasteczko agentów)
 
