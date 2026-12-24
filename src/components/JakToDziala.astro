@@ -30,7 +30,6 @@ const przyklad = [
 
 <section class:list={['jak', { 'jak--duzy': duzy }]} aria-labelledby="jak-tytul">
 	<div class="jak__tekst">
-		<p class="kicker">Jak tu czytać</p>
 		<h2 id="jak-tytul" class="jak__tytul">Każdy ma jakiś interes. Ta strona też.</h2>
 		<p class="jak__opis">
 			Narzekam, ale najpierw sprawdzam. Przy każdej sprawie pokazuję kilka jej stron, rozpisuję, kto na czym zyskuje,
@@ -41,7 +40,7 @@ const przyklad = [
 			<li><strong>Gdzie leży środek</strong> Rozdział zaznaczony na żółto: to, co zostaje po odjęciu interesów.</li>
 			<li><strong>Źródła i mój interes</strong> Na końcu: lista źródeł i to, czy sam mam w sprawie interes.</li>
 		</ol>
-		{duzy && <p class="jak__wkrotce">Pierwszy wpis już wkrótce. <a href="/o-mnie/">Przeczytaj, o co tu chodzi →</a></p>}
+		{duzy && <p class="jak__wkrotce">Pierwszy wpis już wkrótce. <a href="/o-mnie/">Przeczytaj, o co tu chodzi.</a></p>}
 	</div>
 	<div class="jak__przyklad">
 		<MapaInteresow
@@ -60,8 +59,7 @@ const przyklad = [
 		gap: 2.5rem;
 		align-items: start;
 		margin-top: 3.5rem;
-		padding: 2rem;
-		background: var(--tlo-wnek);
+		padding: 1.5rem 0 0;
 		border-top: 6px solid var(--tusz);
 	}
 	.jak--duzy {
@@ -98,7 +96,6 @@ const przyklad = [
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		counter-reset: zasada;
 		font-family: var(--font-sans);
 		font-size: 0.88rem;
 		color: var(--tusz-cichy);
@@ -108,20 +105,10 @@ const przyklad = [
 		gap: 1.5rem;
 	}
 	.jak__zasady li {
-		counter-increment: zasada;
-		display: grid;
-		grid-template-columns: 2.2rem 1fr;
-		column-gap: 0.4rem;
-	}
-	.jak__zasady li::before {
-		content: counter(zasada, decimal-leading-zero);
-		grid-row: span 2;
-		font-family: var(--font-display), Impact, sans-serif;
-		font-size: 1.35rem;
-		line-height: 1;
-		color: var(--akcent);
+		display: block;
 	}
 	.jak__zasady strong {
+		display: block;
 		color: var(--tusz);
 	}
 	.jak__wkrotce {
@@ -132,7 +119,6 @@ const przyklad = [
 	@media (max-width: 900px) {
 		.jak {
 			grid-template-columns: 1fr;
-			padding: 1.5rem;
 		}
 		.jak--duzy {
 			padding: 0;

@@ -26,9 +26,6 @@ const krotkaData = (d: Date) => d.toLocaleDateString('pl-PL', { day: 'numeric', 
 					</span>
 					<a class="w-skrocie__tytul" href={adresWpisu(w)}>
 						{w.data.skrot ?? w.data.tytul}
-					</a>{'\u00a0'}
-					<a class="w-skrocie__dalej" href={adresWpisu(w)} tabindex="-1" aria-hidden="true">
-						→
 					</a>
 				</li>
 			))
@@ -87,14 +84,6 @@ const krotkaData = (d: Date) => d.toLocaleDateString('pl-PL', { day: 'numeric', 
 	.w-skrocie__tytul:hover {
 		color: var(--tusz);
 		background-size: 100% 2px;
-	}
-	.w-skrocie__dalej {
-		font-weight: 700;
-		color: var(--kolor-kat, var(--akcent));
-		text-decoration: none;
-	}
-	.w-skrocie__dalej:hover {
-		color: var(--tusz);
 	}
 
 	/* Na szerokim ekranie dwie kolumny, żeby lista zajmowała jak najmniej wysokości. */

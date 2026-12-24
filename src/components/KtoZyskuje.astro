@@ -49,11 +49,11 @@ const nazwaFragmentu = {
 	{
 		naStronie ? (
 			<p class="kz__znacznik">
-				<span>Pytanie dnia</span> Gra „Kto zyskuje?”
+				<span>Pytanie dnia</span> w grze „Kto zyskuje?”
 			</p>
 		) : (
 			<p class="kz__znacznik">
-				<span>Kto zyskuje?</span> Pytanie do tego wpisu
+				<span>Gra „Kto zyskuje?”</span> pytanie do tego wpisu
 			</p>
 		)
 	}
@@ -205,7 +205,7 @@ const nazwaFragmentu = {
 				b.classList.toggle('kz__opcja--wybrana', i === wybrana);
 				b.classList.toggle('kz__opcja--zla', i === wybrana && !trafiona);
 			});
-			werdykt.textContent = trafiona ? 'Trafiłeś. Masz punkt.' : 'Tym razem nie. Poprawna odpowiedź jest zaznaczona.';
+			werdykt.textContent = trafiona ? 'Trafiłeś, masz punkt.' : 'Tym razem nie, poprawna odpowiedź jest zaznaczona.';
 			werdykt.classList.toggle('kz__werdykt--zle', !trafiona);
 			odpowiedz.hidden = false;
 			if (nowa) odpowiedz.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -264,10 +264,7 @@ const nazwaFragmentu = {
 		color: var(--tusz-cichy);
 	}
 	.kz__znacznik span {
-		margin-right: 0.45rem;
-		padding: 0.1rem 0.45rem;
-		background: var(--zakreslacz);
-		color: var(--na-zakreslaczu);
+		color: var(--tusz);
 	}
 	.kz__wpis {
 		margin: -0.5rem 0 0.9rem;
@@ -340,11 +337,11 @@ const nazwaFragmentu = {
 	}
 	.kz__opcja--poprawna {
 		border-color: var(--kat-swiat);
-		box-shadow: inset 4px 0 0 var(--kat-swiat);
+		border-width: 3px;
 	}
 	.kz__opcja--zla {
 		border-color: var(--akcent);
-		box-shadow: inset 4px 0 0 var(--akcent);
+		border-width: 3px;
 	}
 	.kz__litera {
 		flex: none;

@@ -57,7 +57,7 @@ const liczby = [
 			</h2>
 			<p class="karta__zajawka">{zajawka}</p>
 			<MapaInteresow interesy={interesy} wariant="mini" />
-			<p class="karta__liczby">{liczby.join(' · ')}</p>
+			<p class="karta__liczby">{liczby.join(', ')}</p>
 		</article>
 	)
 }
@@ -80,7 +80,7 @@ const liczby = [
 				</h3>
 				<p class="karta__zajawka">{zajawka}</p>
 				<MapaInteresow interesy={interesy} wariant="mini" />
-				<p class="karta__liczby">{liczby.join(' · ')}</p>
+				<p class="karta__liczby">{liczby.join(', ')}</p>
 			</div>
 		</article>
 	)
@@ -123,7 +123,7 @@ const liczby = [
 				<a href={adres}>{tytul}</a>
 			</h3>
 			{zdjecie === 'duze' && !male && <p class="karta__zajawka">{zajawka}</p>}
-			<p class="karta__liczby">{liczby.join(' · ')}</p>
+			<p class="karta__liczby">{liczby.join(', ')}</p>
 			{/* Tylko w kompakcie bez miniatury (tak wygląda „Czytaj dalej”), bo tamten ma stałe wiersze siatki. */}
 			{wspolniGracze.length > 0 && !(male && zdjecie === 'miniatura') && (
 				<p class="karta__wspolni">

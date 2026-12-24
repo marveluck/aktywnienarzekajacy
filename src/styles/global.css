@@ -424,8 +424,8 @@ a.etykieta:hover {
 }
 .tresc blockquote {
 	margin: 2rem 0;
-	padding: 0.25rem 0 0.25rem 1.4rem;
-	border-left: 4px solid var(--akcent-tlo);
+	padding: 1rem 0;
+	border-block: 1px solid var(--kreska-mocna);
 	font-size: 1.3rem;
 	font-style: italic;
 	line-height: 1.45;

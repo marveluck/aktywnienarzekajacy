@@ -78,8 +78,7 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 					{
 						aktualizacja && (
 							<>
-								{' '}
-								·{' '}
+								,{' '}
 								<a class="wpis__zaktualizowano" href={`/sprostowania/#${wpis.id}`}>
 									zaktualizowano <Data data={aktualizacja} />
 								</a>
@@ -414,7 +413,7 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 		max-width: calc(var(--szer-waska) + 4rem);
 		margin: 0.25rem 0 1.25rem;
 		padding: 0.7rem 1rem;
-		border-left: 4px solid var(--akcent-tlo);
+		border-top: 3px solid var(--akcent-tlo);
 		background: var(--tlo-wnek);
 		font-family: var(--font-sans);
 		font-size: 0.88rem;
@@ -431,7 +430,7 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 		max-width: calc(var(--szer-waska) + 4rem);
 		margin: 0.25rem 0 1.25rem;
 		padding: 0.7rem 1rem;
-		border-left: 4px solid var(--kreska-mocna);
+		border-top: 3px solid var(--kreska-mocna);
 		background: var(--tlo-wnek);
 		font-family: var(--font-sans);
 		font-size: 0.88rem;
@@ -527,7 +526,7 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 	.wpis__skrot {
 		max-width: calc(var(--szer-waska) + 4rem);
 		padding: 0.9rem 1.2rem 0.6rem;
-		border-left: 4px solid var(--kreska-mocna);
+		border-top: 3px solid var(--kreska-mocna);
 		background: var(--tlo-wnek);
 	}
 	.wpis__skrot ul {
