@@ -42,6 +42,16 @@ export async function wymiaryPliku(src?: string): Promise<[number, number] | und
 /** Szerokości małych wersji zdjęcia na listy (WebP, strona generuje je przy budowaniu). */
 export const SZEROKOSCI_MINIATUR = [240, 400, 640] as const;
 
+/** Szerokości średnich wersji zdjęcia wpisu (telefony, małe ekrany). Większe od oryginału nie powstają. */
+export const SZEROKOSCI_DUZE = [480, 640, 800, 1080] as const;
+
+/** Atrybut srcset: średnie wersje WebP plus oryginał jako największa. Pusty, gdy nie znamy wymiarów pliku. */
+export function srcsetZdjecia(id: string, src: string, szerokoscOryginalu?: number): string | undefined {
+	if (!szerokoscOryginalu || !src.startsWith('/')) return undefined;
+	const male = SZEROKOSCI_DUZE.filter((s) => s < szerokoscOryginalu).map((s) => `/media/duze/${s}/${id}.webp ${s}w`);
+	return [...male, `${src} ${szerokoscOryginalu}w`].join(', ');
+}
+
 export function adresMiniatury(wpis: Wpis, szerokosc: (typeof SZEROKOSCI_MINIATUR)[number]): string {
 	return `/media/miniatury/${szerokosc}/${wpis.id}.webp`;
 }

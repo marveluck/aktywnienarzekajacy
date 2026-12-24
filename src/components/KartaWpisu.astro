@@ -6,7 +6,7 @@ import { adresWpisu, minutyCzytania, odmiana, type Wpis } from '../lib/wpisy';
 import Data from './Data.astro';
 import Etykieta from './Etykieta.astro';
 import MapaInteresow from './MapaInteresow.astro';
-import { adresMiniatury, obrazWpisu, wymiaryPliku } from '../lib/okladki';
+import { adresMiniatury, obrazWpisu, srcsetZdjecia, wymiaryPliku } from '../lib/okladki';
 
 interface Props {
 	wpis: Wpis;
@@ -46,7 +46,16 @@ const liczby = [
 					aria-hidden="true"
 					style={pionowa ? `--tlo: url('${obraz.src}')` : undefined}
 				>
-					<img src={obraz.src} alt={obraz.opis} width={wymiary?.[0]} height={wymiary?.[1]} loading="eager" fetchpriority="high" />
+					<img
+						src={obraz.src}
+						srcset={srcsetZdjecia(wpis.id, obraz.src, wymiary?.[0])}
+						sizes="(min-width: 961px) 800px, 100vw"
+						alt={obraz.opis}
+						width={wymiary?.[0]}
+						height={wymiary?.[1]}
+						loading="eager"
+						fetchpriority="high"
+					/>
 				</a>
 			)}
 			<p class="meta">

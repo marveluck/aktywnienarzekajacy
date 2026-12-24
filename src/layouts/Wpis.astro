@@ -12,7 +12,7 @@ import Reklama from '../components/Reklama.astro';
 import ZapisNewsletter from '../components/ZapisNewsletter.astro';
 import Zrodla from '../components/Zrodla.astro';
 import { naAdres } from '../lib/rozdzialy.mjs';
-import { adresKadru, adresLicencji, kadrUdostepniania, obrazWpisu, wymiaryPliku } from '../lib/okladki';
+import { adresKadru, adresLicencji, kadrUdostepniania, obrazWpisu, srcsetZdjecia, wymiaryPliku } from '../lib/okladki';
 import type { Powiazany } from '../lib/gracze';
 import { daneWpisu } from '../lib/seo';
 import { dzien, STATUSY, zapowiedziWpisu } from '../lib/zapowiedzi';
@@ -136,7 +136,16 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 			okladka && (
 				<figure class:list={['szeroki', 'wpis__okladka', { 'wpis__okladka--pionowa': pionowa }]}>
 					<div class="wpis__okladka-ramka" style={pionowa ? `--tlo: url('${okladka}')` : undefined}>
-						<img src={okladka} alt={okladka_opis ?? ''} width={wymiary?.[0]} height={wymiary?.[1]} loading="eager" fetchpriority="high" />
+						<img
+							src={okladka}
+							srcset={srcsetZdjecia(wpis.id, okladka, wymiary?.[0])}
+							sizes="(min-width: 1250px) 1216px, 100vw"
+							alt={okladka_opis ?? ''}
+							width={wymiary?.[0]}
+							height={wymiary?.[1]}
+							loading="eager"
+							fetchpriority="high"
+						/>
 					</div>
 					{(okladka_opis || okladka_autor) && (
 						<figcaption>
