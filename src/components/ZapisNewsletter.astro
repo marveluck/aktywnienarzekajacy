@@ -1,0 +1,173 @@
+---
+// Krótki zapis na newsletter na stronie głównej i pod wpisem. Ten sam formularz MailerLite co na /newsletter/,
+// z tą samą zgodą (RODO), bez skryptów firm trzecich. Pełny opis newslettera jest na stronie /newsletter/.
+import { NEWSLETTER } from '../ustawienia';
+
+interface Props {
+	/** Unikalny przedrostek identyfikatorów pól, gdy na stronie stoją dwa formularze. */
+	id?: string;
+}
+
+const { id = 'zapis' } = Astro.props;
+---
+
+{
+	NEWSLETTER.adres && (
+		<section class="zm" aria-labelledby={`${id}-tytul`}>
+			<div class="zm__tekst">
+				<h2 id={`${id}-tytul`} class="zm__tytul">
+					Nowe wpisy prosto na e-mail
+				</h2>
+				<p class="zm__opis">Bez algorytmu po drodze. Wypiszesz się jednym kliknięciem. <a href="/newsletter/">Więcej o newsletterze</a></p>
+			</div>
+			<form class="zm__forma" action={NEWSLETTER.adres} method="post" target="_blank" data-zapis-maly>
+				<label class="zm__etykieta" for={`${id}-email`}>
+					Adres e-mail
+				</label>
+				<div class="zm__rzad">
+					<input id={`${id}-email`} type="email" name="fields[email]" autocomplete="email" placeholder="twoj@adres.pl" required />
+					<button type="submit">Zapisuję się</button>
+				</div>
+				<label class="zm__zgoda">
+					<input type="checkbox" required />
+					<span>
+						Chcę dostawać newsletter aktywnienarzekajacy.pl na podany adres i wiem, że mogę się wypisać w każdej chwili.{' '}
+						<a href="/polityka-prywatnosci/">Polityka prywatności</a>
+					</span>
+				</label>
+				<input type="hidden" name="ml-submit" value="1" />
+				<input type="hidden" name="anticsrf" value="true" />
+				<p class="zm__wynik" role="status"></p>
+			</form>
+		</section>
+	)
+}
+
+<script>
+	document.querySelectorAll<HTMLFormElement>('form[data-zapis-maly]').forEach((formularz) => {
+		const wynik = formularz.querySelector<HTMLElement>('.zm__wynik')!;
+		formularz.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			const przycisk = formularz.querySelector('button')!;
+			przycisk.disabled = true;
+			wynik.textContent = 'Wysyłam…';
+			try {
+				const odpowiedz = await fetch(formularz.action, {
+					method: 'POST',
+					body: new URLSearchParams(new FormData(formularz) as unknown as Record<string, string>),
+					credentials: 'omit',
+				});
+				const dane = await odpowiedz.json();
+				if (dane.success) {
+					wynik.textContent = 'Sprawdź skrzynkę i kliknij link potwierdzający. Jeśli go nie widzisz, zajrzyj do spamu.';
+					formularz.reset();
+				} else {
+					wynik.textContent = dane.errors?.fields?.email
+						? 'Ten adres wygląda na błędny. Sprawdź go i spróbuj jeszcze raz.'
+						: 'Nie udało się zapisać. Spróbuj za chwilę albo napisz na kontakt@aktywnienarzekajacy.pl.';
+				}
+			} catch {
+				wynik.textContent = 'Nie udało się połączyć. Spróbuj za chwilę albo napisz na kontakt@aktywnienarzekajacy.pl.';
+			}
+			przycisk.disabled = false;
+		});
+	});
+</script>
+
+<style>
+	.zm {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: 1.5rem 2.5rem;
+		align-items: start;
+		margin-top: 3rem;
+		padding-top: 1.25rem;
+		border-top: 6px solid var(--tusz);
+		font-family: var(--font-sans);
+	}
+	.zm__tytul {
+		margin: 0 0 0.4rem;
+		font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+		font-weight: 900;
+		line-height: 1.1;
+		letter-spacing: -0.01em;
+	}
+	.zm__opis {
+		margin: 0;
+		font-size: 0.95rem;
+		color: var(--tusz-cichy);
+	}
+	.zm__opis a,
+	.zm__zgoda a {
+		color: var(--tusz);
+		text-decoration-color: var(--akcent-tlo);
+		text-underline-offset: 0.18em;
+	}
+	.zm__etykieta {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	.zm__rzad {
+		display: flex;
+		gap: 0.5rem;
+	}
+	.zm input[type='email'] {
+		flex: 1;
+		min-width: 0;
+		padding: 0.7rem 0.85rem;
+		border: 2px solid var(--kreska-mocna);
+		background: var(--tlo);
+		color: var(--tusz);
+		font: inherit;
+		font-size: 1rem;
+	}
+	.zm button {
+		padding: 0.7rem 1.1rem;
+		border: 2px solid var(--kreska-mocna);
+		background: var(--zakreslacz);
+		color: var(--na-zakreslaczu);
+		font: inherit;
+		font-size: 0.95rem;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.zm button:hover {
+		background: var(--tusz);
+		color: var(--tlo);
+	}
+	.zm button:disabled {
+		opacity: 0.6;
+		cursor: default;
+	}
+	.zm__zgoda {
+		display: flex;
+		gap: 0.6rem;
+		align-items: flex-start;
+		margin-top: 0.7rem;
+		font-size: 0.8rem;
+		line-height: 1.45;
+		color: var(--tusz-cichy);
+	}
+	.zm__zgoda input {
+		flex: none;
+		margin-top: 0.2rem;
+		accent-color: var(--zakreslacz);
+	}
+	.zm__wynik {
+		min-height: 1.2em;
+		margin: 0.5rem 0 0;
+		font-size: 0.85rem;
+		color: var(--tusz);
+	}
+	@media (max-width: 760px) {
+		.zm {
+			grid-template-columns: 1fr;
+		}
+		.zm__rzad {
+			flex-direction: column;
+		}
+	}
+</style>

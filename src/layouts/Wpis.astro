@@ -9,6 +9,7 @@ import KtoZyskuje from '../components/KtoZyskuje.astro';
 import Komentarze from '../components/Komentarze.astro';
 import MapaInteresow from '../components/MapaInteresow.astro';
 import Reklama from '../components/Reklama.astro';
+import ZapisNewsletter from '../components/ZapisNewsletter.astro';
 import Zrodla from '../components/Zrodla.astro';
 import { naAdres } from '../lib/rozdzialy.mjs';
 import { adresKadru, adresLicencji, kadrUdostepniania, obrazWpisu, wymiaryPliku } from '../lib/okladki';
@@ -224,6 +225,8 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 				<Zrodla zrodla={zrodla} />
 
 				{/* Komentarze tylko pod opublikowanymi wpisami (szkic nie ma jeszcze adresu na stronie). */}
+				{!szkic && <ZapisNewsletter id="zapis-wpis" />}
+
 				{!szkic && <Komentarze wpis={wpis.id} />}
 			</div>
 

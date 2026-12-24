@@ -2,6 +2,7 @@
 import JakToDziala from '../components/JakToDziala.astro';
 import KartaWpisu from '../components/KartaWpisu.astro';
 import KtoZyskuje from '../components/KtoZyskuje.astro';
+import ZapisNewsletter from '../components/ZapisNewsletter.astro';
 import Reklama from '../components/Reklama.astro';
 import WSkrocie from '../components/WSkrocie.astro';
 import Baza from '../layouts/Baza.astro';
@@ -105,6 +106,8 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 				</section>
 			)
 		}
+
+		<ZapisNewsletter id="zapis-glowna" />
 
 		{czolowka && <JakToDziala />}
 	</div>
