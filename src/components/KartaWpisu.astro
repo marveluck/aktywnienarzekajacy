@@ -46,7 +46,7 @@ const liczby = [
 					aria-hidden="true"
 					style={pionowa ? `--tlo: url('${obraz.src}')` : undefined}
 				>
-					<img src={obraz.src} alt={obraz.opis} width={wymiary?.[0]} height={wymiary?.[1]} loading="eager" />
+					<img src={obraz.src} alt={obraz.opis} width={wymiary?.[0]} height={wymiary?.[1]} loading="eager" fetchpriority="high" />
 				</a>
 			)}
 			<p class="meta">

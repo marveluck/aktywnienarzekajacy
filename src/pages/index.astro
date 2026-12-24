@@ -151,6 +151,10 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 	}
 	.dzial__grupa {
 		margin: 0 0 0.15rem;
+		/* Wiersz o wysokości 24 px, bo tyle ma mieć obszar kliknięcia (WCAG 2.2). */
+		line-height: 1.5rem;
+		position: relative;
+		z-index: 1;
 		font-family: var(--font-sans);
 		font-size: 0.68rem;
 		font-weight: 700;
@@ -158,6 +162,7 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 		text-transform: uppercase;
 	}
 	.dzial__grupa a {
+		display: inline-block;
 		color: var(--tusz-cichy);
 		text-decoration: none;
 	}
@@ -173,7 +178,7 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 	/* Dział bez nadpisu grupy dostaje tyle samo miejsca, żeby nazwy i zdjęcia w kolumnach stały równo. */
 	@media (min-width: 641px) {
 		.dzial:not(:has(.dzial__grupa)) .dzial__nazwa {
-			margin-top: 1.24rem;
+			margin-top: 1.68rem;
 		}
 	}
 	.dzial__nazwa a {

@@ -136,7 +136,7 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 			okladka && (
 				<figure class:list={['szeroki', 'wpis__okladka', { 'wpis__okladka--pionowa': pionowa }]}>
 					<div class="wpis__okladka-ramka" style={pionowa ? `--tlo: url('${okladka}')` : undefined}>
-						<img src={okladka} alt={okladka_opis ?? ''} width={wymiary?.[0]} height={wymiary?.[1]} loading="eager" />
+						<img src={okladka} alt={okladka_opis ?? ''} width={wymiary?.[0]} height={wymiary?.[1]} loading="eager" fetchpriority="high" />
 					</div>
 					{(okladka_opis || okladka_autor) && (
 						<figcaption>
