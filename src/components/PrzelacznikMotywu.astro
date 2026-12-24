@@ -1,5 +1,5 @@
 ---
-// Przełącznik kolorów strony: papier, biały z żółtymi akcentami (domyślny), ciemny.
+// Przełącznik kolorów strony: papier, biały z żółtymi akcentami, ciemny (domyślny).
 // Wybór zapamiętuje przeglądarka czytelnika (localStorage), na jego prośbę, bez ciasteczek.
 const MOTYWY = [
 	{ klucz: 'papier', nazwa: 'Papier' },
@@ -23,7 +23,7 @@ const MOTYWY = [
 	const ciemnySystem = window.matchMedia('(prefers-color-scheme: dark)');
 
 	function obecny() {
-		return document.documentElement.dataset.theme ?? (ciemnySystem.matches ? 'ciemny' : 'bialy');
+		return document.documentElement.dataset.theme ?? 'ciemny';
 	}
 	function zaznacz() {
 		const m = obecny();

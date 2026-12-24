@@ -1,70 +1,43 @@
 /*
   Wygląd całej strony w stylu gazety. Kolory są zdefiniowane raz, na górze.
-  Trzy motywy: biały z żółtymi akcentami (domyślny od 25.12.2026), papier i ciemny.
+  Trzy motywy: ciemny (domyślny od 25.12.2026), biały z żółtymi akcentami i papier.
   Czytelnik wybiera je przełącznikiem w nagłówku (atrybut data-theme na <html>).
-  Bez wyboru: biały, a ciemny automatycznie, gdy czytelnik ma ciemny motyw w systemie.
+  Bez wyboru: ciemny, niezależnie od ustawień systemu.
 */
 
 :root {
-	color-scheme: light;
-	--tlo: #ffffff;
-	--tlo-wnek: #f4f4f1; /* ramki i wyróżnienia */
-	--tusz: #111111; /* tekst i grube linie */
-	--tusz-cichy: #555555; /* tekst drugorzędny */
-	--kreska: #e2e2de; /* cienkie linie */
-	--kreska-mocna: #111111; /* linie gazetowe */
-	--akcent: #111111; /* akcent w tekście (żółty jest tylko tłem, bo żółty tekst na białym jest nieczytelny) */
-	--akcent-tlo: #ffd400; /* akcent jako pasek, linia, wypełnienie */
-	--zakreslacz: #ffd400; /* żółty marker: „środek” */
-	--na-zakreslaczu: #111111;
-	--srodek-tlo: #fff6c7;
-	--stopka-tlo: #111111;
-	--stopka-tusz: #ffffff;
-	--stopka-cichy: #b3b3b3;
+	color-scheme: dark;
+	--tlo: #12110e;
+	--tlo-wnek: #1d1b17;
+	--tusz: #f0eadc;
+	--tusz-cichy: #b5ad9c;
+	--kreska: #37332b;
+	--kreska-mocna: #f0eadc;
+	--akcent: #ff6b5b;
+	--akcent-tlo: #ff6b5b;
+	--zakreslacz: #e9c84a;
+	--srodek-tlo: color-mix(in srgb, #e9c84a 13%, #12110e);
+	--stopka-tlo: #070706;
+	--stopka-tusz: #f0eadc;
+	--stopka-cichy: #a39b8b;
+	--na-zakreslaczu: #16140f;
 
-	--kat-polityka: #9c5600;
-	--kat-polska: #b0173f;
-	--kat-swiat: #0d7064;
-	--kat-wydarzenia: #34495e;
-	--kat-ai: #3d41b8;
-	--kat-kultura: #7a3fa0;
-	--kat-showbiznes: #b4236e;
-	--kat-sport: #2f7d1f;
+	--kat-polityka: #e9a453;
+	--kat-polska: #ff7d97;
+	--kat-swiat: #52c9b4;
+	--kat-wydarzenia: #9fb3c8;
+	--kat-ai: #a6aaff;
+	--kat-kultura: #cba4f0;
+	--kat-showbiznes: #ff88c6;
+	--kat-sport: #8fd47a;
 
+	--font-sans: var(--font-serif), system-ui, sans-serif;
 	--szer-waska: 41rem;
 	--szer-szeroka: 76rem;
 	--margines: 1.5rem;
 }
 
-/* Ciemny: automatycznie (jeśli czytelnik nic nie wybrał) albo z przełącznika */
-@media (prefers-color-scheme: dark) {
-	:root:not([data-theme]) {
-		color-scheme: dark;
-		--tlo: #12110e;
-		--tlo-wnek: #1d1b17;
-		--tusz: #f0eadc;
-		--tusz-cichy: #b5ad9c;
-		--kreska: #37332b;
-		--kreska-mocna: #f0eadc;
-		--akcent: #ff6b5b;
-		--akcent-tlo: #ff6b5b;
-		--zakreslacz: #e9c84a;
-		--srodek-tlo: color-mix(in srgb, #e9c84a 13%, #12110e);
-		--stopka-tlo: #070706;
-		--stopka-tusz: #f0eadc;
-		--stopka-cichy: #a39b8b;
-
-		--kat-polityka: #e9a453;
-		--kat-polska: #ff7d97;
-		--kat-swiat: #52c9b4;
-		--kat-wydarzenia: #9fb3c8;
-		--kat-ai: #a6aaff;
-		--kat-kultura: #cba4f0;
-		--kat-showbiznes: #ff88c6;
-		--kat-sport: #8fd47a;
-	}
-}
-
+/* Ciemny jest domyślny (od 25.12.2026). Czytelnik może wybrać papier albo biały przełącznikiem w nagłówku. */
 :root[data-theme='ciemny'] {
 	color-scheme: dark;
 	--tlo: #12110e;
@@ -80,6 +53,7 @@
 	--stopka-tlo: #070706;
 	--stopka-tusz: #f0eadc;
 	--stopka-cichy: #a39b8b;
+	--na-zakreslaczu: #16140f;
 
 	--kat-polityka: #e9a453;
 	--kat-polska: #ff7d97;
@@ -108,6 +82,15 @@
 	--stopka-tlo: #16140f;
 	--stopka-tusz: #f6f1e7;
 	--stopka-cichy: #b9b1a1;
+
+	--kat-polityka: #9c5600;
+	--kat-polska: #b0173f;
+	--kat-swiat: #0d7064;
+	--kat-wydarzenia: #34495e;
+	--kat-ai: #3d41b8;
+	--kat-kultura: #7a3fa0;
+	--kat-showbiznes: #b4236e;
+	--kat-sport: #2f7d1f;
 }
 
 /* Biały z żółtymi akcentami. Żółty jest tłem i linią, nigdy kolorem tekstu (byłby nieczytelny). */
@@ -127,6 +110,15 @@
 	--stopka-tlo: #111111;
 	--stopka-tusz: #ffffff;
 	--stopka-cichy: #b3b3b3;
+
+	--kat-polityka: #9c5600;
+	--kat-polska: #b0173f;
+	--kat-swiat: #0d7064;
+	--kat-wydarzenia: #34495e;
+	--kat-ai: #3d41b8;
+	--kat-kultura: #7a3fa0;
+	--kat-showbiznes: #b4236e;
+	--kat-sport: #2f7d1f;
 }
 
 /* Kolory działów */
@@ -186,7 +178,7 @@ body {
 	margin: 0;
 	background: var(--tlo);
 	color: var(--tusz);
-	font-family: var(--font-serif), Georgia, serif;
+	font-family: var(--font-serif), system-ui, sans-serif;
 	font-size: 1.15rem;
 	font-optical-sizing: auto;
 	line-height: 1.6;
@@ -198,7 +190,7 @@ h1,
 h2,
 h3,
 h4 {
-	font-family: var(--font-serif), Georgia, serif;
+	font-family: var(--font-serif), system-ui, sans-serif;
 	font-weight: 600;
 	line-height: 1.15;
 	color: var(--tusz);
@@ -281,7 +273,7 @@ main {
 	color: var(--tusz);
 }
 .znak__aktywnie {
-	font-family: var(--font-serif), Georgia, serif;
+	font-family: var(--font-serif), system-ui, sans-serif;
 	font-weight: 600;
 	color: var(--akcent);
 }
