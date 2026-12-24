@@ -18,6 +18,7 @@ Dlatego patrzę na sprawy z kilku stron naraz. Prawda zwykle leży gdzieś pośr
 3. **Źródła pod każdym tekstem.** Linki do źródeł są na końcu wpisu, żebyś mógł sprawdzić sam.
 4. **Fakty osobno, narzekanie osobno.** Moja opinia ma własny rozdział i jest podpisana jako opinia.
 5. **Poprawiam błędy.** Jeśli się pomylę, poprawiam wpis i zaznaczam datę aktualizacji. Każdą taką zmianę opisuję w [rejestrze sprostowań](/sprostowania/).
+6. **Sprawdzam po czasie.** Zapowiedzi i obietnice z moich wpisów zbieram na stronie [Sprawdzam po czasie](/sprawdzam/), każdą z datą kontroli. Gdy termin mija, dopisuję, co się stało, i podaję źródło.
 
 ## Mój interes
 

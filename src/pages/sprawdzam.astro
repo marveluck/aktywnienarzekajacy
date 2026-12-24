@@ -1,0 +1,191 @@
+---
+// „Sprawdzam po czasie”: /sprawdzam/. Zapowiedzi, obietnice i prognozy z opublikowanych wpisów, każda z datą,
+// kiedy da się sprawdzić, czy się spełniła. Dane są w src/dane/zapowiedzi.yaml, najpierw te z najbliższym terminem,
+// potem rozstrzygnięte. Każda pozycja linkuje do wpisu, z którego pochodzi, a we wpisie stoi ramka „Sprawdzimy to”.
+import Baza from '../layouts/Baza.astro';
+import Pozycja from '../components/PozycjaZapowiedzi.astro';
+import { okruszki, SITE } from '../lib/seo';
+import { odmiana } from '../lib/wpisy';
+import { pobierzZapowiedzi, terminMinal } from '../lib/zapowiedzi';
+import { NAZWA } from '../ustawienia';
+
+const { czekaja, rozstrzygniete, wszystkie, wpisy } = await pobierzZapowiedzi();
+const teraz = new Date();
+
+const licznik =
+	rozstrzygniete.length > 0
+		? `${czekaja.length} czeka, ${odmiana(rozstrzygniete.length, 'rozstrzygnięta', 'rozstrzygnięte', 'rozstrzygniętych')}`
+		: `${czekaja.length} czeka, żadna jeszcze nie rozstrzygnięta`;
+
+const opis = `Zapowiedzi, obietnice i prognozy z wpisów strony ${NAZWA}, każda z terminem kontroli, a po terminie z wynikiem i źródłem. Stan listy to ${licznik}.`;
+const dane = [
+	{
+		'@context': 'https://schema.org',
+		'@type': 'CollectionPage',
+		name: 'Sprawdzam po czasie',
+		description: opis,
+		url: `${SITE}/sprawdzam/`,
+		inLanguage: 'pl-PL',
+		isPartOf: { '@id': `${SITE}/#strona` },
+		publisher: { '@id': `${SITE}/#wydawca` },
+		mainEntity: {
+			'@type': 'ItemList',
+			numberOfItems: wszystkie.length,
+			itemListElement: [...czekaja, ...rozstrzygniete].map((z, i) => ({
+				'@type': 'ListItem',
+				position: i + 1,
+				name: z.data.zapowiedz,
+				url: `${SITE}/sprawdzam/#${z.id}`,
+			})),
+		},
+	},
+	okruszki([
+		{ nazwa: 'Strona główna', url: '/' },
+		{ nazwa: 'Sprawdzam po czasie', url: '/sprawdzam/' },
+	]),
+];
+---
+
+<Baza tytul="Sprawdzam po czasie, zapowiedzi i prognozy z terminem" opis={opis} dane={dane}>
+	<header class="czolo">
+		<div class="szeroki">
+			<p class="czolo__wyzej">Zapowiedzi z datą kontroli</p>
+			<h1 class="czolo__nazwa">Sprawdzam po czasie</h1>
+			<p class="czolo__opis">
+				Obietnice, zapowiedzi i prognozy z wpisów. Przy każdej data, kiedy da się sprawdzić, czy się spełniła, a potem wynik ze źródłem.
+			</p>
+			<p class="czolo__licznik" aria-label={`Stan listy ${licznik}`}>{licznik}</p>
+		</div>
+	</header>
+
+	<div class="szeroki uklad">
+		<div>
+			<section aria-labelledby="czeka">
+				<h2 id="czeka" class="naglowek-sekcji">Czeka na sprawdzenie</h2>
+				{
+					czekaja.length > 0 ? (
+						czekaja.map((z) => <Pozycja z={z} wpis={wpisy.get(z.data.wpis)!} minal={terminMinal(z, teraz)} />)
+					) : (
+						<p class="pusto">Wszystkie zapowiedzi z listy są już rozstrzygnięte.</p>
+					)
+				}
+			</section>
+
+			{
+				rozstrzygniete.length > 0 && (
+					<section aria-labelledby="rozstrzygniete" class="sekcja-druga">
+						<h2 id="rozstrzygniete" class="naglowek-sekcji">
+							Rozstrzygnięte
+						</h2>
+						{rozstrzygniete.map((z) => <Pozycja z={z} wpis={wpisy.get(z.data.wpis)!} minal={false} />)}
+					</section>
+				)
+			}
+		</div>
+
+		<aside class="uklad__bok">
+			<h2 class="naglowek-sekcji">Jak to działa</h2>
+			<p>
+				Do listy trafiają zapowiedzi, które już padły we wpisach i mają źródło, razem z terminem, kiedy da się je
+				sprawdzić. Niczego nie dopisuję od siebie, a to, kto i co zapowiedział, biorę z tych samych źródeł, które stoją
+				pod wpisem.
+			</p>
+			<p>
+				Gdy termin mija, wpisuję wynik jednym zdaniem i podaję źródło. Oceniam, czy zapowiedź się spełniła, a nie to,
+				czy ktoś kłamał albo miał złe zamiary. Zapowiedź to nie dowód winy, tylko obietnica do rozliczenia.
+			</p>
+			<p>
+				Statusy to „czeka”, „spełniło się”, „nie spełniło się” i „częściowo”, gdy spełniła się tylko część zapowiedzi.
+			</p>
+			<p>
+				Widzisz zapowiedź, którą warto dopisać, albo błąd w wyniku? Napisz na <a href="mailto:kontakt@aktywnienarzekajacy.pl"
+					>kontakt@aktywnienarzekajacy.pl</a
+				>. Poprawki opisuję w <a href="/sprostowania/">rejestrze sprostowań</a>.
+			</p>
+		</aside>
+	</div>
+</Baza>
+
+<style>
+	.czolo {
+		padding-block: 2.5rem 2rem;
+		border-bottom: 6px solid var(--kreska-mocna);
+		background: var(--tlo-wnek);
+	}
+	.czolo__wyzej {
+		margin: 0;
+		font-family: var(--font-sans);
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--tusz-cichy);
+	}
+	.czolo__nazwa {
+		margin: 0.3rem 0 0.75rem;
+		font-family: var(--font-display), Impact, sans-serif;
+		font-size: clamp(2.8rem, 9vw, 6rem);
+		font-weight: 400;
+		line-height: 0.95;
+		letter-spacing: 0.01em;
+		text-transform: uppercase;
+	}
+	.czolo__opis {
+		max-width: 52ch;
+		margin: 0;
+		font-size: 1.2rem;
+		font-style: italic;
+		color: var(--tusz-cichy);
+	}
+	.czolo__licznik {
+		display: inline-block;
+		margin: 1.1rem 0 0;
+		padding: 0.3rem 0.7rem;
+		border: 2px solid var(--kreska-mocna);
+		background: var(--tlo);
+		font-family: var(--font-sans);
+		font-size: 0.85rem;
+		font-weight: 700;
+		letter-spacing: 0.02em;
+	}
+
+	.uklad {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 18rem;
+		gap: 3.5rem;
+		padding-top: 1rem;
+	}
+	.sekcja-druga {
+		margin-top: 2.5rem;
+	}
+	.pusto {
+		font-style: italic;
+		color: var(--tusz-cichy);
+	}
+	.uklad__bok {
+		padding-top: 0;
+		font-size: 0.98rem;
+		line-height: 1.5;
+	}
+	.uklad__bok p {
+		margin: 0.6rem 0 0;
+	}
+	.uklad__bok a {
+		color: var(--tusz);
+		text-decoration-color: var(--akcent-tlo);
+		text-decoration-thickness: 2px;
+		overflow-wrap: anywhere;
+	}
+
+	@media (max-width: 900px) {
+		.uklad {
+			grid-template-columns: 1fr;
+			gap: 1.5rem;
+		}
+	}
+	@media (max-width: 640px) {
+		.czolo {
+			padding-block: 1.75rem 1.5rem;
+		}
+	}
+</style>

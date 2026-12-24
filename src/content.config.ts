@@ -1,5 +1,5 @@
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 // Panel edycji może zapisać puste pole jako "" albo null. Traktujemy to jak brak wartości.
@@ -107,4 +107,34 @@ const pogoda = defineCollection({
 	}),
 });
 
-export const collections = { wpisy, strony, pogoda };
+// Strona /sprawdzam/ („Sprawdzam po czasie”): zapowiedzi, obietnice i prognozy z opublikowanych wpisów.
+// Dane są w src/dane/zapowiedzi.yaml. Status inny niż „czeka” wymaga zdania wyniku ze źródłem.
+const zrodloZapowiedzi = z.object({
+	tytul: z.string(),
+	wydawca: z.preprocess(pusteNaBrak, z.string().optional()),
+	url: z.string().url(),
+});
+const zapowiedzi = defineCollection({
+	loader: file('src/dane/zapowiedzi.yaml'),
+	schema: z
+		.object({
+			zapowiedz: z.string(),
+			kto: z.string(),
+			// RRRR-MM-DD albo RRRR-MM, gdy dokładnego dnia nie znamy.
+			data: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/, 'data zapowiedzi to RRRR-MM-DD albo RRRR-MM'),
+			zrodlo: zrodloZapowiedzi,
+			// Adres wpisu na blogu (nazwa pliku bez .md). Strona sprawdza przy budowaniu, że taki wpis istnieje.
+			wpis: z.string(),
+			termin: z.coerce.date(),
+			termin_opis: z.preprocess(pusteNaBrak, z.string().optional()),
+			status: z.enum(['czeka', 'spelnilo', 'nie_spelnilo', 'czesciowo']).default('czeka'),
+			wynik: z.preprocess(pusteNaBrak, z.string().optional()),
+			wynik_zrodlo: z.preprocess(pusteNaBrak, zrodloZapowiedzi.optional()),
+			wynik_data: z.preprocess(pusteNaBrak, z.coerce.date().optional()),
+		})
+		.refine((p) => p.status === 'czeka' || (!!p.wynik && !!p.wynik_zrodlo && !!p.wynik_data), {
+			message: 'status inny niż „czeka” wymaga pól wynik, wynik_zrodlo i wynik_data',
+		}),
+});
+
+export const collections = { wpisy, strony, pogoda, zapowiedzi };

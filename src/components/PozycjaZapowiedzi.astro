@@ -1,0 +1,184 @@
+---
+// Jedna pozycja listy „Sprawdzam po czasie”: termin kontroli, zapowiedź, kto i kiedy, linki do źródła i wpisu,
+// a przy rozstrzygniętych wynik jednym zdaniem ze źródłem.
+import Data from './Data.astro';
+import { dataZapowiedzi, STATUSY, type Zapowiedz } from '../lib/zapowiedzi';
+
+interface Props {
+	z: Zapowiedz;
+	wpis: { tytul: string; adres: string };
+	/** Termin minął, a wyniku jeszcze nie ma. */
+	minal: boolean;
+}
+
+const { z, wpis, minal } = Astro.props;
+const { zapowiedz, kto, data, zrodlo, termin, termin_opis, status, wynik, wynik_zrodlo, wynik_data } = z.data;
+---
+
+<article class="poz" id={z.id}>
+	<p class="poz__termin">
+		<span class="poz__etykieta">{status === 'czeka' ? 'Sprawdzimy' : 'Termin był'}</span>
+		<Data data={termin} />
+	</p>
+	<div class="poz__srodek">
+		<p class="poz__status-wiersz">
+			<span class={`poz__status poz__status--${status}`}>{STATUSY[status].nazwa}</span>
+			{minal && <span class="poz__minal">termin minął, sprawdzam wynik</span>}
+		</p>
+		<h3 class="poz__zapowiedz">{zapowiedz}</h3>
+		<p class="poz__meta">
+			<strong>{kto}</strong>, zapowiedziano {dataZapowiedzi(data)}.
+		</p>
+		{termin_opis && <p class="poz__co">{termin_opis}</p>}
+		{
+			wynik && (
+				<p class="poz__wynik">
+					<strong>Wynik z <Data data={wynik_data!} />.</strong> {wynik}
+					{wynik_zrodlo && (
+						<>
+							{' '}
+							<a href={wynik_zrodlo.url} rel="noopener">
+								{wynik_zrodlo.wydawca ?? wynik_zrodlo.tytul}
+							</a>
+						</>
+					)}
+				</p>
+			)
+		}
+		<p class="poz__linki">
+			<a href={zrodlo.url} rel="noopener">Źródło zapowiedzi{zrodlo.wydawca ? ` (${zrodlo.wydawca})` : ''}</a>
+			<a href={wpis.adres}>Wpis „{wpis.tytul}”</a>
+		</p>
+	</div>
+</article>
+
+<style>
+	.poz {
+		display: grid;
+		grid-template-columns: 9rem minmax(0, 1fr);
+		gap: 1.5rem;
+		padding-block: 1.4rem;
+		border-top: 1px solid var(--kreska);
+		scroll-margin-top: 1rem;
+	}
+	.poz:first-of-type {
+		border-top: 0;
+	}
+	.poz:target {
+		background: var(--tlo-wnek);
+		box-shadow: -0.75rem 0 0 var(--tlo-wnek), 0.75rem 0 0 var(--tlo-wnek);
+	}
+	.poz__termin {
+		display: grid;
+		align-content: start;
+		gap: 0.15rem;
+		margin: 0.1rem 0 0;
+		font-family: var(--font-sans);
+		font-size: 0.9rem;
+		font-weight: 700;
+		line-height: 1.3;
+	}
+	.poz__etykieta {
+		font-size: 0.68rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--tusz-cichy);
+	}
+	.poz__srodek {
+		display: grid;
+		gap: 0.5rem;
+		min-width: 0;
+	}
+	.poz__status-wiersz {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem 0.75rem;
+		margin: 0;
+	}
+	.poz__status {
+		padding: 0.1rem 0.55rem;
+		border: 2px solid currentColor;
+		font-family: var(--font-sans);
+		font-size: 0.7rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--tusz-cichy);
+	}
+	.poz__status--spelnilo {
+		color: var(--kat-sport);
+	}
+	.poz__status--nie_spelnilo {
+		color: var(--kat-polska);
+	}
+	.poz__status--czesciowo {
+		color: var(--kat-polityka);
+	}
+	.poz__minal {
+		font-family: var(--font-sans);
+		font-size: 0.78rem;
+		font-style: italic;
+		color: var(--tusz-cichy);
+	}
+	.poz__zapowiedz {
+		margin: 0;
+		font-size: 1.3rem;
+		font-weight: 600;
+		line-height: 1.25;
+		letter-spacing: -0.005em;
+	}
+	.poz__meta,
+	.poz__co {
+		margin: 0;
+		font-family: var(--font-sans);
+		font-size: 0.85rem;
+		color: var(--tusz-cichy);
+	}
+	.poz__meta strong {
+		color: var(--tusz);
+	}
+	.poz__wynik {
+		margin: 0.25rem 0 0;
+		padding-left: 0.9rem;
+		border-left: 3px solid var(--akcent-tlo);
+		font-size: 1.02rem;
+		line-height: 1.5;
+	}
+	.poz__wynik a {
+		color: var(--tusz);
+		text-decoration-color: var(--akcent-tlo);
+		text-decoration-thickness: 2px;
+	}
+	.poz__linki {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.25rem;
+		margin: 0.2rem 0 0;
+		font-family: var(--font-sans);
+		font-size: 0.82rem;
+	}
+	.poz__linki a {
+		color: var(--tusz);
+		text-decoration-color: var(--akcent-tlo);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.18em;
+		overflow-wrap: anywhere;
+	}
+	@media (max-width: 640px) {
+		.poz {
+			grid-template-columns: 1fr;
+			gap: 0.5rem;
+		}
+		.poz__termin {
+			grid-auto-flow: column;
+			justify-content: start;
+			align-items: baseline;
+			gap: 0.5rem;
+		}
+		.poz__zapowiedz {
+			font-size: 1.15rem;
+		}
+	}
+</style>

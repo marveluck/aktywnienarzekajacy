@@ -14,6 +14,7 @@ import { naAdres } from '../lib/rozdzialy.mjs';
 import { adresKadru, adresLicencji, kadrUdostepniania, obrazWpisu, wymiaryPliku } from '../lib/okladki';
 import type { Powiazany } from '../lib/gracze';
 import { daneWpisu } from '../lib/seo';
+import { dzien, STATUSY, zapowiedziWpisu } from '../lib/zapowiedzi';
 import { adresWpisu, minutyCzytania, odmiana, type Wpis } from '../lib/wpisy';
 import { AUTOR, kategoria as dzialWpisu } from '../ustawienia';
 import Baza from './Baza.astro';
@@ -44,6 +45,8 @@ const ostatni = naglowki.at(-1);
 const maOpinie = !!ostatni && !ROZDZIALY_STALE.includes(naAdres(ostatni.text));
 const maSrodek = naglowki.some((h) => naAdres(h.text) === 'gdzie-lezy-srodek');
 const dane = daneWpisu(wpis, adresWpisu(wpis));
+// Zapowiedzi z tego wpisu, które pilnuje strona /sprawdzam/ (dane w src/dane/zapowiedzi.yaml).
+const zapowiedzi = await zapowiedziWpisu(wpis.id);
 ---
 
 <Baza
@@ -102,6 +105,29 @@ const dane = daneWpisu(wpis, adresWpisu(wpis));
 						</strong>{' '}
 						{aktualizacja_opis} <a href="/sprostowania/">Wszystkie poprawki są w rejestrze sprostowań.</a>
 					</p>
+				)
+			}
+			{
+				zapowiedzi.length > 0 && (
+					<aside class="wpis__sprawdzimy" id="sprawdzimy" aria-labelledby="sprawdzimy-tytul">
+						<p id="sprawdzimy-tytul" class="wpis__sprawdzimy-tytul">
+							{zapowiedzi.every((z) => z.data.status !== 'czeka') ? 'Sprawdziliśmy to' : 'Sprawdzimy to'}
+						</p>
+						<ul>
+							{zapowiedzi.map((z) => (
+								<li>
+									<strong>
+										<time datetime={z.data.termin.toISOString().slice(0, 10)}>{dzien(z.data.termin)}</time>
+									</strong>
+									{z.data.status !== 'czeka' && <span class="wpis__sprawdzimy-status">{STATUSY[z.data.status].nazwa}</span>}
+									<a href={`/sprawdzam/#${z.id}`}>{z.data.zapowiedz}</a>
+								</li>
+							))}
+						</ul>
+						<p class="wpis__sprawdzimy-wiecej">
+							<a href="/sprawdzam/">Cała lista zapowiedzi sprawdzanych po czasie</a>
+						</p>
+					</aside>
 				)
 			}
 		</header>
@@ -399,6 +425,55 @@ const dane = daneWpisu(wpis, adresWpisu(wpis));
 		font-weight: 600;
 		text-decoration-color: var(--akcent-tlo);
 		text-decoration-thickness: 2px;
+	}
+
+	.wpis__sprawdzimy {
+		max-width: calc(var(--szer-waska) + 4rem);
+		margin: 0.25rem 0 1.25rem;
+		padding: 0.7rem 1rem;
+		border-left: 4px solid var(--kreska-mocna);
+		background: var(--tlo-wnek);
+		font-family: var(--font-sans);
+		font-size: 0.88rem;
+		line-height: 1.5;
+	}
+	.wpis__sprawdzimy-tytul {
+		margin: 0 0 0.35rem;
+		font-size: 0.72rem;
+		font-weight: 800;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+	.wpis__sprawdzimy ul {
+		display: grid;
+		gap: 0.4rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.wpis__sprawdzimy li strong {
+		margin-right: 0.5rem;
+		white-space: nowrap;
+	}
+	.wpis__sprawdzimy-status {
+		margin-right: 0.5rem;
+		padding: 0.05rem 0.4rem;
+		border: 1.5px solid currentColor;
+		font-size: 0.68rem;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--tusz-cichy);
+	}
+	.wpis__sprawdzimy a {
+		color: var(--tusz);
+		text-decoration-color: var(--akcent-tlo);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.18em;
+	}
+	.wpis__sprawdzimy-wiecej {
+		margin: 0.5rem 0 0;
+		font-weight: 600;
 	}
 
 	.wpis__okladka {

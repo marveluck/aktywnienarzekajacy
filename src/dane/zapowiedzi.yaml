@@ -1,0 +1,164 @@
+# Strona /sprawdzam/ („Sprawdzam po czasie”): zapowiedzi, obietnice i prognozy z opublikowanych wpisów.
+# Schemat jest w src/content.config.ts, zasady dopisywania w .claude/agents/redaktor.md.
+#
+# Pola
+#   zapowiedz  co zapowiedziano, krótko (parafraza albo cytat ze wpisu), bez dwukropka
+#   kto        kto to powiedział albo zapowiedział
+#   data       kiedy to padło, RRRR-MM-DD albo samo RRRR-MM, gdy dokładnego dnia nie znamy
+#   zrodlo     {tytul, wydawca, url} źródło zapowiedzi (to samo, które stoi w zrodla wpisu)
+#   wpis       adres wpisu na blogu (nazwa pliku bez .md), z którego pochodzi zapowiedź
+#   termin     RRRR-MM-DD, kiedy da się sprawdzić, czy się spełniło
+#   termin_opis (opcjonalnie) jednym zdaniem, co sprawdzamy w tym dniu
+#   status     czeka | spelnilo | nie_spelnilo | czesciowo
+#   wynik, wynik_zrodlo {tytul, wydawca, url}, wynik_data  wymagane, gdy status jest inny niż „czeka”
+#
+# Zmiana statusu to edycja jednego wiersza. Wynik opisuje jedno zdanie ze źródłem, bez oceny winy.
+
+- id: cybercab-przed-2027
+  zapowiedz: "Elon Musk odpisał na X, że Tesla sprzeda Cybercaba za 30 tys. dolarów lub mniej przed 2027 rokiem, słowami „Tak się stanie”."
+  kto: "Elon Musk (Tesla)"
+  data: "2026-02"
+  zrodlo:
+    tytul: "MKBHD just ordered the Tesla Cybercab with his hair on the line"
+    wydawca: "Teslarati"
+    url: "https://www.teslarati.com/mkbhd-tesla-cybercab-bet/"
+  wpis: "mkbhd-zaklad-tesla-cybercab"
+  termin: 2026-12-31
+  termin_opis: "Czy Cybercab jest do końca 2026 roku publicznie dostępny za mniej niż 30 tys. dolarów, a nie tylko na zaproszenie."
+  status: czeka
+
+- id: taryfy-ure-2027
+  zapowiedz: "Prezes URE Renata Mroczek zapowiedziała, że taryfy na prąd na 2027 rok poznamy w drugiej połowie grudnia."
+  kto: "Renata Mroczek (prezes URE)"
+  data: "2026-11-17"
+  zrodlo:
+    tytul: "Ceny prądu na 2027 rok, kiedy poznamy decyzję o tym, ile zapłacimy?"
+    wydawca: "GLOBEnergia"
+    url: "https://globenergia.pl/ceny-pradu-na-2027-rok-kiedy-poznamy-decyzje-o-tym-ile-zaplacimy/"
+  wpis: "niemcy-rekord-cen-pradu-dunkelflaute"
+  termin: 2026-12-31
+  termin_opis: "Czy taryfy na 2027 rok zostały zatwierdzone do końca grudnia."
+  status: czesciowo
+  wynik: "17 grudnia prezes URE zatwierdziła taryfy PSE, pięciu operatorów dystrybucyjnych i dwóch z czterech sprzedawców z urzędu, a postępowania w sprawie Enei Sprzedaży i Energi-Obrotu wciąż trwały."
+  wynik_zrodlo:
+    tytul: "Ceny energii w 2027. URE ogłosił, ile zapłacimy za prąd"
+    wydawca: "Gramwzielone.pl"
+    url: "https://www.gramwzielone.pl/trendy/20391382/ceny-energii-2027-rachunek-oplaty"
+  wynik_data: 2026-12-18
+
+- id: bezrobocie-styczen-6-proc
+  zapowiedz: "Główny ekonomista Lewiatana uważa, że prawdziwy test rynku pracy przyjdzie na początku 2027 roku, a w styczniu bezrobocie może przekroczyć 6 proc. (w październiku było 5,8 proc.)."
+  kto: "Mariusz Zielonka (Konfederacja Lewiatan)"
+  data: "2026-11-09"
+  zrodlo:
+    tytul: "Zamrożony rynek pracy, płace rosną szybciej niż inflacja"
+    wydawca: "Konfederacja Lewiatan"
+    url: "https://lewiatan.org/zamrozony-rynek-pracy-place-rosna-szybciej-niz-inflacja/"
+  wpis: "zwolnienia-grupowe-fala-czy-spadek"
+  termin: 2027-02-28
+  termin_opis: "Stopa bezrobocia rejestrowanego za styczeń 2027 według GUS, czy przekroczyła 6 proc."
+  status: czeka
+
+- id: cla-301-wysluchania
+  zapowiedz: "Przedstawiciel USA ds. handlu (USTR) zapowiedział proponowane cła z sekcji 301 na 14 partnerów handlowych, z uwagami do 5 stycznia 2027 roku i wysłuchaniami od 25 stycznia."
+  kto: "Przedstawiciel USA ds. handlu (USTR)"
+  data: "2026-11"
+  zrodlo:
+    tytul: "Trump administration new tariffs China, European Union, India"
+    wydawca: "Time"
+    url: "https://time.com/article/2026/11/25/trump-administration-new-tariffs-china-european-union-india/"
+  wpis: "trump-cla-ma-racje-czy-nie"
+  termin: 2027-01-25
+  termin_opis: "Czy wysłuchania ruszyły 25 stycznia i czy USTR utrzymał proponowane stawki."
+  status: czeka
+
+- id: chrome-ecdsa-p256
+  zapowiedz: "Google ogłosiło, że od 15 marca 2027 roku przeglądarka Chrome przestanie ufać urzędom certyfikacji z kluczami typu ECDSA P-256."
+  kto: "Google"
+  data: "2026-12-03"
+  zrodlo:
+    tytul: "Keeping HTTPS connections safe"
+    wydawca: "Google"
+    url: "https://blog.google/security/keeping-https-connections-safe-in-chrome/"
+  wpis: "komputery-kwantowe-czy-zlamia-szyfrowanie"
+  termin: 2027-03-15
+  termin_opis: "Czy Chrome w tym dniu faktycznie przestał ufać takim urzędom, czy termin przesunięto."
+  status: czeka
+
+- id: migracja-anthropic-openai
+  zapowiedz: "Anthropic i OpenAI napisały we wspólnym oświadczeniu, że przyspieszają migrację własnych systemów na odporne na komputery kwantowe tak, by skończyć ją w pierwszej połowie 2027 roku."
+  kto: "Anthropic i OpenAI"
+  data: "2026-12-05"
+  zrodlo:
+    tytul: "Joint statement from Anthropic and OpenAI on recent advances in cryptography"
+    wydawca: "Anthropic"
+    url: "https://www.anthropic.com/news/joint-statement-cryptography"
+  wpis: "komputery-kwantowe-czy-zlamia-szyfrowanie"
+  termin: 2027-06-30
+  termin_opis: "Czy którakolwiek z firm potwierdziła publicznie, że skończyła migrację."
+  status: czeka
+
+- id: cloudflare-koniec-2027
+  zapowiedz: "Cloudflare przesunął termin pełnego przejścia na zabezpieczenia odporne na komputery kwantowe z 2029 na koniec 2027 roku i zapowiada, że da je bez dopłaty."
+  kto: "Cloudflare"
+  data: "2026-12-03"
+  zrodlo:
+    tytul: "Project Quantum Leap"
+    wydawca: "Cloudflare"
+    url: "https://blog.cloudflare.com/project-quantum-leap/"
+  wpis: "komputery-kwantowe-czy-zlamia-szyfrowanie"
+  termin: 2027-12-31
+  termin_opis: "Czy Cloudflare ogłosił pełne przejście do końca 2027 roku i czy nadal bez dopłaty."
+  status: czeka
+
+- id: ionq-superion-2027
+  zapowiedz: "IonQ chce w 2027 roku dostarczać układ Superion z 256 kubitami, a później dojść do około 10 000."
+  kto: "IonQ"
+  data: "2026-09-08"
+  zrodlo:
+    tytul: "IonQ uses investor day to detail Superion roadmap"
+    wydawca: "The Quantum Insider"
+    url: "https://thequantuminsider.com/2026/09/08/ionq-uses-investor-day-to-detail-superion-roadmap-skywater-strategy-and-quantum-security-plans/"
+  wpis: "komputery-kwantowe-czy-zlamia-szyfrowanie"
+  termin: 2027-12-31
+  termin_opis: "Czy IonQ dostarczył klientowi układ Superion z 256 kubitami w 2027 roku."
+  status: czeka
+
+- id: ibm-starling-2029
+  zapowiedz: "IBM zapowiada na 2029 rok maszynę Starling odporną na błędy, do obliczeń złożonych z około 100 milionów operacji."
+  kto: "IBM"
+  data: "2026-11"
+  zrodlo:
+    tytul: "QDC 2026"
+    wydawca: "IBM"
+    url: "https://www.ibm.com/quantum/blog/qdc-2026"
+  wpis: "komputery-kwantowe-czy-zlamia-szyfrowanie"
+  termin: 2029-12-31
+  termin_opis: "Czy IBM uruchomił Starlinga w 2029 roku i czy spełnił zapowiedź o skali obliczeń."
+  status: czeka
+
+- id: pentagon-zakaz-umow-2027
+  zapowiedz: "Od 30 czerwca 2027 roku Pentagon nie będzie mógł zawierać ani przedłużać umów z wykonawcami na towary i usługi wytworzone albo opracowane przez firmy z listy."
+  kto: "Przepisy USA (ustawa NDAA na rok 2024, według kancelarii Arnold & Porter)"
+  data: "2023-12"
+  zrodlo:
+    tytul: "FY24 NDAA, navigating expanded restrictions"
+    wydawca: "Arnold & Porter (kancelaria)"
+    url: "https://www.arnoldporter.com/en/perspectives/advisories/2023/12/fy24-ndaa-navigating-expanded-restrictions"
+  wpis: "chinski-kod-w-us-air-force"
+  termin: 2027-06-30
+  termin_opis: "Czy zakaz wszedł w życie w tym dniu i czy objął także wolne oprogramowanie w kodzie wykonawców."
+  status: czeka
+
+- id: bond-zdjecia-2027
+  zapowiedz: "Według Euronews zdjęcia do nowego Bonda mają ruszyć w 2027 roku, a film zobaczymy najwcześniej w drugiej połowie 2028 roku."
+  kto: "Amazon MGM Studios (według Euronews)"
+  data: "2026-11-18"
+  zrodlo:
+    tytul: "Amazon's Jeff Bezos, RFK Jr and Hollywood celebrities comment on Robert Pattinson casting"
+    wydawca: "Euronews"
+    url: "https://www.euronews.com/2026/11/18/amazons-jeff-bezos-rfk-jr-and-hollywood-celebrities-comment-on-robert-pattinson-casting-as"
+  wpis: "robert-pattinson-james-bond"
+  termin: 2027-12-31
+  termin_opis: "Czy zdjęcia ruszyły w 2027 roku."
+  status: czeka

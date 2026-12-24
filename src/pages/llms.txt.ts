@@ -34,6 +34,7 @@ export const GET: APIRoute = async () => {
 					`- [Pogoda długoterminowa dla Polski](${SITE}/pogoda/): prognoza dla 10 miast z 51 wariantów modelu ECMWF na 15 dni. Do 7 dni liczby, dalej widełki i szanse, plus rozliczenie, ile prognoza trafiła. Otwarte dane ECMWF (CC BY 4.0), przetworzone, aktualizacja codziennie rano. Dane w JSON: ${SITE}/pogoda/dane.json`,
 				]
 			: []),
+		`- [Sprawdzam po czasie](${SITE}/sprawdzam/): zapowiedzi, obietnice i prognozy z wpisów, każda z terminem kontroli, statusem (czeka, spełniło się, nie spełniło się, częściowo) i wynikiem ze źródłem.`,
 		`- [RSS](${SITE}/rss.xml)`,
 		`- [Mapa strony](${SITE}/sitemap-index.xml)`,
 		'',
