@@ -2,12 +2,33 @@
 interface Props {
 	data: Date;
 	krotka?: boolean;
+	/** Na liście wpisów: dla wpisu młodszego niż 7 dni przeglądarka pokazuje „dziś”, „wczoraj” albo „3 dni temu”. */
+	wzgledna?: boolean;
 }
 
-const { data, krotka = false } = Astro.props;
+const { data, krotka = false, wzgledna = false } = Astro.props;
 const format: Intl.DateTimeFormatOptions = krotka
 	? { day: 'numeric', month: 'short', year: 'numeric' }
 	: { day: 'numeric', month: 'long', year: 'numeric' };
+const pelna = data.toLocaleDateString('pl-PL', format);
 ---
 
-<time datetime={data.toISOString().slice(0, 10)}>{data.toLocaleDateString('pl-PL', format)}</time>
+{
+	/* Strona jest statyczna, więc „dziś” liczy przeglądarka czytelnika. Bez JavaScriptu zostaje zwykła data. */
+}
+<time datetime={data.toISOString().slice(0, 10)} data-wzgledna={wzgledna ? '' : undefined} title={wzgledna ? pelna : undefined}>{pelna}</time>
+
+<script>
+	// Jeden skrypt na stronę (Astro łączy powtórzenia). Liczy pełne dni kalendarzowe według zegara czytelnika.
+	const dni = (iso: string) => {
+		const [r, m, d] = iso.split('-').map(Number);
+		const dzis = new Date();
+		const teraz = Date.UTC(dzis.getFullYear(), dzis.getMonth(), dzis.getDate());
+		return Math.round((teraz - Date.UTC(r, m - 1, d)) / 86_400_000);
+	};
+	document.querySelectorAll<HTMLTimeElement>('time[data-wzgledna]').forEach((el) => {
+		const n = dni(el.dateTime);
+		if (n < 0 || n >= 7) return;
+		el.textContent = n === 0 ? 'dziś' : n === 1 ? 'wczoraj' : `${n} dni temu`;
+	});
+</script>

@@ -13,15 +13,21 @@ interface Props {
 	poprawna: number;
 	wyjasnienie: string;
 	fragment: 'co-sie-stalo' | 'co-mowi-kazda-strona' | 'mapa' | 'zrodla';
+	/** „strona”: ramka „Pytanie dnia” na stronie głównej. Linki prowadzą do wpisu, a pod pytaniem stoi jego tytuł. */
+	wariant?: 'wpis' | 'strona';
+	/** Tytuł wpisu, tylko dla wariantu „strona”. */
+	tytulWpisu?: string;
 }
 
-const { wpis, pytanie, opcje, poprawna, wyjasnienie, fragment } = Astro.props;
+const { wpis, pytanie, opcje, poprawna, wyjasnienie, fragment, wariant = 'wpis', tytulWpisu } = Astro.props;
+const naStronie = wariant === 'strona';
+const adresPelny = `/wpisy/${wpis}/`;
 const litery = ['A', 'B', 'C', 'D'];
 // Inne wpisy z pytaniem (najnowsze pierwsze), z których przeglądarka wybierze następne, na które czytelnik jeszcze nie odpowiedział.
 const inne = (await pobierzWpisy())
 	.filter((w) => w.id !== wpis && w.data.ktoZyskuje)
 	.map((w) => ({ id: w.id, tytul: w.data.tytul, adres: adresWpisu(w) }));
-const kotwica = fragment === 'mapa' || fragment === 'zrodla' ? `#${fragment}` : `#rozdzial-${fragment}`;
+const kotwica = `${naStronie ? adresPelny : ''}${fragment === 'mapa' || fragment === 'zrodla' ? `#${fragment}` : `#rozdzial-${fragment}`}`;
 const nazwaFragmentu = {
 	'co-sie-stalo': 'Zobacz to w rozdziale „Co się stało”',
 	'co-mowi-kazda-strona': 'Zobacz to w rozdziale „Co mówi każda strona”',
@@ -31,16 +37,34 @@ const nazwaFragmentu = {
 ---
 
 <section
-	class="kz"
+	class:list={['kz', { 'kz--strona': naStronie }]}
 	aria-labelledby="kz-pytanie"
 	data-kz
 	data-wpis={wpis}
+	data-strona={naStronie ? '' : undefined}
 	data-poprawna={poprawna - 1}
 	data-ilosc={opcje.length}
 	data-inne={JSON.stringify(inne)}
 >
-	<p class="kz__znacznik"><span>Kto zyskuje?</span> Pytanie do tego wpisu</p>
+	{
+		naStronie ? (
+			<p class="kz__znacznik">
+				<span>Pytanie dnia</span> Gra „Kto zyskuje?”
+			</p>
+		) : (
+			<p class="kz__znacznik">
+				<span>Kto zyskuje?</span> Pytanie do tego wpisu
+			</p>
+		)
+	}
 	<h2 id="kz-pytanie" class="kz__pytanie">{pytanie}</h2>
+	{
+		naStronie && tytulWpisu && (
+			<p class="kz__wpis">
+				Pytanie do wpisu <a href={adresPelny}>„{tytulWpisu}”</a>
+			</p>
+		)
+	}
 	<ol class="kz__opcje">
 		{
 			opcje.map((o, i) => (
@@ -64,7 +88,7 @@ const nazwaFragmentu = {
 	</div>
 
 	<p class="kz__stopka">
-		<span data-kz-wynik>Odpowiedz, żeby zdobyć pierwszy punkt.</span>
+		<span data-kz-wynik>{naStronie ? 'Twój wynik 0 z 0. Odpowiedz, żeby zdobyć pierwszy punkt.' : 'Odpowiedz, żeby zdobyć pierwszy punkt.'}</span>
 		<button type="button" class="kz__udostepnij" data-kz-udostepnij hidden>Udostępnij wynik</button>
 	</p>
 	<noscript><p class="kz__stopka">Pytanie działa po włączeniu JavaScriptu.</p></noscript>
@@ -112,7 +136,10 @@ const nazwaFragmentu = {
 		const odswiezWynik = () => {
 			const s = wczytaj();
 			if (s.zagrane === 0) {
-				wynik.textContent = 'Odpowiedz, żeby zdobyć pierwszy punkt.';
+				wynik.textContent =
+					sekcja.dataset.strona !== undefined
+						? 'Twój wynik 0 z 0. Odpowiedz, żeby zdobyć pierwszy punkt.'
+						: 'Odpowiedz, żeby zdobyć pierwszy punkt.';
 				udostepnij.hidden = true;
 				return;
 			}
@@ -241,6 +268,22 @@ const nazwaFragmentu = {
 		padding: 0.1rem 0.45rem;
 		background: var(--zakreslacz);
 		color: var(--na-zakreslaczu);
+	}
+	.kz__wpis {
+		margin: -0.5rem 0 0.9rem;
+		font-size: 0.8rem;
+		color: var(--tusz-cichy);
+	}
+	.kz__wpis a {
+		color: var(--tusz);
+		font-weight: 600;
+		text-decoration-color: var(--akcent-tlo);
+		text-underline-offset: 0.18em;
+	}
+	/* Na stronie głównej ramka wypełnia kolumnę i nie ma dolnego marginesu wpisu. */
+	.kz--strona {
+		max-width: none;
+		margin: 0;
 	}
 	.kz__pytanie {
 		margin: 0 0 0.9rem;

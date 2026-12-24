@@ -19,7 +19,9 @@ const krotkaData = (d: Date) => d.toLocaleDateString('pl-PL', { day: 'numeric', 
 			wpisy.map((w) => (
 				<li class={`w-skrocie__pozycja dzial--${w.data.kategoria}`}>
 					<span class="w-skrocie__meta">
-						<time datetime={w.data.data.toISOString().slice(0, 10)}>{krotkaData(w.data.data)}</time>
+						<time datetime={w.data.data.toISOString().slice(0, 10)} data-wzgledna title={w.data.data.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' })}>
+							{krotkaData(w.data.data)}
+						</time>
 						<span class="w-skrocie__dzial">{kategoria(w.data.kategoria)?.nazwa}</span>
 					</span>
 					<a class="w-skrocie__tytul" href={adresWpisu(w)}>

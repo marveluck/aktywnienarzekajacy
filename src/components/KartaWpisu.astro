@@ -49,7 +49,7 @@ const liczby = [
 			)}
 			<p class="meta">
 				<Etykieta slug={kategoria} />
-				<Data data={data} />
+				<Data data={data} wzgledna />
 				{szkic && <span class="szkic">szkic</span>}
 			</p>
 			<h2 class="karta__tytul">
@@ -66,7 +66,7 @@ const liczby = [
 	wariant === 'lista' && (
 		<article class="karta karta--lista">
 			<p class="karta__data">
-				<Data data={data} krotka />
+				<Data data={data} krotka wzgledna />
 			</p>
 			<div class="karta__srodek">
 				{(pokazKategorie || szkic) && (
@@ -116,7 +116,7 @@ const liczby = [
 			)}
 			<p class="meta">
 				{pokazKategorie && <Etykieta slug={kategoria} />}
-				<Data data={data} krotka />
+				<Data data={data} krotka wzgledna />
 				{szkic && <span class="szkic">szkic</span>}
 			</p>
 			<h3 class="karta__tytul">
@@ -345,6 +345,17 @@ const liczby = [
 	.karta--wiodaca .karta__zajawka {
 		font-size: 1.02rem;
 		line-height: 1.45;
+	}
+
+	/* Na komputerze zdjęcie czołówki jest niższe (21:9), żeby tytuł i zajawka były widać bez przewijania. */
+	@media (min-width: 961px) {
+		.karta--czolowka .karta__okladka img,
+		.karta--czolowka .karta__okladka--pionowa {
+			aspect-ratio: 21 / 9;
+		}
+		.karta--czolowka .karta__okladka--pionowa img {
+			aspect-ratio: auto;
+		}
 	}
 
 	@media (max-width: 640px) {

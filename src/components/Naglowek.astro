@@ -163,7 +163,7 @@ const formatDaty: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric'
 
 	/* Duża winieta (strona główna) */
 	.naglowek--duzy .winieta {
-		padding-block: 1.6rem 1.4rem;
+		padding-block: 0.9rem 0.8rem;
 		border-top: 3px solid var(--kreska-mocna);
 		text-align: center;
 	}
@@ -176,10 +176,10 @@ const formatDaty: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric'
 	.naglowek--duzy .znak__aktywnie {
 		align-self: flex-start;
 		margin: 0 0 -0.1em 0.15em;
-		font-size: clamp(1.15rem, 3.2vw, 2.1rem);
+		font-size: clamp(0.95rem, 2.2vw, 1.4rem);
 	}
 	.naglowek--duzy .znak__narzekajacy {
-		font-size: clamp(3.3rem, 14.5vw, 8.6rem);
+		font-size: clamp(2.7rem, 11.5vw, 5.2rem);
 		line-height: 0.92;
 		/* Ogonek w „Ą” schodzi pod linię liter i bez tego wchodzi na hasło. W em, żeby rósł z winietą. */
 		padding-bottom: 0.16em;
@@ -189,8 +189,8 @@ const formatDaty: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric'
 		font: inherit;
 	}
 	.winieta__haslo {
-		margin: 0.9rem 0 0;
-		font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+		margin: 0.35rem 0 0;
+		font-size: clamp(0.9rem, 1.8vw, 1.05rem);
 		font-style: italic;
 		color: var(--tusz-cichy);
 	}
@@ -247,17 +247,17 @@ const formatDaty: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric'
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0 1.5rem;
-		padding-top: 0.9rem;
+		padding-top: 0.5rem;
 	}
 	.naglowek--maly .znak {
 		margin-right: auto;
-		padding-bottom: 0.7rem;
+		padding-bottom: 0.4rem;
 	}
 	.naglowek--maly .znak__aktywnie {
-		font-size: 1.05rem;
+		font-size: 0.9rem;
 	}
 	.naglowek--maly .znak__narzekajacy {
-		font-size: 1.75rem;
+		font-size: 1.4rem;
 	}
 	.menu-obok {
 		max-width: 100%;
@@ -268,10 +268,10 @@ const formatDaty: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric'
 		gap: 0.25rem 1.2rem;
 	}
 	.menu-obok .menu a {
-		padding-block: 0.5rem 0.75rem;
+		padding-block: 0.4rem 0.6rem;
 	}
 	.winieta__motyw {
-		padding-bottom: 0.7rem;
+		padding-bottom: 0.4rem;
 	}
 	.pasek__szukaj {
 		display: inline-flex;
@@ -300,7 +300,7 @@ const formatDaty: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric'
 		}
 		.naglowek--maly .znak,
 		.winieta__motyw {
-			padding-bottom: 0.25rem;
+			padding-bottom: 0.2rem;
 		}
 	}
 
@@ -324,30 +324,36 @@ const formatDaty: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric'
 			clip-path: inset(50%);
 			white-space: nowrap;
 		}
+		.pasek {
+			padding-block: 0.4rem;
+		}
 		.naglowek--duzy .winieta {
-			padding-block: 1.1rem 1rem;
+			padding-block: 0.6rem 0.55rem;
+		}
+		.naglowek--duzy .winieta__haslo {
+			margin-top: 0.25rem;
+			font-size: 0.85rem;
 		}
 		.naglowek--maly .winieta {
-			padding-top: 0.75rem;
+			padding-top: 0.45rem;
 		}
 		.naglowek--maly .znak__narzekajacy {
-			font-size: 1.5rem;
+			font-size: 1.3rem;
 		}
-		/* Na telefonie menu łamie się na rzędy, zamiast urywać się na krawędzi ekranu:
-		   wszystkie działy widać od razu (decyzja Mateusza z 23.11.2026). */
+		/* Na telefonie menu to jeden wiersz przewijany w bok (od 25.12.2026), żeby pierwszy ekran należał do wiadomości.
+		   Ostatni dział widać tylko do połowy, co podpowiada, że menu się przewija. */
 		.menu {
-			flex-wrap: wrap;
+			flex-wrap: nowrap;
 			gap: 0 1.1rem;
 		}
 		.menu a {
-			padding-block: 0.8rem;
+			padding-block: 0.65rem;
 		}
 		.menu-pas .menu {
-			width: auto;
-			justify-content: center;
+			justify-content: flex-start;
 		}
 		.menu-obok .menu a {
-			padding-block: 0.6rem;
+			padding-block: 0.5rem 0.6rem;
 		}
 	}
 </style>

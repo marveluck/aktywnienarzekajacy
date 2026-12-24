@@ -1,6 +1,7 @@
 ---
 import JakToDziala from '../components/JakToDziala.astro';
 import KartaWpisu from '../components/KartaWpisu.astro';
+import KtoZyskuje from '../components/KtoZyskuje.astro';
 import Reklama from '../components/Reklama.astro';
 import WSkrocie from '../components/WSkrocie.astro';
 import Baza from '../layouts/Baza.astro';
@@ -10,6 +11,8 @@ import { grupa, KATEGORIE, NAZWA, OPIS } from '../ustawienia';
 
 const wpisy = await pobierzWpisy();
 const [czolowka, ...reszta] = wpisy;
+// „Pytanie dnia”: pytanie z najnowszego wpisu, który ma pole ktoZyskuje (szkice tylko w podglądzie lokalnym).
+const pytanieDnia = wpisy.find((w) => w.data.ktoZyskuje);
 const najnowsze = reszta.slice(0, 4);
 // Kolumny działów pokazują wpisy, których nie ma już wyżej (czołówka i „Najnowsze”),
 // żeby czytelnik nie przewijał tych samych tytułów dwa razy (decyzja Mateusza z 23.11.2026).
@@ -45,6 +48,13 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 				</section>
 				<Reklama miejsce="bok" />
 			</aside>
+			{
+				pytanieDnia?.data.ktoZyskuje && (
+					<div class="pierwsza__pytanie">
+						<KtoZyskuje wpis={pytanieDnia.id} {...pytanieDnia.data.ktoZyskuje} wariant="strona" tytulWpisu={pytanieDnia.data.tytul} />
+					</div>
+				)
+			}
 		</div>
 
 		{wSkrocie.length > 0 && <WSkrocie wpisy={wSkrocie} />}
@@ -105,10 +115,20 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 21rem; /* 21rem minus 2rem odstępu = 304 px: mieści reklamę 300 × 250 */
 		gap: 3rem;
+		grid-template-areas: 'glowna bok' 'pytanie bok';
+		grid-template-rows: auto 1fr;
 		align-items: start;
-		padding-top: 2.25rem;
+		padding-top: 1.5rem;
+	}
+	.pierwsza__glowna {
+		grid-area: glowna;
+	}
+	.pierwsza__pytanie {
+		grid-area: pytanie;
+		margin-top: 1.75rem;
 	}
 	.pierwsza__bok {
+		grid-area: bok;
 		padding-left: 2rem;
 		border-left: 1px solid var(--kreska);
 	}
@@ -217,9 +237,15 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 	}
 
 	@media (max-width: 960px) {
+		/* Na węższych ekranach najpierw wiadomości („Najnowsze”), a dopiero potem pytanie dnia. */
 		.pierwsza {
 			grid-template-columns: 1fr;
+			grid-template-areas: 'glowna' 'bok' 'pytanie';
+			grid-template-rows: auto;
 			gap: 2.5rem;
+		}
+		.pierwsza__pytanie {
+			margin-top: 0;
 		}
 		.pierwsza__bok {
 			padding-left: 0;
@@ -245,7 +271,7 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 	}
 	@media (max-width: 640px) {
 		.pierwsza {
-			padding-top: 1.5rem;
+			padding-top: 1rem;
 		}
 	}
 </style>
