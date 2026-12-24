@@ -2,6 +2,8 @@
 // Gra „Kto zyskuje?”: pytanie z frontmattera wpisu (pole ktoZyskuje). Czytelnik klika odpowiedź i dopiero wtedy
 // widzi, czy trafił, wyjaśnienie, link do fragmentu wpisu i rozkład odpowiedzi innych (D1, functions/api/glosy.ts).
 // Wynik i seria są tylko w przeglądarce czytelnika (src/lib/gra.ts).
+import { adresWpisu, pobierzWpisy } from '../lib/wpisy';
+
 interface Props {
 	/** Adres wpisu, czyli id z kolekcji. */
 	wpis: string;
@@ -15,6 +17,10 @@ interface Props {
 
 const { wpis, pytanie, opcje, poprawna, wyjasnienie, fragment } = Astro.props;
 const litery = ['A', 'B', 'C', 'D'];
+// Inne wpisy z pytaniem (najnowsze pierwsze), z których przeglądarka wybierze następne, na które czytelnik jeszcze nie odpowiedział.
+const inne = (await pobierzWpisy())
+	.filter((w) => w.id !== wpis && w.data.ktoZyskuje)
+	.map((w) => ({ id: w.id, tytul: w.data.tytul, adres: adresWpisu(w) }));
 const kotwica = fragment === 'mapa' || fragment === 'zrodla' ? `#${fragment}` : `#rozdzial-${fragment}`;
 const nazwaFragmentu = {
 	'co-sie-stalo': 'Zobacz to w rozdziale „Co się stało”',
@@ -31,6 +37,7 @@ const nazwaFragmentu = {
 	data-wpis={wpis}
 	data-poprawna={poprawna - 1}
 	data-ilosc={opcje.length}
+	data-inne={JSON.stringify(inne)}
 >
 	<p class="kz__znacznik"><span>Kto zyskuje?</span> Pytanie do tego wpisu</p>
 	<h2 id="kz-pytanie" class="kz__pytanie">{pytanie}</h2>
@@ -53,6 +60,7 @@ const nazwaFragmentu = {
 		<p class="kz__wyjasnienie">{wyjasnienie}</p>
 		<p class="kz__link"><a href={kotwica}>{nazwaFragmentu}</a></p>
 		<p class="kz__glosy" data-kz-glosy></p>
+		<p class="kz__dalej" data-kz-dalej hidden></p>
 	</div>
 
 	<p class="kz__stopka">
@@ -76,7 +84,30 @@ const nazwaFragmentu = {
 		const glosyTekst = sekcja.querySelector<HTMLElement>('[data-kz-glosy]')!;
 		const wynik = sekcja.querySelector<HTMLElement>('[data-kz-wynik]')!;
 		const udostepnij = sekcja.querySelector<HTMLButtonElement>('[data-kz-udostepnij]')!;
+		const dalej = sekcja.querySelector<HTMLElement>('[data-kz-dalej]')!;
 		let wybrana: number | null = null;
+
+		// Następne pytanie: najnowszy wpis, na którego pytanie czytelnik jeszcze nie odpowiedział.
+		const pokazDalej = () => {
+			let inne: { id: string; tytul: string; adres: string }[] = [];
+			try {
+				inne = JSON.parse(sekcja.dataset.inne ?? '[]');
+			} catch {
+				/* brak listy */
+			}
+			const zagrane = wczytaj().odpowiedzi;
+			const nastepne = inne.find((w) => !(w.id in zagrane));
+			dalej.replaceChildren();
+			if (nastepne) {
+				const a = document.createElement('a');
+				a.href = `${nastepne.adres}#kz-pytanie`;
+				a.textContent = 'Następne pytanie';
+				dalej.append(a, ` dotyczy wpisu „${nastepne.tytul}”.`);
+			} else {
+				dalej.textContent = 'Odpowiedziałeś na wszystkie pytania. Kolejne będą pod nowymi wpisami.';
+			}
+			dalej.hidden = false;
+		};
 
 		const odswiezWynik = () => {
 			const s = wczytaj();
@@ -153,6 +184,7 @@ const nazwaFragmentu = {
 			if (nowa) odpowiedz.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 			glosyTekst.textContent = 'Wczytuję odpowiedzi innych…';
 			odswiezWynik();
+			pokazDalej();
 			pobierzGlosy(nowa);
 		};
 
@@ -306,6 +338,15 @@ const nazwaFragmentu = {
 		font-weight: 600;
 		text-decoration-color: var(--akcent-tlo);
 		text-underline-offset: 0.18em;
+	}
+	.kz__dalej a {
+		color: var(--tusz);
+		font-weight: 700;
+		text-decoration-color: var(--akcent-tlo);
+		text-underline-offset: 0.18em;
+	}
+	.kz__dalej {
+		font-size: 0.88rem;
 	}
 	.kz__glosy {
 		color: var(--tusz-cichy);
