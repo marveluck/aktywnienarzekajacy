@@ -33,6 +33,16 @@ interesy:
     gracze: ["KRUS"]
     mowi: "Prezes KRUS mówi, że wypłata emerytur rolniczych nie jest zagrożona, bo „zabezpiecza państwo”. Związków mundurowych i górniczych w tej sprawie nie znalazłem, a reakcji rolników na szacunek też nie."
     zyskuje: "Może zyskać utrzymanie obecnych świadczeń i dotacji, jeśli spór skupi się na tym, co i jak się liczy."
+ktoZyskuje:
+  pytanie: "Kto oszacował, że przywileje emerytalne kosztują w 2027 roku ok. 70 mld zł, czyli 2,8 tys. zł na podatnika PIT?"
+  opcje:
+    - "Ministerstwo Finansów w uzasadnieniu budżetu"
+    - "„Rzeczpospolita”"
+    - "GUS"
+    - "Sejm w druku nr 3150"
+  poprawna: 2
+  wyjasnienie: "Oszacowała to „Rzeczpospolita” 8 grudnia 2026 roku, sumując pięć pozycji, między innymi dotację do KRUS. Górnicze 3 mld zł to założenie gazety. Interia i money.pl tylko streściły ten tekst."
+  fragment: "co-sie-stalo"
 zrodla:
   - tytul: "Każdy podatnik w 2027 roku zapłaci prawie 3 tys. zł za przywileje emerytalne niektórych"
     wydawca: "Rzeczpospolita"

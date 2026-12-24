@@ -37,6 +37,16 @@ interesy:
     gracze: ["Jakub Kumoch", "Paweł Soloch"]
     mowi: "Kumoch napisał, że wobec wydarzeń w kraju nie może dłużej pełnić funkcji. Zaprzecza, że porzucił placówkę, i podkreśla, że rozstał się z MSZ za wypowiedzeniem."
     zyskuje: "Może zyskać opinię ludzi, którzy za swój protest zapłacili stanowiskiem, przynajmniej wśród tych, którzy ten protest popierają."
+ktoZyskuje:
+  pytanie: "Kto w sporze o ambasadorów mówi o 46 wnioskach czekających na podpis prezydenta?"
+  opcje:
+    - "Marcin Przydacz z Kancelarii Prezydenta"
+    - "Adam Szłapka, rzecznik rządu"
+    - "Radosław Sikorski, szef MSZ"
+    - "Jakub Kumoch, były ambasador w Pekinie"
+  poprawna: 3
+  wyjasnienie: "8 grudnia 2026 roku Radosław Sikorski napisał na X, że na podpis prezydenta czeka 46 zgodnie z prawem złożonych wniosków o mianowanie. Marcin Przydacz z Kancelarii Prezydenta odpowiedział, że to MSZ nie pozwala pracować 36 ambasadorom. Każda ze stron liczy więc co innego."
+  fragment: "co-sie-stalo"
 zrodla:
   - tytul: "Sikorski dziękuje „za odwołanie dezerterów”. Przydacz: apeluję o opamiętanie"
     wydawca: "TVN24"

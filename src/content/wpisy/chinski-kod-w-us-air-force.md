@@ -37,6 +37,16 @@ interesy:
     gracze: ["Media"]
     mowi: "W nagłówkach jest chiński kod. RMF24 napisał, że to on był powodem blokady, choć Reuters w dłuższej depeszy zaznacza, że tego nie potwierdził."
     zyskuje: "Mogą zyskać więcej czytelników, bo Chiny w amerykańskim wojsku przyciągają mocniej niż niezałatane oprogramowanie."
+ktoZyskuje:
+  pytanie: "Kto 27 listopada 2026 roku napisał, że 22 paczki w wojskowym magazynie Iron Bank korzystają z chińskiego kodu?"
+  opcje:
+    - "Reuters"
+    - "Pentagon"
+    - "Alibaba"
+    - "American Intelligence"
+  poprawna: 4
+  wyjasnienie: "Napisała to firma American Intelligence, która wskazała kod Alibaby, Tencenta, Huawei i Baidu. Reuters podał 10 grudnia, że Siły Powietrzne ograniczyły dostęp do Platform One, ale nie zdołał potwierdzić, że to z powodu tego kodu. Żadne ze źródeł nie twierdzi, że ktoś wszczepił tam złośliwy kod."
+  fragment: "co-sie-stalo"
 zrodla:
   - tytul: "EXCLUSIVE-US Air Force restricts software delivery platform after discovering Chinese code, sources say"
     wydawca: "Devdiscourse (Reuters)"

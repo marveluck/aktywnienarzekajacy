@@ -2,6 +2,7 @@
 // Wspólny szkielet każdej podstrony: winieta z zakładkami, treść, stopka.
 import Glowa from '../components/Glowa.astro';
 import Naglowek from '../components/Naglowek.astro';
+import Wynik from '../components/Wynik.astro';
 import Stopka from '../components/Stopka.astro';
 
 interface Props {
@@ -34,5 +35,6 @@ const { tytul, opis, obraz, obrazOpis, obrazWymiary, typ, aktywna, duzyNaglowek 
 			<slot />
 		</main>
 		<Stopka />
+		<Wynik />
 	</body>
 </html>

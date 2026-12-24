@@ -15,6 +15,13 @@ const { wpis } = Astro.props;
 		Komentarze <span class="komentarze__licznik" data-licznik></span>
 	</h2>
 
+	<p class="komentarze__sortuj" data-sortuj hidden>
+		<label for="k-sort">Sortuj</label>
+		<select id="k-sort" data-sort>
+			<option value="najnowsze">Najnowsze</option>
+			<option value="najlepsze">Najlepsze</option>
+		</select>
+	</p>
 	<p class="komentarze__stan" data-stan role="status">Wczytuję komentarze…</p>
 	<ol class="komentarze__lista" data-lista hidden></ol>
 	<noscript><p class="komentarze__stan">Komentarze widać i można dodać po włączeniu JavaScriptu.</p></noscript>
@@ -49,6 +56,8 @@ const { wpis } = Astro.props;
 </section>
 
 <script>
+	import { glosuj, mojGlos, pobierzLiczniki, type Glos, type Licznik } from '../lib/reakcje';
+
 	interface Komentarz {
 		id: number;
 		podpis: string;
@@ -69,8 +78,12 @@ const { wpis } = Astro.props;
 		const wynik = formularz.querySelector<HTMLElement>('[data-wynik]')!;
 		const przycisk = formularz.querySelector<HTMLButtonElement>('button')!;
 		const skrot = document.querySelector<HTMLElement>('[data-komentarze-skrot]');
+		const sortuj = sekcja.querySelector<HTMLElement>('[data-sortuj]')!;
+		const wybor = sekcja.querySelector<HTMLSelectElement>('[data-sort]')!;
 		const otwarto = Date.now();
 		formularz.hidden = false;
+		let komentarze: Komentarz[] = [];
+		let liczniki: Record<string, Licznik> = {};
 
 		const data = new Intl.DateTimeFormat('pl-PL', {
 			day: 'numeric',
@@ -113,16 +126,78 @@ const { wpis } = Astro.props;
 				odp.append(akapit('komentarz__kto', 'Odpowiada autor'), akapit('komentarz__tresc', k.odpowiedz));
 				li.append(odp);
 			}
+			li.append(oceny(k.id));
 			return li;
 		};
+
+		// Plusy i minusy. Wynik to plusy minus minusy. Jeden głos na komentarz, można go zmienić albo cofnąć.
+		const punkty = (id: number) => {
+			const l = liczniki[`k:${id}`];
+			return l ? l[0] - l[1] : 0;
+		};
+		const napisWyniku = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
+		const oceny = (id: number) => {
+			const cel = `k:${id}`;
+			const pasek = document.createElement('div');
+			pasek.className = 'komentarz__oceny';
+			const przycisk = (glos: Glos, znak: string, opis: string) => {
+				const b = document.createElement('button');
+				b.type = 'button';
+				b.className = `ocena ocena--${glos === 1 ? 'plus' : 'minus'}`;
+				b.textContent = znak;
+				b.setAttribute('aria-label', opis);
+				return b;
+			};
+			const plus = przycisk(1, '+', 'Plus dla komentarza');
+			const minus = przycisk(-1, '−', 'Minus dla komentarza');
+			const wynikEl = document.createElement('span');
+			wynikEl.className = 'ocena__wynik';
+			const blad = document.createElement('span');
+			blad.className = 'ocena__blad';
+			blad.setAttribute('role', 'status');
+			const odswiez = () => {
+				const g = mojGlos(cel);
+				plus.setAttribute('aria-pressed', String(g === 1));
+				minus.setAttribute('aria-pressed', String(g === -1));
+				wynikEl.textContent = napisWyniku(punkty(id));
+				wynikEl.setAttribute('aria-label', `Wynik komentarza: ${napisWyniku(punkty(id))}`);
+			};
+			const kliknij = async (glos: Glos) => {
+				plus.disabled = minus.disabled = true;
+				blad.textContent = '';
+				const w = await glosuj(cel, glos);
+				if (w.ok) liczniki[cel] = w.licznik;
+				else blad.textContent = w.blad;
+				odswiez();
+				plus.disabled = minus.disabled = false;
+			};
+			plus.addEventListener('click', () => kliknij(1));
+			minus.addEventListener('click', () => kliknij(-1));
+			odswiez();
+			pasek.append(plus, wynikEl, minus, blad);
+			return pasek;
+		};
+
+		// „Najnowsze” (domyślnie) albo „Najlepsze”. Przy remisie wygrywa nowszy komentarz.
+		const rysuj = () => {
+			const kopia = [...komentarze];
+			const dataKolejnosc = (a: Komentarz, b: Komentarz) => b.utworzono.localeCompare(a.utworzono);
+			kopia.sort(
+				wybor.value === 'najlepsze' ? (a, b) => punkty(b.id) - punkty(a.id) || dataKolejnosc(a, b) : dataKolejnosc,
+			);
+			lista.replaceChildren(...kopia.map(element));
+		};
+		wybor.addEventListener('change', rysuj);
 
 		const wczytaj = async () => {
 			try {
 				const r = await fetch(`/api/komentarze?wpis=${encodeURIComponent(wpis)}`, { credentials: 'omit' });
 				const d = await r.json();
 				if (!d.ok) throw new Error(d.blad);
-				const komentarze: Komentarz[] = d.komentarze;
-				lista.replaceChildren(...komentarze.map(element));
+				komentarze = d.komentarze;
+				liczniki = (await pobierzLiczniki(komentarze.map((k) => `k:${k.id}`).slice(0, 100))) ?? {};
+				rysuj();
+				sortuj.hidden = komentarze.length < 2;
 				lista.hidden = komentarze.length === 0;
 				stan.textContent = komentarze.length === 0 ? 'Nikt jeszcze nie skomentował tego wpisu.' : '';
 				stan.hidden = komentarze.length > 0;
@@ -235,6 +310,72 @@ const { wpis } = Astro.props;
 		margin: 0.85rem 0 0 1rem;
 		padding-left: 0.9rem;
 		border-left: 3px solid var(--akcent-tlo);
+	}
+	.komentarze__sortuj {
+		display: flex;
+		align-items: baseline;
+		gap: 0.5rem;
+		margin: 0.5rem 0 0;
+		font-family: var(--font-sans);
+		font-size: 0.82rem;
+		color: var(--tusz-cichy);
+	}
+	.komentarze__sortuj[hidden] {
+		display: none;
+	}
+	.komentarze__sortuj select {
+		padding: 0.25rem 0.5rem;
+		border: 1px solid var(--kreska-mocna);
+		border-radius: 0;
+		background: var(--tlo);
+		color: var(--tusz);
+		font: inherit;
+	}
+	.komentarze :global(.komentarz__oceny) {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		margin-top: 0.6rem;
+		font-family: var(--font-sans);
+		font-size: 0.85rem;
+	}
+	.komentarze :global(.ocena) {
+		min-width: 2.2rem;
+		min-height: 2.2rem;
+		padding: 0;
+		border: 1.5px solid var(--kreska-mocna);
+		background: transparent;
+		color: var(--tusz);
+		font: inherit;
+		font-size: 1.15rem;
+		font-weight: 800;
+		line-height: 1;
+		cursor: pointer;
+	}
+	.komentarze :global(.ocena:hover:not(:disabled)) {
+		background: var(--tlo-wnek);
+	}
+	.komentarze :global(.ocena[aria-pressed='true']) {
+		background: var(--zakreslacz);
+		color: var(--na-zakreslaczu);
+	}
+	.komentarze :global(.ocena:focus-visible) {
+		outline: 2px solid var(--akcent-tlo);
+		outline-offset: 2px;
+	}
+	.komentarze :global(.ocena:disabled) {
+		opacity: 0.5;
+		cursor: wait;
+	}
+	.komentarze :global(.ocena__wynik) {
+		min-width: 2rem;
+		text-align: center;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+	}
+	.komentarze :global(.ocena__blad) {
+		color: var(--akcent);
+		font-size: 0.78rem;
 	}
 	.komentarze :global(.komentarz__kto) {
 		margin: 0 0 0.25rem;

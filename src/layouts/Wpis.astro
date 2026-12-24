@@ -3,7 +3,9 @@
 import type { MarkdownHeading } from 'astro';
 import Data from '../components/Data.astro';
 import Etykieta from '../components/Etykieta.astro';
+import GlosOpinii from '../components/GlosOpinii.astro';
 import KartaWpisu from '../components/KartaWpisu.astro';
+import KtoZyskuje from '../components/KtoZyskuje.astro';
 import Komentarze from '../components/Komentarze.astro';
 import MapaInteresow from '../components/MapaInteresow.astro';
 import Reklama from '../components/Reklama.astro';
@@ -25,6 +27,7 @@ interface Props {
 const { wpis, naglowki, powiazane } = Astro.props;
 const { tytul, zajawka, data, aktualizacja, kategoria, szkic, okladka, okladka_opis, interesy, moj_interes, zrodla } =
 	wpis.data;
+const { ktoZyskuje } = wpis.data;
 const { tytul_seo, opis_seo, w_skrocie, okladka_autor, okladka_licencja, okladka_zrodlo, aktualizacja_opis } = wpis.data;
 const obraz = obrazWpisu(wpis);
 const licencja = adresLicencji(okladka_licencja);
@@ -35,6 +38,10 @@ const pionowa = wymiary ? wymiary[1] > wymiary[0] : false;
 // Przy udostępnianiu (X, Facebook, LinkedIn) poziomy kadr tego samego zdjęcia, bo pionowe X pokazuje jako pustą ikonę.
 const kadr = adresKadru(wpis);
 const wymiaryKadru = wymiary ? kadrUdostepniania(wymiary[0]) : undefined;
+// Głos „Zgadzam się / Nie zgadzam się” stoi pod opinią, czyli pod ostatnim rozdziałem o własnym tytule.
+const ROZDZIALY_STALE = ['co-sie-stalo', 'co-mowi-kazda-strona', 'gdzie-lezy-srodek'];
+const ostatni = naglowki.at(-1);
+const maOpinie = !!ostatni && !ROZDZIALY_STALE.includes(naAdres(ostatni.text));
 const maSrodek = naglowki.some((h) => naAdres(h.text) === 'gdzie-lezy-srodek');
 const dane = daneWpisu(wpis, adresWpisu(wpis));
 ---
@@ -138,6 +145,14 @@ const dane = daneWpisu(wpis, adresWpisu(wpis));
 		}
 
 		{
+			ktoZyskuje && (
+				<div class="szeroki wpis__gra">
+					<KtoZyskuje wpis={wpis.id} {...ktoZyskuje} />
+				</div>
+			)
+		}
+
+		{
 			w_skrocie.length > 0 && (
 				<aside class="szeroki wpis__skrot-ramka" aria-labelledby="w-skrocie">
 					<div class="wpis__skrot">
@@ -167,6 +182,7 @@ const dane = daneWpisu(wpis, adresWpisu(wpis));
 				<div class="tresc tresc--inicjal tresc--wpis">
 					<slot />
 				</div>
+				{!szkic && maOpinie && <GlosOpinii wpis={wpis.id} />}
 				<div class="wpis__reklama-w-tekscie" data-reklama-w-tekscie>
 					<Reklama miejsce="w-tekscie" />
 				</div>

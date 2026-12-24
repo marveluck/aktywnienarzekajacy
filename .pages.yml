@@ -107,6 +107,30 @@ content:
         label: Mój interes w tej sprawie
         type: string
         description: "Jednym zdaniem albo „brak”."
+      - name: ktoZyskuje
+        label: Pytanie do gry „Kto zyskuje?”
+        type: object
+        description: "Opcjonalne. Sprawdzalny fakt o interesach graczy, który wynika z treści wpisu i jego źródeł. Nie ocena, kto jest winny. Widżet stoi nad „W skrócie”."
+        fields:
+          - name: pytanie
+            label: Pytanie
+            type: string
+          - name: opcje
+            label: Opcje (3 albo 4)
+            type: string
+            list: true
+          - name: poprawna
+            label: Numer poprawnej opcji (od 1)
+            type: number
+          - name: wyjasnienie
+            label: Wyjaśnienie po odpowiedzi
+            type: text
+          - name: fragment
+            label: Fragment, do którego prowadzi link
+            type: select
+            default: co-sie-stalo
+            options:
+              values: [co-sie-stalo, co-mowi-kazda-strona, mapa, zrodla]
       - name: zrodla
         label: Źródła
         type: object

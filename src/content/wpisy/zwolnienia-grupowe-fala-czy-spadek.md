@@ -37,6 +37,16 @@ interesy:
     gracze: ["Samorząd Mławy"]
     mowi: "Starosta mówi o sytuacji bez precedensu, a rada powiatu prosi rząd o program dla zwalnianych, pieniądze z Funduszu Pracy i inwestorów."
     zyskuje: "Może zyskać pieniądze i uwagę rządu dla powiatu, jeśli władze w Warszawie uznają jego sytuację za wyjątkową."
+ktoZyskuje:
+  pytanie: "Kto powiedział w RMF FM, że liczba zwolnień grupowych w całym kraju spada rok do roku?"
+  opcje:
+    - "Sebastian Gajewski, wiceminister rodziny i pracy"
+    - "Mateusz Morawiecki z Rozwoju Plus"
+    - "Przemysław Czarnek z PiS"
+    - "Mariusz Zielonka z Konfederacji Lewiatan"
+  poprawna: 1
+  wyjasnienie: "10 grudnia 2026 roku wiceminister Sebastian Gajewski powiedział, że niepokoją go zwolnienia u konkretnych pracodawców w konkretnych powiatach, ale w całym kraju ich liczba spada rok do roku. Morawiecki mówił z kolei, że takich sytuacji jak w Mławie są w Polsce setki."
+  fragment: "co-sie-stalo"
 zrodla:
   - tytul: "Gajewski: Każde zwolnienia grupowe niepokoją mnie i ministerstwo"
     wydawca: "RMF24"

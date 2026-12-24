@@ -3,7 +3,7 @@ tytul: "Polityka prywatności"
 opis: "Jakie dane przetwarza aktywnienarzekajacy.pl, po co, kto je przetwarza i jakie masz prawa."
 ---
 
-Ostatnia aktualizacja: 8 grudnia 2026 roku.
+Ostatnia aktualizacja: 24 grudnia 2026 roku.
 
 ## Kto odpowiada za Twoje dane
 
@@ -20,6 +20,10 @@ Cloudflare przetwarza te dane w naszym imieniu i przechowuje je przez okres opis
 ## Pamięć przeglądarki i ciasteczka
 
 Nasz własny kod strony nie zapisuje ciasteczek i nie używa narzędzi analitycznych. Jeśli wybierzesz motyw (papier, biały albo ciemny), Twoja przeglądarka zapamięta ten wybór w swojej pamięci (localStorage, pod nazwą „motyw”). Ta informacja zostaje na Twoim urządzeniu i nie jest nam wysyłana. Usuniesz ją, czyszcząc dane strony w ustawieniach przeglądarki.
+
+Gdy odpowiesz na pytanie z gry „Kto zyskuje?” pod wpisem, Twoja przeglądarka zapamięta w localStorage (pod nazwą „kto-zyskuje”) Twoje odpowiedzi, wynik, serię dni i odznaki, a nasza baza doliczy anonimowy głos do licznika danej odpowiedzi razem ze skrótem adresu IP z tajnym kluczem, który służy tylko do limitu i znika po dobie. Wynik możesz skasować przyciskiem „Wyczyść wynik” przy liczniku albo czyszcząc dane strony.
+
+Gdy zagłosujesz plusem albo minusem przy komentarzu albo „Zgadzam się” lub „Nie zgadzam się” pod opinią, przeglądarka zapamięta Twój głos w localStorage (pod nazwą „reakcje”), a nasza baza doliczy anonimowy głos do licznika razem ze skrótem adresu IP z tajnym kluczem, który służy tylko do limitu i znika po dobie. Głos możesz zmienić albo cofnąć, a pamięć wyczyścisz w ustawieniach przeglądarki.
 
 Czcionki, zdjęcia i pozostałe pliki strony ładują się z naszej domeny. Linki do źródeł prowadzą do innych stron, które mają własne zasady prywatności.
 

@@ -38,6 +38,16 @@ interesy:
     gracze: ["Dmitrij Pieskow", "Rosja"]
     mowi: "Taki krok byłby bardzo konfrontacyjny i zmusiłby Rosję do symetrycznych decyzji."
     zyskuje: "Może zyskać, jeśli sama groźba wystarczy, żeby sojusznicy odłożyli pomysł."
+ktoZyskuje:
+  pytanie: "Kto 2 grudnia 2026 roku w Brukseli powiedział, że nie wie, dlaczego zestrzeliwanie rakiet nad Ukrainą miałoby być kontrowersyjne?"
+  opcje:
+    - "Mark Rutte, sekretarz generalny NATO"
+    - "Dmitrij Pieskow, rzecznik Kremla"
+    - "Marco Rubio, sekretarz stanu USA"
+    - "Radosław Sikorski, szef MSZ"
+  poprawna: 3
+  wyjasnienie: "Powiedział to Marco Rubio na spotkaniu ministrów spraw zagranicznych NATO. Dzień wcześniej Mark Rutte stwierdził, że nie ma konsensusu, a 3 grudnia Dmitrij Pieskow ostrzegł, że byłby to bardzo konfrontacyjny krok."
+  fragment: "co-sie-stalo"
 zrodla:
   - tytul: "Szef NATO: Rosja zna czerwone linie. Sikorski: nie czekać na ataki, neutralizować zagrożenia"
     wydawca: "Rzeczpospolita (PAP)"

@@ -34,6 +34,15 @@ interesy:
     zyskuje: "Może zyskać mocniejsze argumenty za zmianą zasad rynku mocy, w tym zasad dotyczących rezerw paliwa i kar (prezes PSE uważa obecną karę za zbyt niską), oraz za budową nowych mocy sterowalnych."
   - kto: "Odbiorcy przemysłowi i domowi"
     zyskuje: "Może zyskać niższe rachunki, jeśli szczyty cen zostaną ścięte. Klienci ze stałą taryfą na razie nie odczuli rekordu, choć według weekend.at wysokie ceny mogą z opóźnieniem trafić do taryf."
+ktoZyskuje:
+  pytanie: "Kto 3 grudnia 2026 roku przywołał w Polsce rynek mocy na rekordowe 13 godzin?"
+  opcje:
+    - "Bundesnetzagentur"
+    - "URE"
+    - "Polskie Sieci Elektroenergetyczne (PSE)"
+  poprawna: 3
+  wyjasnienie: "Zrobiły to PSE, po raz pierwszy z udziałem magazynów bateryjnych, ok. 540 MW. Wcześniejsze przywołania trwały najwyżej 5 godzin. Odbiorcy nie musieli ograniczać poboru."
+  fragment: "co-sie-stalo"
 zrodla:
   - tytul: "Cena rynku dnia następnego w strefie DE-LU, 2-4 grudnia 2026 roku (dane)"
     wydawca: "Energy-Charts (dane Bundesnetzagentur i SMARD, CC BY 4.0)"

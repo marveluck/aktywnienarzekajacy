@@ -1,0 +1,194 @@
+---
+// Mały licznik „Twój wynik” z gry „Kto zyskuje?”. Pokazuje się dopiero po pierwszej odpowiedzi, w rogu ekranu.
+// Wynik, serię i odznaki trzyma przeglądarka czytelnika (localStorage, src/lib/gra.ts), bez kont.
+---
+
+<div class="wynik" data-wynik-pigulka hidden>
+	<button type="button" class="wynik__przycisk" aria-expanded="false" aria-controls="wynik-panel" data-wynik-przycisk>
+		<span class="wynik__etykieta">Twój wynik</span>
+		<strong data-wynik-liczby>0 z 0</strong>
+	</button>
+	<div class="wynik__panel" id="wynik-panel" hidden>
+		<p class="wynik__tytul">Kto zyskuje?</p>
+		<p class="wynik__wiersz" data-wynik-opis></p>
+		<ul class="wynik__odznaki" data-wynik-odznaki></ul>
+		<p class="wynik__akcje">
+			<button type="button" class="wynik__udostepnij" data-wynik-udostepnij>Udostępnij wynik</button>
+			<button type="button" class="wynik__czysc" data-wynik-czysc>Wyczyść wynik</button>
+		</p>
+		<p class="wynik__uwaga">Wynik jest zapisany tylko w Twojej przeglądarce. <a href="/polityka-prywatnosci/#rozdzial-pamiec-przegladarki-i-ciasteczka">Więcej</a></p>
+	</div>
+</div>
+
+<script>
+	import { adresUdostepnienia, naZmiane, ODZNAKI, seriaTeraz, wczytaj, wyczysc } from '../lib/gra';
+
+	const pigulka = document.querySelector<HTMLElement>('[data-wynik-pigulka]');
+	if (pigulka) {
+		const przycisk = pigulka.querySelector<HTMLButtonElement>('[data-wynik-przycisk]')!;
+		const panel = pigulka.querySelector<HTMLElement>('.wynik__panel')!;
+		const liczby = pigulka.querySelector<HTMLElement>('[data-wynik-liczby]')!;
+		const opis = pigulka.querySelector<HTMLElement>('[data-wynik-opis]')!;
+		const odznaki = pigulka.querySelector<HTMLElement>('[data-wynik-odznaki]')!;
+
+		const odswiez = () => {
+			const s = wczytaj();
+			pigulka.hidden = s.zagrane === 0;
+			if (s.zagrane === 0) {
+				panel.hidden = true;
+				przycisk.setAttribute('aria-expanded', 'false');
+				return;
+			}
+			liczby.textContent = `${s.trafione} z ${s.zagrane}`;
+			const seria = seriaTeraz(s);
+			opis.textContent = `Trafione ${s.trafione} z ${s.zagrane} pytań. Seria dni z rzędu: ${seria}, najdłuższa: ${s.najlepszaSeria}.`;
+			odznaki.replaceChildren(
+				...ODZNAKI.map((o) => {
+					const li = document.createElement('li');
+					const zdobyta = s.odznaki.includes(o.klucz);
+					li.className = zdobyta ? 'wynik__odznaka wynik__odznaka--ma' : 'wynik__odznaka';
+					li.textContent = zdobyta ? `${o.nazwa} (${o.opis})` : `${o.nazwa}: ${o.opis}`;
+					return li;
+				}),
+			);
+		};
+
+		const przelacz = (otwarty: boolean) => {
+			panel.hidden = !otwarty;
+			przycisk.setAttribute('aria-expanded', String(otwarty));
+		};
+		przycisk.addEventListener('click', () => przelacz(panel.hidden));
+		document.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape' && !panel.hidden) {
+				przelacz(false);
+				przycisk.focus();
+			}
+		});
+		document.addEventListener('click', (e) => {
+			if (!panel.hidden && e.target instanceof Node && !pigulka.contains(e.target)) przelacz(false);
+		});
+		pigulka.querySelector('[data-wynik-udostepnij]')!.addEventListener('click', () => {
+			window.open(adresUdostepnienia(wczytaj()), '_blank', 'noopener,noreferrer');
+		});
+		pigulka.querySelector('[data-wynik-czysc]')!.addEventListener('click', () => {
+			if (confirm('Wyczyścić wynik, serię i odznaki zapisane w tej przeglądarce? Tego nie da się cofnąć.')) wyczysc();
+		});
+
+		naZmiane(odswiez);
+		odswiez();
+	}
+</script>
+
+<style>
+	.wynik {
+		position: fixed;
+		left: 0.9rem;
+		bottom: 0.9rem;
+		z-index: 20;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 0.78rem;
+	}
+	.wynik[hidden] {
+		display: none;
+	}
+	.wynik__przycisk {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.45rem;
+		padding: 0.35rem 0.7rem;
+		border: 1.5px solid var(--kreska-mocna);
+		background: var(--tlo);
+		color: var(--tusz);
+		font: inherit;
+		cursor: pointer;
+		box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+	}
+	.wynik__przycisk:hover {
+		background: var(--zakreslacz);
+		color: var(--na-zakreslaczu);
+	}
+	.wynik__przycisk:focus-visible,
+	.wynik__panel button:focus-visible {
+		outline: 3px solid var(--akcent);
+		outline-offset: 2px;
+	}
+	.wynik__etykieta {
+		color: var(--tusz-cichy);
+	}
+	.wynik__przycisk:hover .wynik__etykieta {
+		color: inherit;
+	}
+	.wynik__panel {
+		position: absolute;
+		left: 0;
+		bottom: calc(100% + 0.5rem);
+		width: min(20rem, calc(100vw - 1.8rem));
+		padding: 0.9rem 1rem;
+		border: 2px solid var(--kreska-mocna);
+		background: var(--tlo);
+		color: var(--tusz);
+		box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+		line-height: 1.45;
+	}
+	.wynik__panel[hidden] {
+		display: none;
+	}
+	.wynik__panel p {
+		margin: 0 0 0.5rem;
+	}
+	.wynik__tytul {
+		font-size: 0.7rem;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--tusz-cichy);
+	}
+	.wynik__odznaki {
+		margin: 0 0 0.7rem;
+		padding: 0;
+		list-style: none;
+	}
+	.wynik__odznaka {
+		padding: 0.15rem 0;
+		color: var(--tusz-cichy);
+	}
+	.wynik__odznaka--ma {
+		color: var(--tusz);
+		font-weight: 700;
+	}
+	.wynik__odznaka--ma::before {
+		content: '★ ';
+		color: var(--akcent);
+	}
+	.wynik__akcje {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.wynik__panel button {
+		padding: 0.3rem 0.65rem;
+		border: 1.5px solid var(--kreska-mocna);
+		background: transparent;
+		color: var(--tusz);
+		font: inherit;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.wynik__udostepnij:hover {
+		background: var(--zakreslacz);
+		color: var(--na-zakreslaczu);
+	}
+	.wynik__czysc {
+		border-color: var(--kreska) !important;
+		font-weight: 500 !important;
+		color: var(--tusz-cichy) !important;
+	}
+	.wynik__uwaga {
+		margin: 0 !important;
+		font-size: 0.72rem;
+		color: var(--tusz-cichy);
+	}
+	.wynik__uwaga a {
+		color: inherit;
+	}
+</style>

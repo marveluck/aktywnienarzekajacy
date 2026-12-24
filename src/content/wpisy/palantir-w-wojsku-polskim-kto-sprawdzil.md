@@ -38,6 +38,16 @@ interesy:
     gracze: ["Bartłomiej Pejo"]
     mowi: "Chce więcej informacji o współpracy MON z Palantirem: zapowiada interpelację i specjalne posiedzenie komisji."
     zyskuje: "Może zyskać widoczność jako poseł opozycji, który rozlicza rząd z dużej umowy."
+ktoZyskuje:
+  pytanie: "Która instytucja poinformowała TVN24, że od grudnia 2023 roku nie sporządziła ani nie otrzymała oceny bezpieczeństwa Palantira i Mavena?"
+  opcje:
+    - "MON"
+    - "Ministerstwo Cyfryzacji"
+    - "Panoptykon"
+    - "Agencja Bezpieczeństwa Wewnętrznego (ABW)"
+  poprawna: 4
+  wyjasnienie: "Poinformowała o tym ABW, o czym przypomnieli eksperci Panoptykonu w tekście OKO.press z 6 listopada 2026 roku. Umowę z Palantirem MON podpisało 27 listopada. Według MON kluczowe serwery, informacje i klucze zostają w polskich rękach."
+  fragment: "co-sie-stalo"
 zrodla:
   - tytul: "Umowa MON z Palantirem podpisana. Władysław Kosiniak-Kamysz: serwery są i będą u nas"
     wydawca: "TVN24"

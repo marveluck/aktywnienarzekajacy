@@ -37,6 +37,16 @@ interesy:
     gracze: ["Panoptykon", "Rzecznik Praw Obywatelskich"]
     mowi: "Chcą ograniczenia i kontroli spyware. RPO: „wykorzystywanie tego typu oprogramowania nie powinno mieć miejsca”. Panoptykon według OKO.press chce jego legalizacji z ostrymi limitami."
     zyskuje: "Może zyskać wpływ na kształt ustaw o kontroli operacyjnej. Ich żądania nie zależą od tego, kto rządzi."
+ktoZyskuje:
+  pytanie: "Przeciwko komu 21 października 2025 roku trafił do sądu akt oskarżenia dotyczący 25 mln zł z Funduszu Sprawiedliwości, przekazanych CBA na zakup Pegasusa?"
+  opcje:
+    - "Zbigniew Ziobro"
+    - "Michał Woś"
+    - "Bogdan Święczkowski"
+    - "Roman Giertych"
+  poprawna: 2
+  wyjasnienie: "Akt oskarżenia trafił do Sądu Okręgowego w Warszawie i dotyczy posła PiS Michała Wosia. Oskarżenie jest nieprawomocne. Zbigniew Ziobro nie ma zarzutów w sprawie Pegasusa, choć Prokurator Generalny wniósł 27 listopada o uchylenie jego immunitetu w sprawie nadzoru nad materiałami z Pegasusa."
+  fragment: "co-sie-stalo"
 zrodla:
   - tytul: "Informacja o śledztwie w sprawie Pegasusa"
     wydawca: "Prokuratura Krajowa"

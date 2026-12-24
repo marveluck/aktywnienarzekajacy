@@ -37,6 +37,15 @@ interesy:
     gracze: ["Kryptografowie"]
     mowi: "Różnią się w ocenie terminów. Jedni uważają sprawę za pilną, inni za ważną, ale nie za stan wyjątkowy."
     zyskuje: "Może zyskać większą uwagę i znaczenie ich dziedzina, bo ktoś musi sprawdzać nowe metody i nowe twierdzenia."
+ktoZyskuje:
+  pytanie: "Kto wezwał operatorów najbardziej wrażliwych sieci, żeby natychmiast przyspieszyli przejście na nowe szyfrowanie?"
+  opcje:
+    - "Brytyjskie NCSC"
+    - "Amerykańska NSA"
+    - "Cloudflare"
+  poprawna: 2
+  wyjasnienie: "Według The Record zrobiła to NSA. We wspólnym oświadczeniu amerykańskie urzędy uznały jednocześnie, że ujawnione odkrycia nie są natychmiastowym i powszechnym zagrożeniem."
+  fragment: "co-sie-stalo"
 zrodla:
   - tytul: "Quantum Computing Explained"
     wydawca: "NIST"

@@ -36,6 +36,16 @@ interesy:
     zyskuje: "Ich dziedzina zyskuje uwagę i znaczenie, a ich ocena decyduje o tym, jak poważnie świat potraktuje wynik."
   - kto: "Firmy i urzędy, które muszą wymienić szyfrowanie"
     zyskuje: "Mogą zyskać ochronę przed przyszłym komputerem kwantowym, ale płacą za wymianę i nie dostały w oświadczeniu ani terminów, ani wskazówki, którą wersję wybrać."
+ktoZyskuje:
+  pytanie: "Kto napisał, że wynik o słabości nowego szyfrowania obniża jego zaufanie do tej matematyki na dłuższą metę?"
+  opcje:
+    - "Anthropic"
+    - "CIRG, grupa niezależnych kryptografów"
+    - "Brytyjskie NCSC"
+    - "Amerykańska NSA"
+  poprawna: 1
+  wyjasnienie: "Napisał to sam Anthropic, nazywając swoje wyniki ograniczonym sygnałem, że w przyszłości mogą się w tej matematyce znaleźć słabości (Fortune). Jednocześnie firma popiera jak najszybsze przejście na nowe standardy. Atak, który opisała, jest na razie tylko teoretyczny."
+  fragment: "co-sie-stalo"
 zrodla:
   - tytul: "Joint statement on transition to post-quantum cryptography (2 grudnia 2026)"
     wydawca: "Anthropic"

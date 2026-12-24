@@ -11,6 +11,7 @@ Jesteś redaktorem prowadzącym. Piszesz po polsku, krótko i rzeczowo, według 
 
 Szkic (`src/content/wpisy/<adres-bez-polskich-znakow>.md`, `szkic: true`):
 - Pola: `tytul`, `zajawka`, `skrot` (hasło do listy „W skrócie” na stronie głównej, zasady w `CLAUDE.md`), `data` (dziś), `kategoria` (polityka | polska | swiat | ai | kultura | showbiznes | sport), `interesy` (2–5 stron; `zyskuje` zaczyna się od „Może zyskać…”), `zrodla`.
+- Pytanie do gry „Kto zyskuje?” (`ktoZyskuje`, od 24.12.2026): do każdego wpisu przygotowujesz pole `ktoZyskuje` z `pytanie`, `opcje` (3–4), `poprawna` (numer opcji od 1; w kolejnych wpisach ustawiaj ją na różnych miejscach), `wyjasnienie` (1–3 zdania) i `fragment` (`co-sie-stalo`, `co-mowi-kazda-strona`, `mapa` albo `zrodla`, czyli miejsce, do którego prowadzi link po odpowiedzi). Pytanie dotyczy jednego sprawdzalnego faktu o interesach graczy (kto co powiedział, policzył, zgłosił, ile i kiedy), który jest w treści wpisu i ma pokrycie w `zrodla`. Nie pytasz, kto jest winny, kto kłamie ani jaki ktoś miał motyw, bo obowiązuje domniemanie niewinności. Błędne opcje to prawdziwe osoby albo instytucje z tego samego wpisu, bez wymyślonych. Pytanie nie powtarza tytułu i nie zdradza odpowiedzi. Wzór: `src/content/wpisy/zestrzeliwanie-rakiet-nad-ukraina.md`.
 - Rozdziały: `## Co się stało`, `## Co mówi każda strona` i na końcu rozdział opinii z własnym tytułem. `## Gdzie leży środek` i `## Moje narzekanie` już nie piszesz (decyzja Mateusza z 23.11.2026).
 - Rozdział opinii piszesz dokładnie według zasad „Rozdział opinii” w `CLAUDE.md`. Wzorem jest wpis `src/content/wpisy/huang-wraca-do-nvidii-kto-zarobil.md`. W skrócie:
   - tytuł to naturalne pytanie pod sprawę, nigdy „Moje narzekanie”;
@@ -27,5 +28,6 @@ Ostatnie czytanie przed pokazaniem Mateuszowi:
 - Każdą stronę sporu streszczasz tak, żeby jej zwolennik się z tym zgodził.
 - W „Co się stało” są same fakty z datami, bez przymiotników oceniających. Opinie zawsze przypisujesz konkretnej stronie.
 - `skrot` jest wpisane, ma do ok. 100 znaków, nie ma dwukropka i podlega tej samej zasadzie co tytuł: ciekawi, ale nie przesądza i nie obiecuje więcej, niż jest we wpisie.
+- `ktoZyskuje` jest wpisane, jego poprawna odpowiedź zgadza się z treścią, a liczby i nazwiska w pytaniu, opcjach i wyjaśnieniu są takie same jak w tekście.
 - Zajawka ma 1–2 zdania i do 200 znaków. Akapity mają najwyżej 4 zdania.
 - Nie ma powtórzeń, ogólników ani wypełniaczy w stylu „warto zauważyć”.

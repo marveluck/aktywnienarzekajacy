@@ -46,6 +46,21 @@ const wpisy = defineCollection({
 			}),
 		),
 		moj_interes: z.preprocess(pusteNaBrak, z.string().optional()),
+		// Pytanie do gry „Kto zyskuje?” (opcjonalne): sprawdzalny fakt o interesach graczy, który wynika z treści wpisu.
+		// `poprawna` to numer opcji od 1. `fragment` mówi, do którego miejsca wpisu prowadzi link po odpowiedzi.
+		ktoZyskuje: z.preprocess(
+			pusteNaBrak,
+			z
+				.object({
+					pytanie: z.string(),
+					opcje: z.array(z.string()).min(3).max(4),
+					poprawna: z.coerce.number().int().min(1).max(4),
+					wyjasnienie: z.string(),
+					fragment: z.enum(['co-sie-stalo', 'co-mowi-kazda-strona', 'mapa', 'zrodla']).default('co-sie-stalo'),
+				})
+				.refine((k) => k.poprawna <= k.opcje.length, { message: 'poprawna wskazuje opcję, której nie ma' })
+				.optional(),
+		),
 		zrodla: lista(
 			z.object({
 				tytul: z.string(),

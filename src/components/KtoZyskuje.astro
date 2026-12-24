@@ -1,0 +1,348 @@
+---
+// Gra „Kto zyskuje?”: pytanie z frontmattera wpisu (pole ktoZyskuje). Czytelnik klika odpowiedź i dopiero wtedy
+// widzi, czy trafił, wyjaśnienie, link do fragmentu wpisu i rozkład odpowiedzi innych (D1, functions/api/glosy.ts).
+// Wynik i seria są tylko w przeglądarce czytelnika (src/lib/gra.ts).
+interface Props {
+	/** Adres wpisu, czyli id z kolekcji. */
+	wpis: string;
+	pytanie: string;
+	opcje: string[];
+	/** Numer poprawnej opcji od 1. */
+	poprawna: number;
+	wyjasnienie: string;
+	fragment: 'co-sie-stalo' | 'co-mowi-kazda-strona' | 'mapa' | 'zrodla';
+}
+
+const { wpis, pytanie, opcje, poprawna, wyjasnienie, fragment } = Astro.props;
+const litery = ['A', 'B', 'C', 'D'];
+const kotwica = fragment === 'mapa' || fragment === 'zrodla' ? `#${fragment}` : `#rozdzial-${fragment}`;
+const nazwaFragmentu = {
+	'co-sie-stalo': 'Zobacz to w rozdziale „Co się stało”',
+	'co-mowi-kazda-strona': 'Zobacz to w rozdziale „Co mówi każda strona”',
+	mapa: 'Zobacz to na mapie interesów',
+	zrodla: 'Zobacz źródła',
+}[fragment];
+---
+
+<section
+	class="kz"
+	aria-labelledby="kz-pytanie"
+	data-kz
+	data-wpis={wpis}
+	data-poprawna={poprawna - 1}
+	data-ilosc={opcje.length}
+>
+	<p class="kz__znacznik"><span>Kto zyskuje?</span> Pytanie do tego wpisu</p>
+	<h2 id="kz-pytanie" class="kz__pytanie">{pytanie}</h2>
+	<ol class="kz__opcje">
+		{
+			opcje.map((o, i) => (
+				<li>
+					<button type="button" class="kz__opcja" data-kz-opcja={i}>
+						<span class="kz__litera" aria-hidden="true">{litery[i]}</span>
+						<span class="kz__tekst">{o}</span>
+						<span class="kz__procent" data-kz-procent hidden />
+					</button>
+				</li>
+			))
+		}
+	</ol>
+
+	<div class="kz__odpowiedz" data-kz-odpowiedz hidden role="status">
+		<p class="kz__werdykt" data-kz-werdykt></p>
+		<p class="kz__wyjasnienie">{wyjasnienie}</p>
+		<p class="kz__link"><a href={kotwica}>{nazwaFragmentu}</a></p>
+		<p class="kz__glosy" data-kz-glosy></p>
+	</div>
+
+	<p class="kz__stopka">
+		<span data-kz-wynik>Odpowiedz, żeby zdobyć pierwszy punkt.</span>
+		<button type="button" class="kz__udostepnij" data-kz-udostepnij hidden>Udostępnij wynik</button>
+	</p>
+	<noscript><p class="kz__stopka">Pytanie działa po włączeniu JavaScriptu.</p></noscript>
+</section>
+
+<script>
+	import { adresUdostepnienia, ODZNAKI, seriaTeraz, wczytaj, zapiszOdpowiedz } from '../lib/gra';
+
+	const sekcja = document.querySelector<HTMLElement>('[data-kz]');
+	if (sekcja) {
+		const wpis = sekcja.dataset.wpis ?? '';
+		const poprawna = Number(sekcja.dataset.poprawna);
+		const ilosc = Number(sekcja.dataset.ilosc);
+		const przyciski = [...sekcja.querySelectorAll<HTMLButtonElement>('[data-kz-opcja]')];
+		const odpowiedz = sekcja.querySelector<HTMLElement>('[data-kz-odpowiedz]')!;
+		const werdykt = sekcja.querySelector<HTMLElement>('[data-kz-werdykt]')!;
+		const glosyTekst = sekcja.querySelector<HTMLElement>('[data-kz-glosy]')!;
+		const wynik = sekcja.querySelector<HTMLElement>('[data-kz-wynik]')!;
+		const udostepnij = sekcja.querySelector<HTMLButtonElement>('[data-kz-udostepnij]')!;
+		let wybrana: number | null = null;
+
+		const odswiezWynik = () => {
+			const s = wczytaj();
+			if (s.zagrane === 0) {
+				wynik.textContent = 'Odpowiedz, żeby zdobyć pierwszy punkt.';
+				udostepnij.hidden = true;
+				return;
+			}
+			const seria = seriaTeraz(s);
+			wynik.textContent = `Twój wynik ${s.trafione} z ${s.zagrane}${seria > 1 ? `, seria ${seria} dni` : ''}`;
+			udostepnij.hidden = false;
+		};
+
+		const pokazRozklad = (glosy: number[]) => {
+			const liczby = glosy.slice(0, ilosc);
+			const razem = liczby.reduce((a, b) => a + b, 0);
+			if (razem === 0) {
+				glosyTekst.textContent = 'Jesteś pierwszą osobą, która odpowiedziała na to pytanie.';
+				return;
+			}
+			// Procenty zaokrąglamy tak, żeby sumowały się do 100.
+			const surowe = liczby.map((n) => (n / razem) * 100);
+			const procenty = surowe.map(Math.floor);
+			let reszta = 100 - procenty.reduce((a, b) => a + b, 0);
+			surowe
+				.map((v, i) => ({ i, ulamek: v - Math.floor(v) }))
+				.sort((a, b) => b.ulamek - a.ulamek)
+				.forEach(({ i }) => {
+					if (reszta > 0) {
+						procenty[i] += 1;
+						reszta -= 1;
+					}
+				});
+			przyciski.forEach((b, i) => {
+				const znacznik = b.querySelector<HTMLElement>('[data-kz-procent]')!;
+				znacznik.textContent = `${procenty[i]}%`;
+				znacznik.hidden = false;
+				b.style.setProperty('--kz-pasek', `${procenty[i]}%`);
+			});
+			const osob = razem === 1 ? '1 osoba' : `${razem} ${razem % 10 >= 2 && razem % 10 <= 4 && (razem % 100 < 12 || razem % 100 > 14) ? 'osoby' : 'osób'}`;
+			glosyTekst.textContent = `Odpowiedziało ${osob}. Poprawną wskazało ${procenty[poprawna]}%.`;
+		};
+
+		const pobierzGlosy = async (wyslij: boolean) => {
+			try {
+				const odp = wyslij
+					? await fetch('/api/glosy', {
+							method: 'POST',
+							headers: { 'content-type': 'application/json' },
+							body: JSON.stringify({ wpis, opcja: wybrana }),
+						})
+					: await fetch(`/api/glosy?wpis=${encodeURIComponent(wpis)}`);
+				const dane = await odp.json().catch(() => null);
+				// Przy limicie (429) serwer też oddaje liczniki, tylko bez naszej odpowiedzi.
+				if (dane && Array.isArray(dane.glosy)) pokazRozklad(dane.glosy);
+				else glosyTekst.textContent = '';
+			} catch {
+				glosyTekst.textContent = '';
+			}
+		};
+
+		const pokazOdpowiedz = (nowa: boolean) => {
+			if (wybrana === null) return;
+			const trafiona = wybrana === poprawna;
+			przyciski.forEach((b, i) => {
+				b.disabled = true;
+				b.classList.toggle('kz__opcja--poprawna', i === poprawna);
+				b.classList.toggle('kz__opcja--wybrana', i === wybrana);
+				b.classList.toggle('kz__opcja--zla', i === wybrana && !trafiona);
+			});
+			werdykt.textContent = trafiona ? 'Trafiłeś. Masz punkt.' : 'Tym razem nie. Poprawna odpowiedź jest zaznaczona.';
+			werdykt.classList.toggle('kz__werdykt--zle', !trafiona);
+			odpowiedz.hidden = false;
+			if (nowa) odpowiedz.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+			glosyTekst.textContent = 'Wczytuję odpowiedzi innych…';
+			odswiezWynik();
+			pobierzGlosy(nowa);
+		};
+
+		// Czytelnik, który już odpowiedział w tej przeglądarce, widzi od razu wynik (bez drugiego głosu).
+		const stan = wczytaj();
+		if (wpis in stan.odpowiedzi && stan.odpowiedzi[wpis] < ilosc) {
+			wybrana = stan.odpowiedzi[wpis];
+			pokazOdpowiedz(false);
+		} else {
+			odswiezWynik();
+		}
+
+		przyciski.forEach((b) =>
+			b.addEventListener('click', () => {
+				if (wybrana !== null) return;
+				wybrana = Number(b.dataset.kzOpcja);
+				const { nowe } = zapiszOdpowiedz(wpis, wybrana, wybrana === poprawna);
+				pokazOdpowiedz(true);
+				if (nowe.length > 0) {
+					const lista = nowe.map((o) => ODZNAKI.find((x) => x.klucz === o.klucz)?.nazwa).join(', ');
+					werdykt.textContent += ` Nowa odznaka: ${lista}.`;
+				}
+			}),
+		);
+
+		udostepnij.addEventListener('click', () => {
+			window.open(adresUdostepnienia(wczytaj()), '_blank', 'noopener,noreferrer');
+		});
+
+		window.addEventListener('kz:zmiana', odswiezWynik);
+	}
+</script>
+
+<style>
+	.kz {
+		position: relative;
+		max-width: calc(var(--szer-waska) + 4rem);
+		margin: 0 0 1.75rem;
+		padding: 1.1rem 1.3rem 0.9rem;
+		border: 2px solid var(--kreska-mocna);
+		background: var(--tlo-wnek);
+		font-family: var(--font-sans);
+	}
+	.kz__znacznik {
+		margin: 0 0 0.35rem;
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--tusz-cichy);
+	}
+	.kz__znacznik span {
+		margin-right: 0.45rem;
+		padding: 0.1rem 0.45rem;
+		background: var(--zakreslacz);
+		color: var(--na-zakreslaczu);
+	}
+	.kz__pytanie {
+		margin: 0 0 0.9rem;
+		font-family: var(--font-serif, inherit);
+		font-size: clamp(1.15rem, 2.4vw, 1.4rem);
+		font-weight: 700;
+		line-height: 1.25;
+		letter-spacing: -0.01em;
+	}
+	.kz__opcje {
+		display: grid;
+		gap: 0.5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.kz__opcja {
+		position: relative;
+		display: flex;
+		align-items: baseline;
+		gap: 0.7rem;
+		width: 100%;
+		padding: 0.65rem 0.8rem;
+		border: 1.5px solid var(--kreska-mocna);
+		background: var(--tlo);
+		color: var(--tusz);
+		font: inherit;
+		font-size: 0.95rem;
+		line-height: 1.35;
+		text-align: left;
+		cursor: pointer;
+		overflow: hidden;
+		isolation: isolate;
+	}
+	.kz__opcja:not(:disabled):hover {
+		background: var(--srodek-tlo);
+	}
+	.kz__opcja:focus-visible,
+	.kz__udostepnij:focus-visible {
+		outline: 3px solid var(--akcent);
+		outline-offset: 2px;
+	}
+	.kz__opcja:disabled {
+		cursor: default;
+	}
+	.kz__opcja::before {
+		content: '';
+		position: absolute;
+		inset: 0 auto 0 0;
+		z-index: -1;
+		width: var(--kz-pasek, 0%);
+		background: color-mix(in srgb, var(--tusz) 10%, transparent);
+		transition: width 0.5s ease;
+	}
+	.kz__opcja--poprawna {
+		border-color: var(--kat-swiat);
+		box-shadow: inset 4px 0 0 var(--kat-swiat);
+	}
+	.kz__opcja--zla {
+		border-color: var(--akcent);
+		box-shadow: inset 4px 0 0 var(--akcent);
+	}
+	.kz__litera {
+		flex: none;
+		font-weight: 800;
+		color: var(--tusz-cichy);
+	}
+	.kz__tekst {
+		flex: 1;
+	}
+	.kz__procent {
+		flex: none;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+	}
+	.kz__odpowiedz {
+		margin-top: 0.9rem;
+		padding-top: 0.8rem;
+		border-top: 1px solid var(--kreska);
+		font-size: 0.92rem;
+		line-height: 1.5;
+	}
+	.kz__odpowiedz p {
+		margin: 0 0 0.45rem;
+	}
+	.kz__werdykt {
+		font-weight: 800;
+		color: var(--kat-swiat);
+	}
+	.kz__werdykt--zle {
+		color: var(--akcent);
+	}
+	.kz__link a {
+		color: var(--tusz);
+		font-weight: 600;
+		text-decoration-color: var(--akcent-tlo);
+		text-underline-offset: 0.18em;
+	}
+	.kz__glosy {
+		color: var(--tusz-cichy);
+		font-size: 0.85rem;
+	}
+	.kz__stopka {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.4rem 1rem;
+		margin: 0.7rem 0 0;
+		font-size: 0.8rem;
+		color: var(--tusz-cichy);
+	}
+	.kz__udostepnij {
+		padding: 0.3rem 0.7rem;
+		border: 1.5px solid var(--kreska-mocna);
+		background: transparent;
+		color: var(--tusz);
+		font: inherit;
+		font-size: 0.8rem;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.kz__udostepnij:hover {
+		background: var(--zakreslacz);
+		color: var(--na-zakreslaczu);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.kz__opcja::before {
+			transition: none;
+		}
+	}
+	@media (max-width: 640px) {
+		.kz {
+			padding: 1rem 0.9rem 0.8rem;
+		}
+	}
+</style>

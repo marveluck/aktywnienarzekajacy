@@ -17,6 +17,7 @@ Plik `src/content/wpisy/<adres-wpisu>.md`. Pola we frontmatterze (schemat w `src
 - `interesy`: lista `{kto, mowi, zyskuje}`, od 2 do 5 stron
 - `moj_interes`: jedno zdanie albo „brak”
 - `zrodla`: lista `{tytul, wydawca, url}`
+- `ktoZyskuje` (od 24.12.2026, gra „Kto zyskuje?”): `pytanie`, `opcje` (3–4), `poprawna` (numer opcji od 1), `wyjasnienie`, `fragment` (`co-sie-stalo` | `co-mowi-kazda-strona` | `mapa` | `zrodla`). Jedno pytanie o sprawdzalny fakt o interesach graczy, wynikający z treści wpisu i źródeł, bez oceny winy. Widżet stoi nad „W skrócie”. Każdy nowy wpis dostaje to pole od redaktora, a weryfikator je sprawdza. Wpis bez pola wygląda jak dotąd.
 - opcjonalnie zdjęcie: `okladka` (`/media/zdjecia/<adres>.jpg`), `okladka_opis`, `okladka_autor`, `okladka_licencja`, `okladka_zrodlo` (adres strony zdjęcia); opcjonalnie `aktualizacja`
 - SEO/GEO (opcjonalnie): `tytul_seo` (do 60 znaków), `opis_seo` (120–155 znaków), `w_skrocie` (2–4 fakty z datą albo liczbą, widoczne nad mapą interesów)
 
@@ -89,4 +90,6 @@ Styl gazety: winieta „aktywnie NARZEKAJĄCY” (Anton), tekst i tytuły w News
 - `src/content/strony/o-mnie.md`: strona „O co chodzi”
 - `.pages.yml`: panel edycji Pages CMS; pola muszą się zgadzać ze schematem w `src/content.config.ts`
 - `INSTRUKCJA.md`: instrukcja dla Mateusza (domena, publikacja, dodawanie wpisów)
+- **Gra „Kto zyskuje?”** (24.12.2026, Mateusz: zmiany funkcji strony dodawać bez jego akceptacji): odpowiedzi zlicza D1 przez `functions/api/glosy.ts` (tabele `glosy` i `glosy_ip` powstają same, w tej samej bazie co komentarze, bez ręcznej migracji). Limit po skrócie IP z tajnym kluczem, który znika po dobie. Wynik, serię i odznaki trzyma tylko `localStorage` czytelnika (`src/lib/gra.ts`). Widżet: `src/components/KtoZyskuje.astro`, licznik w rogu: `Wynik.astro`.
+- **Plusy i minusy** (24.12.2026): pod komentarzami (sortowanie Najnowsze/Najlepsze) i „Zgadzam się / Nie zgadzam się” pod opinią (wynik po oddaniu głosu, poniżej 5 głosów komunikat o za małej liczbie). `functions/api/reakcje.ts`, tabele `reakcje` i `reakcje_ip` w tej samej D1, własny głos w `localStorage` (`src/lib/reakcje.ts`). Głosy nie dają punktów w grze. Pod całym wpisem nie ma licznika plusów (decyzja Mateusza).
 - Komentarze (od 3.12.2026): `src/components/Komentarze.astro` (sekcja pod każdym opublikowanym wpisem, wstawiona w `src/layouts/Wpis.astro`), `functions/api/komentarze.ts` i `functions/api/moderacja.ts` (Cloudflare Pages Functions), wspólny kod w `serwer/komentarze.ts`, baza D1 pod nazwą `KOMENTARZE`, hasło moderacji w sekrecie `MODERACJA_HASLO`, kolejka na `/moderacja/`. Każdy komentarz czeka na zatwierdzenie przez Mateusza. Bez skryptów firm trzecich (decyzja z 3.12.2026). Turnstile od Cloudflare dokładamy dopiero wtedy, gdy boty zaleją kolejkę, i tylko po zgodzie Mateusza. Nie moderujesz komentarzy sam i nie prosisz o hasło. Test lokalny i kroki w Cloudflare są w `INSTRUKCJA.md` („Komentarze”).

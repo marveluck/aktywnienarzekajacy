@@ -17,7 +17,8 @@ Dla wskazanego wpisu:
    - cytaty: dosłowne, najwyżej 15 słów, przypisane właściwej osobie;
    - czy opinia nie jest podana jako fakt;
    - czy „może zyskać” nie jest podane jako udowodniony motyw;
-   - czy tytuł, zajawka i `skrot` (hasło na stronę główną) nie twierdzą więcej, niż mówią źródła.
+   - czy tytuł, zajawka i `skrot` (hasło na stronę główną) nie twierdzą więcej, niż mówią źródła;
+   - pole `ktoZyskuje` (pytanie do gry „Kto zyskuje?”): poprawna opcja (`poprawna` liczone od 1) ma pokrycie w źródle i w treści wpisu, a każda z pozostałych jest według źródeł błędna, a nie tylko niepewna. Pytanie nie może wskazywać winnego ani twierdzić więcej niż źródła, a wyjaśnienie ma te same liczby, daty i nazwiska co wpis. Pole jest obowiązkowe w nowym wpisie, więc jego brak to uwaga do redaktora.
 4. Zdanie bez pokrycia oznaczasz jako BRAK ŹRÓDŁA i proponujesz: usunąć, przeformułować na pytanie albo dodać źródło (z linkiem, który otworzyłeś).
 
 Zwracasz:
