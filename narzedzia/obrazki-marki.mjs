@@ -1,28 +1,31 @@
-// Generuje obrazki marki do public/: monogram „aN” w każdym rozmiarze (ikony, logo dla Google)
-// i domyślny obrazek do udostępnień (1200×630).
+// Generuje obrazki marki do public/: znak „n” podkreślony czerwonym długopisem (ikony, logo dla Google)
+// i domyślny obrazek do udostępnień (1200×630) z pełnym znakiem strony.
 // Uruchomienie: node narzedzia/obrazki-marki.mjs
-// Używa sharp (jest już w projekcie) i fontów systemowych macOS: Impact („N”) i Helvetica Bold („a”).
-// Od 25.12.2026 w barwach ciemnego motywu, bez kursywy (strona używa Lato, którego nie ma w systemie).
-// Wynik to pliki PNG/ICO, więc na stronie nie zależy od fontów zainstalowanych u czytelnika.
+// Używa sharp (jest już w projekcie). Litery to gotowe kształty z kroju Brygada 1918 (znak-sciezki.json),
+// więc wynik nie zależy od fontów w systemie.
 import sharp from 'sharp';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
-const CORAL = '#ff6b5b';
-const TLO = '#12110e';
-const TEKST = '#f0eadc';
-const CICHY = '#b5ad9c';
+const TLO = '#ffffff';
+const TUSZ = '#151515';
+const CZERWONY = '#c8102e';
+const znak = JSON.parse(readFileSync(new URL('./znak-sciezki.json', import.meta.url), 'utf8'));
 
-// Pełny monogram: kursywne „a” i grube „N”. Od 48 px wzwyż.
+/** Napis z gotowych kształtów: x i y to początek linii pisma, r to rozmiar pisma w jednostkach obrazka. */
+const napis = ({ d }, x, y, r, kolor) => `<path d="${d}" fill="${kolor}" transform="translate(${x} ${y}) scale(${r / 1000})"/>`;
+
+// Od 48 px wzwyż: „n” z odręcznym podkreśleniem.
 const pelny = (zaokr = 12) => `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="${zaokr}" fill="${TLO}"/>
-  <text x="39" y="54" text-anchor="middle" font-family="Impact" font-size="50" fill="${TEKST}">N</text>
-  <text x="11" y="27" font-family="Helvetica" font-weight="bold" font-size="22" fill="${CORAL}">a</text>
+  ${napis(znak.n, 32 - (znak.n.szer * 0.074) / 2, 44, 74, TUSZ)}
+  <path d="M10 54.500C22 51.500 40 51 54.500 53" fill="none" stroke="${CZERWONY}" stroke-width="5" stroke-linecap="round"/>
 </svg>`;
 
-// Uproszczony: samo „N”, czytelne w 16 i 32 px.
+// 16 i 32 px: litera większa, kreska grubsza.
 const maly = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="${TLO}"/>
-  <text x="32" y="56" text-anchor="middle" font-family="Impact" font-size="58" fill="${TEKST}">N</text>
+  <rect width="64" height="64" rx="10" fill="${TLO}"/>
+  ${napis(znak.n, 32 - (znak.n.szer * 0.088) / 2, 45, 88, TUSZ)}
+  <path d="M6 56H58" fill="none" stroke="${CZERWONY}" stroke-width="8" stroke-linecap="round"/>
 </svg>`;
 
 const png = (svg, rozmiar) => sharp(Buffer.from(svg), { density: Math.max(72, (rozmiar / 64) * 72 * 2) }).resize(rozmiar, rozmiar).png({ compressionLevel: 9 }).toBuffer();
@@ -58,23 +61,20 @@ writeFileSync('public/icon-192.png', await png(pelny(), 192));
 writeFileSync('public/icon-512.png', await png(pelny(), 512));
 writeFileSync('public/logo-512.png', await png(pelny(), 512)); // logo wydawcy w danych dla Google
 
-// Obrazek do udostępnień: winieta i monogram w rogu
+// Ikona wektorowa: te same kształty co duża ikona
+writeFileSync('public/favicon.svg', pelny().replace(/\n\s*/g, ''));
+
+// Obrazek do udostępnień: pełny znak jak w nagłówku strony i hasło
+const R = 186;
+const X = 72;
+const Y = 356;
 const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="${TLO}"/>
-  <rect x="0" y="0" width="1200" height="14" fill="${CORAL}"/>
-  <rect x="60" y="74" width="1080" height="3" fill="${TEKST}"/>
-  <g transform="translate(1060 96) scale(1.25)">
-    <rect width="64" height="64" rx="12" fill="${TLO}" stroke="${TEKST}" stroke-width="2"/>
-    <text x="39" y="54" text-anchor="middle" font-family="Impact" font-size="50" fill="${TEKST}">N</text>
-    <text x="11" y="27" font-family="Helvetica" font-weight="bold" font-size="22" fill="${CORAL}">a</text>
-  </g>
-  <text x="68" y="190" font-family="Helvetica" font-weight="bold" font-size="54" fill="${CORAL}">aktywnie</text>
-  <text x="60" y="352" font-family="Impact" font-size="184" letter-spacing="2" fill="${TEKST}">NARZEKAJĄCY</text>
-  <rect x="60" y="400" width="1080" height="2" fill="${TEKST}"/>
-  <text x="60" y="470" font-family="Helvetica" font-size="40" fill="${CICHY}">Każdy ma jakiś interes. Sprawdzam, kto ma jaki.</text>
-  <text x="60" y="545" font-family="Helvetica" font-size="26" fill="${TEKST}">Kilka stron sprawy, kto na czym zyskuje, źródła</text>
-  <rect x="980" y="512" width="160" height="48" fill="#ffd400" transform="rotate(-2 1060 536)"/>
-  <text x="1060" y="545" text-anchor="middle" font-family="Helvetica" font-weight="bold" font-size="22" letter-spacing="2" fill="#111111" transform="rotate(-2 1060 536)">ŚRODEK</text>
+  ${napis(znak.narzekajacy, X, Y, R, TUSZ)}
+  ${napis(znak.aktywnie, X + R * 0.2, Y - R * 0.66, R * 0.31, CZERWONY)}
+  <path d="M3 28C8 20 12 11 16.500 2.500 20 11 25 20 31.500 26.500" fill="none" stroke="${CZERWONY}" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round" transform="translate(${X - R * 0.1} ${Y - R * 0.72}) scale(${(R * 0.28) / 34})"/>
+  ${napis(znak.haslo, X + 6, 512, 47, TUSZ)}
+  <path d="M${X + 6} 536C${X + 180} 528 ${X + 380} 530 ${X + 6 + znak.haslo.szer * 0.047 * 0.47} 533" fill="none" stroke="${CZERWONY}" stroke-width="6" stroke-linecap="round"/>
 </svg>`;
 await sharp(Buffer.from(og)).png({ compressionLevel: 9 }).toFile('public/og-domyslny.png');
 
@@ -82,7 +82,7 @@ await sharp(Buffer.from(og)).png({ compressionLevel: 9 }).toFile('public/og-domy
 const rozmiary = [16, 32, 48, 96, 180];
 const kafle = await Promise.all(rozmiary.map((r) => png(r <= 32 ? maly : pelny(), r)));
 const szer = rozmiary.reduce((s, r) => s + r + 24, 24);
-await sharp({ create: { width: szer, height: 220, channels: 4, background: '#ffffff' } })
+await sharp({ create: { width: szer, height: 220, channels: 4, background: '#d8dadd' } })
 	.composite(kafle.map((b, i) => ({ input: b, left: 24 + rozmiary.slice(0, i).reduce((s, r) => s + r + 24, 0), top: 20 })))
 	.png()
 	.toFile(process.env.PODGLAD ?? '/tmp/podglad-ikon.png');

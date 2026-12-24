@@ -1,157 +1,63 @@
 /*
-  Wygląd całej strony w stylu gazety. Kolory są zdefiniowane raz, na górze.
-  Trzy motywy: ciemny (domyślny od 25.12.2026), biały z żółtymi akcentami i papier.
-  Czytelnik wybiera je przełącznikiem w nagłówku (atrybut data-theme na <html>).
-  Bez wyboru: ciemny, niezależnie od ustawień systemu.
+  Wygląd całej strony: „Czerwony długopis” (projekt z 24.12.2026, kierunek wybrał Mateusz).
+
+  Pomysł: strona wygląda jak tekst, który ktoś sprawdził z długopisem w ręku.
+  - Czerwony (--akcent) należy do redaktora: to, co kto zyskuje, wyniki sprawdzania, opinia i znaki korektorskie.
+    Zwykły tekst, działy i menu są w kolorze tuszu. Nie dodawaj kolorów działów.
+  - Układ to kolumna i margines (klasa .kartka). Na marginesie stoi to, co redaktor dopisuje do treści.
+  - Tekst i tytuły: Brygada 1918 (polski krój z lat 20.). Drobne informacje, menu i formularze: Lato.
+
+  Trzy motywy: biały (domyślny), papier i ciemny. Wybiera je przełącznik w nagłówku (data-theme na <html>).
 */
 
 :root {
-	color-scheme: dark;
-	--tlo: #12110e;
-	--tlo-wnek: #1d1b17;
-	--tusz: #f0eadc;
-	--tusz-cichy: #b5ad9c;
-	--kreska: #37332b;
-	--kreska-mocna: #f0eadc;
-	--akcent: #ff6b5b;
-	--akcent-tlo: #ff6b5b;
-	--zakreslacz: #e9c84a;
-	--srodek-tlo: color-mix(in srgb, #e9c84a 13%, #12110e);
-	--stopka-tlo: #070706;
-	--stopka-tusz: #f0eadc;
-	--stopka-cichy: #a39b8b;
-	--na-zakreslaczu: #16140f;
-
-	--kat-polityka: #e9a453;
-	--kat-polska: #ff7d97;
-	--kat-swiat: #52c9b4;
-	--kat-wydarzenia: #9fb3c8;
-	--kat-ai: #a6aaff;
-	--kat-kultura: #cba4f0;
-	--kat-showbiznes: #ff88c6;
-	--kat-sport: #8fd47a;
-
-	--font-sans: var(--font-serif), system-ui, sans-serif;
-	--szer-waska: 41rem;
-	--szer-szeroka: 76rem;
-	--margines: 1.5rem;
-}
-
-/* Ciemny jest domyślny (od 25.12.2026). Czytelnik może wybrać papier albo biały przełącznikiem w nagłówku. */
-:root[data-theme='ciemny'] {
-	color-scheme: dark;
-	--tlo: #12110e;
-	--tlo-wnek: #1d1b17;
-	--tusz: #f0eadc;
-	--tusz-cichy: #b5ad9c;
-	--kreska: #37332b;
-	--kreska-mocna: #f0eadc;
-	--akcent: #ff6b5b;
-	--akcent-tlo: #ff6b5b;
-	--zakreslacz: #e9c84a;
-	--srodek-tlo: color-mix(in srgb, #e9c84a 13%, #12110e);
-	--stopka-tlo: #070706;
-	--stopka-tusz: #f0eadc;
-	--stopka-cichy: #a39b8b;
-	--na-zakreslaczu: #16140f;
-
-	--kat-polityka: #e9a453;
-	--kat-polska: #ff7d97;
-	--kat-swiat: #52c9b4;
-	--kat-wydarzenia: #9fb3c8;
-	--kat-ai: #a6aaff;
-	--kat-kultura: #cba4f0;
-	--kat-showbiznes: #ff88c6;
-	--kat-sport: #8fd47a;
-}
-
-/* Papier: ciepłe, kremowe tło (dawny motyw domyślny). */
-:root[data-theme='papier'] {
 	color-scheme: light;
+	--tlo: #ffffff;
+	--tlo-wnek: #f4f4f2;
+	--tusz: #151515;
+	--tusz-cichy: #55565a;
+	--kreska: #dcdcd8;
+	--kreska-mocna: #151515;
+	--akcent: #c8102e;
+	/* Kreska długopisu pod tytułem. Kolor musi być wpisany w obrazek, bo tło nie zna zmiennych. */
+	--pismo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 14' preserveAspectRatio='none'%3E%3Cpath d='M2 9C90 3 180 5 300 6.500S500 9 597 3.500' fill='none' stroke='%23c8102e' stroke-width='5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+}
+
+:root[data-theme='papier'] {
 	--tlo: #f6f1e7;
-	--tlo-wnek: #ece5d5;
+	--tlo-wnek: #ede6d6;
 	--tusz: #16140f;
 	--tusz-cichy: #555045;
 	--kreska: #d6ccb8;
 	--kreska-mocna: #16140f;
-	--akcent: #c2261b;
-	--akcent-tlo: #c2261b;
-	--zakreslacz: #ffe15a;
-	--na-zakreslaczu: #16140f;
-	--srodek-tlo: color-mix(in srgb, #ffe15a 26%, #f6f1e7);
-	--stopka-tlo: #16140f;
-	--stopka-tusz: #f6f1e7;
-	--stopka-cichy: #b9b1a1;
-
-	--kat-polityka: #9c5600;
-	--kat-polska: #b0173f;
-	--kat-swiat: #0d7064;
-	--kat-wydarzenia: #34495e;
-	--kat-ai: #3d41b8;
-	--kat-kultura: #7a3fa0;
-	--kat-showbiznes: #b4236e;
-	--kat-sport: #2f7d1f;
+	--akcent: #b80f29;
 }
 
-/* Biały z żółtymi akcentami. Żółty jest tłem i linią, nigdy kolorem tekstu (byłby nieczytelny). */
-:root[data-theme='bialy'] {
-	color-scheme: light;
-	--tlo: #ffffff;
-	--tlo-wnek: #f4f4f1;
-	--tusz: #111111;
-	--tusz-cichy: #555555;
-	--kreska: #e2e2de;
-	--kreska-mocna: #111111;
-	--akcent: #111111;
-	--akcent-tlo: #ffd400;
-	--zakreslacz: #ffd400;
-	--na-zakreslaczu: #111111;
-	--srodek-tlo: #fff6c7;
-	--stopka-tlo: #111111;
-	--stopka-tusz: #ffffff;
-	--stopka-cichy: #b3b3b3;
-
-	--kat-polityka: #9c5600;
-	--kat-polska: #b0173f;
-	--kat-swiat: #0d7064;
-	--kat-wydarzenia: #34495e;
-	--kat-ai: #3d41b8;
-	--kat-kultura: #7a3fa0;
-	--kat-showbiznes: #b4236e;
-	--kat-sport: #2f7d1f;
+:root[data-theme='ciemny'] {
+	color-scheme: dark;
+	--tlo: #141516;
+	--tlo-wnek: #202224;
+	--tusz: #f4f4f2;
+	--tusz-cichy: #b3b5b8;
+	--kreska: #3a3c3f;
+	--kreska-mocna: #f4f4f2;
+	--akcent: #ff6b63;
+	--pismo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 14' preserveAspectRatio='none'%3E%3Cpath d='M2 9C90 3 180 5 300 6.500S500 9 597 3.500' fill='none' stroke='%23ff6b63' stroke-width='5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
 }
 
-/* Kolory działów */
-.etykieta--polityka,
-.dzial--polityka {
-	--kolor-kat: var(--kat-polityka);
-}
-.etykieta--polska,
-.dzial--polska {
-	--kolor-kat: var(--kat-polska);
-}
-.etykieta--swiat,
-.dzial--swiat {
-	--kolor-kat: var(--kat-swiat);
-}
-.dzial--wydarzenia {
-	--kolor-kat: var(--kat-wydarzenia);
-}
-.etykieta--ai,
-.dzial--ai {
-	--kolor-kat: var(--kat-ai);
-}
-.etykieta--kultura,
-.dzial--kultura {
-	--kolor-kat: var(--kat-kultura);
-}
-.etykieta--showbiznes,
-.dzial--showbiznes {
-	--kolor-kat: var(--kat-showbiznes);
-}
-.etykieta--sport,
-.dzial--sport {
-	--kolor-kat: var(--kat-sport);
+:root {
+	--szer-waska: 42rem;
+	--szer-szeroka: 80rem;
+	--margines: 1.5rem;
+	--uwagi: 19rem; /* margines na uwagi, 304 px: mieści też reklamę 300 × 250 */
+	--odstep: 3.5rem;
+	--sekcja: 5rem;
+
+	/* Znaki korektorskie: ptaszek, krzyżyk, fala, kółko. Używane jako maska, więc przyjmują kolor --akcent. */
+	--znak-ptaszek: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M5 22C9 25 12 29 14.500 34 19 22 26 12 36 5' fill='none' stroke='%23000' stroke-width='4.500' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	--znak-krzyzyk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M7 8C16 15 25 24 34 33M32 6C24 14 15 24 8 35' fill='none' stroke='%23000' stroke-width='4.500' stroke-linecap='round'/%3E%3C/svg%3E");
+	--znak-fala: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M4 23C8 13 14 13 19 20S31 27 36 16' fill='none' stroke='%23000' stroke-width='4.500' stroke-linecap='round'/%3E%3C/svg%3E");
+	--znak-kolo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M29 5C19 0 6 5 4 17S11 37 22 36 39 26 36 15 24 3 14 6' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
 *,
@@ -178,10 +84,9 @@ body {
 	margin: 0;
 	background: var(--tlo);
 	color: var(--tusz);
-	font-family: var(--font-serif), system-ui, sans-serif;
-	font-size: 1.15rem;
-	font-optical-sizing: auto;
-	line-height: 1.6;
+	font-family: var(--font-serif), Georgia, serif;
+	font-size: 1.2rem;
+	line-height: 1.5;
 	text-rendering: optimizeLegibility;
 	-webkit-font-smoothing: antialiased;
 }
@@ -190,9 +95,9 @@ h1,
 h2,
 h3,
 h4 {
-	font-family: var(--font-serif), system-ui, sans-serif;
 	font-weight: 600;
-	line-height: 1.15;
+	line-height: 1.1;
+	letter-spacing: -0.02em;
 	color: var(--tusz);
 	text-wrap: balance;
 }
@@ -201,31 +106,30 @@ p {
 	text-wrap: pretty;
 }
 
-/* Lato ma trzy grubości: 400, 700 i 900. Zapis 600 daje 700, a 800 daje 900. */
 strong,
 b {
-	font-weight: 600;
+	font-weight: 700;
 }
 
 a {
 	color: var(--tusz);
-	text-decoration-color: var(--akcent-tlo);
+	text-decoration-color: var(--akcent);
 	text-decoration-thickness: 1px;
-	text-underline-offset: 0.18em;
+	text-underline-offset: 0.2em;
 }
-
 a:hover {
 	color: var(--akcent);
 }
 
 :focus-visible {
 	outline: 2px solid var(--akcent);
-	outline-offset: 2px;
+	outline-offset: 3px;
 }
 
-::selection {
-	background: var(--zakreslacz);
-	color: var(--na-zakreslaczu);
+::selection,
+mark {
+	background: var(--akcent);
+	color: var(--tlo);
 }
 
 img {
@@ -237,7 +141,7 @@ main {
 	flex: 1;
 }
 
-/* Kontenery */
+/* ===== Układ ===== */
 .szeroki,
 .waski {
 	width: 100%;
@@ -251,40 +155,110 @@ main {
 	max-width: calc(var(--szer-waska) + 2 * var(--margines));
 }
 
+/* Kartka: kolumna z treścią i margines na uwagi redaktora. */
+.kartka {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) var(--uwagi);
+	gap: 1.25rem var(--odstep);
+	align-items: start;
+}
+.kartka > * {
+	min-width: 0;
+}
+
+/* Uwaga na marginesie: czerwona ręka redaktora. Najczęściej to, kto co zyskuje. */
+.uwaga {
+	margin: 0;
+	font-size: 1.12rem;
+	line-height: 1.42;
+	color: var(--akcent);
+}
+.uwaga strong,
+.uwaga b {
+	display: block;
+}
+.uwaga a {
+	color: inherit;
+}
+
+@media (max-width: 960px) {
+	.kartka {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.9rem;
+	}
+}
 @media (max-width: 640px) {
 	:root {
 		--margines: 1rem;
+		--sekcja: 3.75rem;
 	}
 	body {
-		font-size: 1.08rem;
+		font-size: 1.15rem;
+	}
+	.uwaga {
+		font-size: 1.1rem;
 	}
 }
 
-/* Znak (winieta): „aktywnie” kursywą i NARZEKAJĄCY grubymi literami */
+/* Kreska długopisu pod pytaniem w dużym tytule. */
+.pismo {
+	padding-bottom: 0.05em;
+	background: var(--pismo) 0 100% / 100% 0.16em no-repeat;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* Znak korektorski przed tekstem (ptaszek, krzyżyk, fala). */
+.znaczek {
+	display: inline-block;
+	flex: none;
+	width: 1.25em;
+	height: 1.25em;
+	vertical-align: -0.25em;
+	background: var(--akcent);
+	-webkit-mask: var(--znaczek, var(--znak-ptaszek)) center / contain no-repeat;
+	mask: var(--znaczek, var(--znak-ptaszek)) center / contain no-repeat;
+}
+
+/* ===== Znak strony: „aktywnie” dopisane nad słowem „narzekający” znakiem wstawki ===== */
 .znak {
-	display: inline-flex;
-	align-items: baseline;
-	gap: 0.3em;
+	position: relative;
+	display: inline-block;
+	padding-top: 0.36em;
+	font-weight: 700;
+	line-height: 0.9;
+	letter-spacing: -0.035em;
+	white-space: nowrap;
 	color: var(--tusz);
 	text-decoration: none;
-	line-height: 1;
 }
 .znak:hover {
 	color: var(--tusz);
 }
 .znak__aktywnie {
-	font-family: var(--font-serif), system-ui, sans-serif;
+	position: absolute;
+	left: 0.66em;
+	top: 0;
+	font-size: 0.31em;
 	font-weight: 600;
+	line-height: 1;
+	letter-spacing: -0.01em;
 	color: var(--akcent);
 }
-.znak__narzekajacy {
-	font-family: var(--font-display), Impact, sans-serif;
-	font-weight: 400;
-	letter-spacing: 0.01em;
-	text-transform: uppercase;
+.znak__wstawka {
+	position: absolute;
+	left: -0.1em;
+	top: 0.27em;
+	width: 0.28em;
+	height: 0.25em;
+	fill: none;
+	stroke: var(--akcent);
+	stroke-width: 3.2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
 }
 
-/* Drobne elementy wspólne */
+/* ===== Drobne elementy ===== */
 .przeskocz {
 	position: absolute;
 	left: -9999px;
@@ -292,170 +266,269 @@ main {
 .przeskocz:focus {
 	left: 1rem;
 	top: 1rem;
-	z-index: 20;
+	z-index: 30;
 	padding: 0.5rem 0.75rem;
 	background: var(--tusz);
 	color: var(--tlo);
 }
 
+.ukryte {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* Dział i data nad tytułem */
 .meta {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.3rem 0.7rem;
+	align-items: baseline;
+	gap: 0.1rem 0.6rem;
 	margin: 0;
 	font-family: var(--font-sans), system-ui, sans-serif;
-	font-size: 0.78rem;
+	font-size: 0.95rem;
+	line-height: 1.6;
 	color: var(--tusz-cichy);
 }
-
-.kicker {
-	margin: 0;
-	font-family: var(--font-sans), system-ui, sans-serif;
-	font-size: 0.72rem;
-	font-weight: 700;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
-	color: var(--akcent);
-}
-
-/* Etykieta działu: ■ POLITYKA */
 .etykieta {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.4em;
-	font-family: var(--font-sans), system-ui, sans-serif;
-	font-size: 0.72rem;
 	font-weight: 700;
-	letter-spacing: 0.1em;
-	line-height: 1.4;
-	text-transform: uppercase;
+	color: var(--tusz);
 	text-decoration: none;
-	color: var(--kolor-kat, var(--akcent));
-}
-.etykieta::before {
-	content: '';
-	width: 0.6em;
-	height: 0.6em;
-	background: currentColor;
 }
 a.etykieta:hover {
-	color: var(--tusz);
+	color: var(--akcent);
 }
 
 .szkic {
-	padding: 0.05rem 0.45rem;
-	background: var(--tusz);
-	color: var(--tlo);
-	font-family: var(--font-sans), system-ui, sans-serif;
-	font-size: 0.68rem;
 	font-weight: 700;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
+	color: var(--akcent);
 }
 
-/* Nagłówek sekcji jak w gazecie: gruba linia i tytuł wersalikami */
-.naglowek-sekcji {
-	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 1rem;
-	margin: 0 0 0.25rem;
-	padding-top: 0.55rem;
-	border-top: 3px solid var(--kreska-mocna);
-	font-family: var(--font-sans), system-ui, sans-serif;
-	font-size: 0.78rem;
-	font-weight: 700;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
-}
-.naglowek-sekcji a {
-	font-weight: 600;
-	letter-spacing: 0.04em;
-	text-transform: none;
+/* Tytuł, który jest linkiem: bez podkreślenia, przy najechaniu dostaje cienką czerwoną kreskę. */
+.tytul-link {
+	color: var(--tusz);
 	text-decoration: none;
-	color: var(--tusz-cichy);
 }
-.naglowek-sekcji a:hover {
-	color: var(--akcent);
+.tytul-link:hover {
+	color: var(--tusz);
+	text-decoration: underline;
+	text-decoration-color: var(--akcent);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.14em;
+}
+
+/* Tytuł sekcji */
+.naglowek-sekcji {
+	margin: 0;
+	padding-top: 1rem;
+	border-top: 1px solid var(--kreska-mocna);
+	font-size: clamp(1.6rem, 2.6vw, 2.1rem);
 }
 
 .pusto {
 	margin: 0;
 	padding-block: 1rem;
-	font-style: italic;
 	color: var(--tusz-cichy);
 }
 
-/* Litera strony sprawy (A, B, C) w kółku: używana w mapie interesów */
-.litera {
-	display: inline-grid;
-	place-items: center;
-	flex: none;
-	width: 1.6rem;
-	height: 1.6rem;
-	border: 1.5px solid var(--tusz);
-	border-radius: 50%;
+/* Przyciski i pola: jeden zestaw na całą stronę */
+.przycisk {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 48px;
+	padding: 0.6rem 1.4rem;
+	border: 1px solid var(--tusz);
+	border-radius: 0;
+	background: var(--tusz);
+	color: var(--tlo);
+	font-family: var(--font-sans), system-ui, sans-serif;
+	font-size: 1rem;
+	font-weight: 700;
+	line-height: 1.2;
+	cursor: pointer;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.przycisk:hover:not(:disabled) {
+	border-color: var(--akcent);
+	background: var(--akcent);
+	color: var(--tlo);
+}
+.przycisk:active:not(:disabled) {
+	transform: translateY(1px);
+}
+.przycisk:disabled {
+	opacity: 0.5;
+	cursor: wait;
+}
+.przycisk--cichy {
+	background: transparent;
+	color: var(--tusz);
+}
+.przycisk--cichy:hover:not(:disabled) {
+	background: transparent;
+	color: var(--akcent);
+}
+.pole {
+	width: 100%;
+	min-width: 0;
+	min-height: 48px;
+	padding: 0.65rem 0.8rem;
+	border: 1px solid var(--tusz-cichy);
+	border-radius: 0;
 	background: var(--tlo);
 	color: var(--tusz);
 	font-family: var(--font-sans), system-ui, sans-serif;
-	font-size: 0.72rem;
-	font-style: normal;
-	font-weight: 700;
-	line-height: 1;
+	font-size: 1.05rem;
+	line-height: 1.4;
+}
+.pole::placeholder {
+	color: var(--tusz-cichy);
+	opacity: 1;
+}
+.pole:focus-visible {
+	border-color: var(--akcent);
+	outline: 2px solid var(--akcent);
+	outline-offset: 0;
+}
+input[type='checkbox'],
+input[type='radio'] {
+	accent-color: var(--akcent);
+}
+
+/* ===== Nagłówek podstrony: wielki tytuł w kolumnie, opis na marginesie ===== */
+.czolo {
+	padding-block: 2.5rem 2rem;
+}
+.czolo .kartka {
+	align-items: end;
+}
+.czolo__nazwa {
+	margin: 0;
+	font-size: clamp(2.9rem, 8vw, 6.4rem);
+	line-height: 0.98;
+	letter-spacing: -0.035em;
+	overflow-wrap: break-word;
+}
+.czolo__obok {
+	display: grid;
+	gap: 0.6rem;
+	padding-bottom: 0.6rem;
+}
+.czolo__opis {
+	margin: 0;
+	line-height: 1.42;
+}
+.czolo__licznik {
+	margin: 0;
+	font-family: var(--font-sans), system-ui, sans-serif;
+	font-size: 0.95rem;
+	color: var(--tusz-cichy);
+}
+@media (max-width: 960px) {
+	.czolo {
+		padding-block: 1.5rem 1.25rem;
+	}
+	.czolo__obok {
+		padding-bottom: 0;
+	}
+}
+
+/* Wiersz listy na podstronach (gracz, sprostowania, zapowiedzi): sprawa w kolumnie, uwaga na marginesie. */
+.wiersz-kartki {
+	padding-block: 1.9rem;
+	border-top: 1px solid var(--kreska-mocna);
+	scroll-margin-top: 1rem;
+}
+.wiersz-kartki:target {
+	background: var(--tlo-wnek);
+	box-shadow: -0.75rem 0 0 var(--tlo-wnek), 0.75rem 0 0 var(--tlo-wnek);
+}
+.wiersz-kartki__tytul {
+	margin: 0.3rem 0 0.6rem;
+	max-width: 30ch;
+	font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+}
+.wiersz-kartki__tekst {
+	margin: 0 0 0.6rem;
+	max-width: 62ch;
+}
+@media (max-width: 960px) {
+	.wiersz-kartki {
+		padding-block: 1.5rem;
+	}
+}
+
+/* Objaśnienie na dole podstrony: tytuł i tekst w kolumnie. */
+.objasnienie {
+	margin-top: var(--sekcja);
+}
+.objasnienie__tekst {
+	max-width: 62ch;
+	margin-top: 1rem;
+}
+.objasnienie__tekst p {
+	margin: 0 0 1rem;
+}
+.objasnienie__tekst a {
+	overflow-wrap: anywhere;
 }
 
 /* ===== Treść wpisów i stron (to, co piszesz w Markdown) ===== */
-.tresc {
-}
 .tresc > :first-child {
 	margin-top: 0;
 }
 .tresc h2 {
-	margin: 2.4rem 0 0.85rem;
-	font-size: 1.65rem;
-	letter-spacing: -0.01em;
+	margin: 3rem 0 1rem;
+	font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+	letter-spacing: -0.025em;
 }
 .tresc h3 {
-	margin: 2rem 0 0.5rem;
-	font-size: 1.25rem;
+	margin: 2.2rem 0 0.6rem;
+	font-size: 1.5rem;
+	letter-spacing: -0.012em;
 }
 .tresc p,
 .tresc ul,
 .tresc ol {
-	margin: 0 0 1.15rem;
+	margin: 0 0 1.2em;
+}
+.tresc ul,
+.tresc ol {
+	padding-left: 1.3rem;
 }
 .tresc li {
-	margin-bottom: 0.35rem;
+	margin-bottom: 0.5em;
 }
 .tresc li::marker {
 	color: var(--akcent);
 }
 .tresc blockquote {
 	margin: 2rem 0;
-	padding: 1rem 0;
-	border-block: 1px solid var(--kreska-mocna);
-	font-size: 1.3rem;
-	font-style: italic;
-	line-height: 1.45;
+	padding: 0;
+	font-size: 1.25em;
+	line-height: 1.4;
 }
 .tresc blockquote p:last-child {
 	margin-bottom: 0;
 }
 .tresc hr {
 	width: 6rem;
-	margin: 2.5rem auto;
+	margin: 2.5rem 0;
 	border: 0;
-	border-top: 3px double var(--kreska-mocna);
+	border-top: 1px solid var(--kreska-mocna);
 }
 .tresc img {
 	display: block;
-	margin: 1.75rem auto;
+	margin: 1.75rem 0;
 }
 .tresc code {
 	padding: 0.1em 0.3em;
 	background: var(--tlo-wnek);
-	font-size: 0.88em;
+	font-size: 0.85em;
 }
 .tresc pre {
 	overflow-x: auto;
@@ -474,114 +547,76 @@ a.etykieta:hover {
 	margin: 1.75rem 0;
 	border-collapse: collapse;
 	font-family: var(--font-sans), system-ui, sans-serif;
-	font-size: 0.9rem;
+	font-size: 1rem;
+	font-variant-numeric: tabular-nums;
 }
 .tresc th,
 .tresc td {
-	padding: 0.5rem 0.75rem;
+	padding: 0.65rem 1.25rem 0.65rem 0;
 	border-bottom: 1px solid var(--kreska);
 	text-align: left;
 	vertical-align: top;
 }
 .tresc th {
-	border-bottom: 2px solid var(--kreska-mocna);
+	border-bottom-color: var(--kreska-mocna);
 }
-
-/* Rozdziały: linia nad każdym „## …” (numery 01, 02… usunięte 25.12.2026) */
 .tresc .rozdzial {
-	margin-top: 2.6rem;
+	margin-top: 3rem;
 }
 .tresc > .rozdzial:first-child {
 	margin-top: 0;
 }
 .tresc .rozdzial > h2 {
-	margin: 0 0 0.9rem;
-	padding-top: 0.7rem;
-	border-top: 1px solid var(--kreska-mocna);
+	margin-top: 0;
 }
 
-/* Tekst wpisu: większy niż reszta strony, ok. 70 znaków w wierszu, tytuły rozdziałów wyraźnie większe od treści. */
+/* Tekst wpisu: większy niż reszta strony, ok. 70 znaków w wierszu. */
 .tresc--wpis {
-	font-size: 1.2rem;
-	line-height: 1.65;
+	font-size: 1.32rem;
+	line-height: 1.55;
 }
-.tresc--wpis p,
-.tresc--wpis ul,
-.tresc--wpis ol {
-	margin-bottom: 1.3rem;
-}
-/* Zwykłe łamanie wierszy: „pretty” skracało kilka ostatnich wierszy akapitu i prawy brzeg wyglądał na poszarpany. */
 .tresc--wpis p {
 	text-wrap: wrap;
 }
 .tresc--wpis .rozdzial {
-	margin-top: 3.25rem;
-}
-.tresc--wpis .rozdzial > h2 {
-	margin-bottom: 1rem;
-	padding-top: 0.9rem;
-	font-size: clamp(1.6rem, 3vw, 2rem);
-	font-weight: 900;
-	line-height: 1.12;
-	letter-spacing: -0.02em;
-}
-/* Nad pierwszym rozdziałem stoi już linia mapy interesów, więc druga jest zbędna. */
-.tresc--wpis > .rozdzial:first-child > h2 {
-	padding-top: 0;
-	border-top: 0;
+	margin-top: 3.75rem;
 }
 @media (max-width: 640px) {
 	.tresc--wpis {
-		font-size: 1.125rem;
-		line-height: 1.6;
+		font-size: 1.2rem;
 	}
 }
 
-/* „Gdzie leży środek”: żółte tło jak zakreślacz */
+/* „Gdzie leży środek” (starsze wpisy): osobne tło */
 .tresc [data-rozdzial='gdzie-lezy-srodek'] {
-	padding: 0.25rem 1.4rem 0.4rem;
-	background: var(--srodek-tlo);
-	border-top: 4px solid var(--zakreslacz);
-}
-.tresc [data-rozdzial='gdzie-lezy-srodek'] > h2 {
-	border-top: 0;
+	padding: 1.5rem 1.5rem 0.4rem;
+	background: var(--tlo-wnek);
 }
 
 /* Opinia autora: ostatni rozdział z własnym tytułem (klasę dodaje src/lib/rozdzialy.mjs).
-   Podpisany „Opinia autora”, z linią u góry i tytułem kursywą (linia z boku zamieniona na górną 25.12.2026).
-   Tylko we wpisach (.tresc--wpis). Na stronach takich jak polityka prywatności czy „O co chodzi” ostatni
-   rozdział to zwykły rozdział, a nie opinia. */
+   Osobna kartka: inne tło, kreska długopisu i podpis „Opinia autora”, żeby nikt nie pomylił jej z faktami.
+   Tylko we wpisach (.tresc--wpis). Na innych stronach ostatni rozdział to zwykły rozdział. */
 .tresc--wpis .rozdzial--opinia {
-	position: relative;
-	padding-top: 1rem;
-	border-top: 4px solid var(--akcent-tlo);
+	padding: 1.75rem 2rem 1rem;
+	background: var(--tlo-wnek);
 }
 .tresc--wpis .rozdzial--opinia::before {
 	content: 'Opinia autora';
-	display: block;
-	margin-bottom: 0.4rem;
-	font-family: var(--font-sans), system-ui, sans-serif;
-	font-size: 0.7rem;
-	font-weight: 700;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	display: inline-block;
+	margin-bottom: 1.1rem;
+	padding-bottom: 0.35rem;
+	background: var(--pismo) 0 100% / 100% 0.35rem no-repeat;
+	font-size: 1.3rem;
+	font-weight: 600;
+	line-height: 1.2;
 	color: var(--akcent);
 }
-.tresc--wpis .rozdzial--opinia > h2 {
-	border-top: 0;
-	padding-top: 0;
-	font-style: italic;
-}
-
-/* Inicjał: pierwsza litera tekstu duża i czerwona */
-.tresc--inicjal > p:first-child::first-letter,
-.tresc--inicjal > .rozdzial:first-child > h2 + p::first-letter {
-	float: left;
-	margin: 0.08em 0.1em 0 0;
-	font-size: 4.3em;
-	font-weight: 800;
-	line-height: 0.8;
-	color: var(--akcent);
+@media (max-width: 640px) {
+	.tresc--wpis .rozdzial--opinia,
+	.tresc [data-rozdzial='gdzie-lezy-srodek'] {
+		margin-inline: calc(-1 * var(--margines));
+		padding-inline: var(--margines);
+	}
 }
 
 /* ===== Miejsca na reklamy ===== */
@@ -592,9 +627,7 @@ a.etykieta:hover {
 .reklama__etykieta {
 	margin: 0 0 0.35rem;
 	font-family: var(--font-sans), system-ui, sans-serif;
-	font-size: 0.66rem;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	font-size: 0.85rem;
 	color: var(--tusz-cichy);
 }
 .reklama__miejsce {
@@ -603,17 +636,9 @@ a.etykieta:hover {
 	gap: 0.2rem;
 	min-height: var(--wysokosc-reklamy, 250px);
 	border: 1px dashed var(--kreska-mocna);
-	background: repeating-linear-gradient(
-		-45deg,
-		transparent 0 10px,
-		color-mix(in srgb, var(--tusz) 4%, transparent) 10px 20px
-	);
 	font-family: var(--font-sans), system-ui, sans-serif;
-	font-size: 0.8rem;
+	font-size: 0.9rem;
 	color: var(--tusz-cichy);
-}
-.reklama__miejsce small {
-	font-size: 0.72rem;
 }
 .reklama ins {
 	min-height: var(--wysokosc-reklamy, 250px);
@@ -629,39 +654,28 @@ a.etykieta:hover {
 }
 /* Pasek dostaje tylko reklamy poziome (Reklama.astro), więc i na telefonie zostaje niski. */
 
-/* ===== Motyw biały: żółte akcenty jako tło pod czarnym tekstem ===== */
-:root[data-theme='bialy'] .znak__aktywnie {
-	padding: 0 0.12em;
-	background: linear-gradient(transparent 52%, var(--akcent-tlo) 52% 94%, transparent 94%);
+/* Katalog działów: nazwa i jedno zdanie o czym. */
+.katalog {
+	margin: 0;
+	padding: 0;
+	list-style: none;
 }
-:root[data-theme='bialy'] .kicker {
-	display: inline-block;
-	padding: 0.15em 0.45em;
-	background: var(--akcent-tlo);
-	color: var(--na-zakreslaczu);
+.katalog li {
+	display: grid;
+	grid-template-columns: 13rem minmax(0, 1fr);
+	gap: 0 2.5rem;
+	align-items: baseline;
+	padding-block: 0.8rem;
+	border-bottom: 1px solid var(--kreska);
+	line-height: 1.4;
 }
-:root[data-theme='bialy'] .tresc--wpis .rozdzial--opinia::before {
-	display: inline-block;
-	padding: 0.15em 0.45em;
-	background: var(--akcent-tlo);
-	color: var(--na-zakreslaczu);
+.katalog a {
+	font-size: 1.5rem;
+	font-weight: 600;
+	letter-spacing: -0.015em;
 }
-:root[data-theme='bialy'] .tresc .rozdzial > h2::before {
-	padding: 0.1em 0.3em;
-	background: var(--akcent-tlo);
-	color: var(--na-zakreslaczu);
-}
-:root[data-theme='bialy'] .tresc--inicjal > p:first-child::first-letter,
-:root[data-theme='bialy'] .tresc--inicjal > .rozdzial:first-child > h2 + p::first-letter {
-	margin-right: 0.14em;
-	padding: 0.06em 0.1em 0;
-	background: var(--akcent-tlo);
-	color: var(--na-zakreslaczu);
-}
-:root[data-theme='bialy'] a:hover {
-	color: var(--tusz);
-	text-decoration-thickness: 3px;
-}
-:root[data-theme='bialy'] .tresc li::marker {
-	color: var(--tusz);
+@media (max-width: 640px) {
+	.katalog li {
+		grid-template-columns: 1fr;
+	}
 }

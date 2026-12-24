@@ -1,4 +1,5 @@
 ---
+import Znak from './Znak.astro';
 import { AUTOR, HASLO, KATEGORIE, POGODA_WLACZONA, REKLAMY } from '../ustawienia';
 
 const rok = new Date().getFullYear();
@@ -12,10 +13,7 @@ const reklamy = (REKLAMY.wlaczone && REKLAMY.klient !== '') || (import.meta.env.
 <footer class="stopka">
 	<div class="szeroki stopka__gora">
 		<div class="stopka__marka">
-			<a class="znak" href="/">
-				<span class="znak__aktywnie">aktywnie</span>
-				<span class="znak__narzekajacy">narzekający</span>
-			</a>
+			<Znak />
 			<p class="stopka__haslo">{HASLO}</p>
 		</div>
 		<nav aria-label="Działy w stopce">
@@ -81,55 +79,47 @@ const reklamy = (REKLAMY.wlaczone && REKLAMY.klient !== '') || (import.meta.env.
 
 <style>
 	.stopka {
-		margin-top: 5rem;
-		background: var(--stopka-tlo);
-		color: var(--stopka-tusz);
-		border-top: 6px solid var(--akcent-tlo);
+		margin-top: calc(var(--sekcja) * 1.2);
 	}
 	.stopka__gora {
 		display: grid;
-		grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1fr);
-		gap: 2rem;
-		padding-block: 2.75rem 2rem;
+		grid-template-columns: minmax(0, 1fr) auto var(--uwagi);
+		gap: 2.5rem var(--odstep);
 	}
-	.stopka .znak {
-		color: var(--stopka-tusz);
+	.stopka__gora::before {
+		content: '';
+		grid-column: 1 / -1;
+		border-top: 1px solid var(--kreska-mocna);
 	}
-	.stopka .znak__aktywnie {
-		font-size: 1.25rem;
-	}
-	.stopka .znak__narzekajacy {
-		font-size: 2.3rem;
+	.stopka__marka {
+		font-size: 3.4rem;
+		line-height: 1;
 	}
 	.stopka__haslo {
-		margin: 0.75rem 0 0;
-		color: var(--stopka-cichy);
+		max-width: 22ch;
+		margin: 1.1rem 0 0;
+		font-size: 1.2rem;
+		line-height: 1.35;
 	}
 	.stopka__tytul {
-		margin: 0 0 0.6rem;
-		font-family: var(--font-sans);
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		color: var(--stopka-cichy);
+		margin: 0 0 0.5rem;
+		font-size: 1.3rem;
+		font-weight: 600;
+		letter-spacing: -0.012em;
 	}
 	.stopka ul {
 		display: grid;
-		gap: 0.35rem;
+		gap: 0;
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		font-family: var(--font-sans);
-		font-size: 0.95rem;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 1rem;
 	}
 	.stopka nav a {
-		color: var(--stopka-tusz);
+		display: inline-block;
+		padding-block: 0.28rem;
 		text-decoration: none;
-	}
-	.stopka nav a:hover {
-		text-decoration: underline;
-		text-decoration-color: var(--akcent-tlo);
 	}
 	.stopka .stopka__dzialy {
 		grid-template-columns: repeat(2, max-content);
@@ -140,28 +130,36 @@ const reklamy = (REKLAMY.wlaczone && REKLAMY.klient !== '') || (import.meta.env.
 		flex-wrap: wrap;
 		justify-content: space-between;
 		gap: 0.25rem 2rem;
-		padding-block: 1rem 2rem;
-		border-top: 1px solid color-mix(in srgb, var(--stopka-tusz) 18%, transparent);
-		font-family: var(--font-sans);
-		font-size: 0.8rem;
-		color: var(--stopka-cichy);
+		padding-block: 2.5rem 2rem;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 0.92rem;
+		color: var(--tusz-cichy);
 	}
 	.stopka__dol p {
 		margin: 0;
 	}
 	.stopka__dol a {
 		color: inherit;
-		text-decoration-color: color-mix(in srgb, var(--stopka-cichy) 50%, transparent);
 	}
-	.stopka__dol a:hover {
-		color: var(--stopka-tusz);
-	}
-	@media (max-width: 720px) {
+	@media (max-width: 960px) {
 		.stopka__gora {
 			grid-template-columns: 1fr 1fr;
+			gap: 2rem 1.5rem;
 		}
 		.stopka__marka {
 			grid-column: 1 / -1;
+			font-size: 2.8rem;
+		}
+		.stopka__haslo {
+			max-width: none;
+		}
+		.stopka nav a {
+			padding-block: 0.45rem;
+		}
+	}
+	@media (max-width: 640px) {
+		.stopka .stopka__dzialy {
+			grid-template-columns: 1fr;
 		}
 	}
 </style>

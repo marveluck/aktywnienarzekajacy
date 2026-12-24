@@ -32,54 +32,67 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 ---
 
 <Baza tytul={NAZWA} opis={OPIS} duzyNaglowek dane={daneStrony()}>
-	<div class="szeroki">
-		<div class="pierwsza">
-			<div class="pierwsza__glowna">
-				{czolowka ? <KartaWpisu wpis={czolowka} wariant="czolowka" /> : <JakToDziala duzy />}
-			</div>
-			<aside class="pierwsza__bok">
-				<section aria-labelledby="najnowsze">
-					<h2 id="najnowsze" class="naglowek-sekcji">Najnowsze</h2>
-					{
-						najnowsze.length > 0 ? (
-							najnowsze.map((w) => <KartaWpisu wpis={w} wariant="kompakt" zdjecie="miniatura" liczbyWiersz={false} />)
-						) : (
-							<p class="pusto">{czolowka ? 'Tu pojawią się kolejne wpisy.' : 'Jeszcze pusto. Pierwszy wpis już wkrótce.'}</p>
-						)
-					}
-				</section>
-				<Reklama miejsce="bok" />
-			</aside>
+	<div class="szeroki glowna">
+		{
+			czolowka ? (
+				<KartaWpisu wpis={czolowka} wariant="czolowka">
+					<Reklama miejsce="bok" />
+				</KartaWpisu>
+			) : (
+				<JakToDziala duzy />
+			)
+		}
+		<section class="najnowsze" aria-labelledby="najnowsze">
+			<h2 id="najnowsze" class="ukryte">Najnowsze</h2>
 			{
-				pytanieDnia?.data.ktoZyskuje && (
-					<div class="pierwsza__pytanie">
-						<KtoZyskuje wpis={pytanieDnia.id} {...pytanieDnia.data.ktoZyskuje} wariant="strona" tytulWpisu={pytanieDnia.data.tytul} />
-					</div>
+				najnowsze.length > 0 ? (
+					najnowsze.map((w) => <KartaWpisu wpis={w} />)
+				) : (
+					<p class="pusto">{czolowka ? 'Tu pojawią się kolejne wpisy.' : 'Jeszcze pusto. Pierwszy wpis już wkrótce.'}</p>
 				)
 			}
-		</div>
+		</section>
 
 		{wSkrocie.length > 0 && <WSkrocie wpisy={wSkrocie} />}
+	</div>
 
+	{
+		pytanieDnia?.data.ktoZyskuje && (
+			<div class="pas">
+				<div class="szeroki">
+					<KtoZyskuje wpis={pytanieDnia.id} {...pytanieDnia.data.ktoZyskuje} wariant="strona" tytulWpisu={pytanieDnia.data.tytul} />
+				</div>
+			</div>
+		)
+	}
+
+	<div class="szeroki">
 		{
 			pelne.length > 0 && (
 				<div class="dzialy">
-					{pelne.map(({ k, nadrzedny, wpisy }) => (
-						<section class={`dzial dzial--${k.slug}`} aria-labelledby={`dzial-${k.slug}`}>
-							{nadrzedny && (
-								<p class="dzial__grupa">
-									<a href={`/${nadrzedny.slug}/`}>{nadrzedny.nazwa}</a>
-								</p>
-							)}
-							<h2 id={`dzial-${k.slug}`} class="dzial__nazwa">
-								<a href={`/${k.slug}/`}>{k.nazwa}</a>
-							</h2>
-							{wpisy.map((w, i) => (
-								<KartaWpisu wpis={w} wariant="kompakt" pokazKategorie={false} zdjecie={i === 0 ? 'duze' : undefined} liczbyWiersz={false} />
-							))}
-							<a class="dzial__wiecej" href={`/${k.slug}/`}>
-								Cały dział {k.nazwa}
-							</a>
+					{pelne.map(({ k, nadrzedny, wpisy: [pierwszy, ...inne] }) => (
+						<section class="dzial" aria-labelledby={`dzial-${k.slug}`}>
+							<div class="dzial__glowa">
+								<h2 id={`dzial-${k.slug}`} class="dzial__nazwa">
+									<a class="tytul-link" href={`/${k.slug}/`}>
+										{k.nazwa}
+									</a>
+								</h2>
+								{nadrzedny && (
+									<p class="meta">
+										w dziale <a href={`/${nadrzedny.slug}/`}>{nadrzedny.nazwa}</a>
+									</p>
+								)}
+							</div>
+							<KartaWpisu wpis={pierwszy} wariant="kompakt" pokazKategorie={false} zdjecie />
+							<div class="dzial__inne">
+								{inne.map((w) => (
+									<KartaWpisu wpis={w} wariant="kompakt" pokazKategorie={false} />
+								))}
+								<a class="dzial__wiecej" href={`/${k.slug}/`}>
+									Cały dział {k.nazwa}
+								</a>
+							</div>
 						</section>
 					))}
 				</div>
@@ -95,15 +108,16 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 					<h2 id="spis-dzialow" class="naglowek-sekcji">
 						{pelne.length > 0 ? 'Pozostałe działy' : 'Działy'}
 					</h2>
-					<div class="spis-dzialow__siatka">
-						{puste.map(({ k, nadrzedny }) => (
-							<a class={`kafel dzial--${k.slug}`} href={`/${k.slug}/`}>
-								<span class="kafel__grupa">{nadrzedny ? nadrzedny.nazwa : 'Dział'}</span>
-								<span class="kafel__nazwa">{k.nazwa}</span>
-								<span class="kafel__opis">{k.opis}</span>
-							</a>
+					<ul class="katalog">
+						{puste.map(({ k }) => (
+							<li>
+								<a class="tytul-link" href={`/${k.slug}/`}>
+									{k.nazwa}
+								</a>
+								<span>{k.opis}</span>
+							</li>
 						))}
-					</div>
+					</ul>
 				</section>
 			)
 		}
@@ -115,196 +129,88 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 </Baza>
 
 <style>
-	.pierwsza {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 21rem; /* 21rem minus 2rem odstępu = 304 px: mieści reklamę 300 × 250 */
-		gap: 3rem;
-		grid-template-areas: 'glowna bok' 'glowna pytanie';
-		grid-template-rows: auto 1fr;
-		row-gap: 0;
-		align-items: start;
-		padding-top: 1.5rem;
+	.glowna {
+		padding-top: 2.25rem;
 	}
-	.pierwsza__glowna {
-		grid-area: glowna;
-	}
-	.pierwsza__pytanie {
-		grid-area: pytanie;
-		padding-top: 1.5rem;
-	}
-	.pierwsza__bok {
-		grid-area: bok;
-	}
-	.pierwsza__bok,
-	.pierwsza__pytanie {
-		align-self: stretch;
-		padding-left: 2rem;
-		border-left: 1px solid var(--kreska);
-	}
-	.pierwsza__bok :global(.reklama) {
-		margin-bottom: 0;
+	.najnowsze {
+		margin-top: 2.75rem;
 	}
 
-	.dzialy {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
-		gap: 2.5rem 2rem;
-		margin-top: 3.5rem;
+	/* Gra na pasie przez całą szerokość okna */
+	.pas {
+		margin-top: var(--sekcja);
+		padding-block: 3rem;
+		background: var(--tlo-wnek);
 	}
-	/* Siedem działów na komputerze: cztery w pierwszym rzędzie i trzy szersze w drugim, bez pustego miejsca na końcu. */
-	@media (min-width: 1081px) {
-		.dzialy:has(> .dzial:nth-child(7):last-child) {
-			grid-template-columns: repeat(12, minmax(0, 1fr));
+
+	/* Dział: nazwa, pierwszy wpis ze zdjęciem, a na marginesie kolejne tytuły */
+	.dzialy {
+		margin-top: var(--sekcja);
+	}
+	.dzial {
+		display: grid;
+		grid-template-columns: 12rem minmax(0, 1fr) var(--uwagi);
+		gap: 1rem 2.5rem;
+		align-items: start;
+		padding-block: 1.5rem 2.25rem;
+		border-top: 1px solid var(--kreska-mocna);
+	}
+	.dzial__nazwa {
+		margin: 0;
+		font-size: 2rem;
+		line-height: 1.02;
+		letter-spacing: -0.028em;
+		overflow-wrap: break-word;
+	}
+	.dzial__inne {
+		display: grid;
+		gap: 1.2rem;
+	}
+	.dzial__wiecej {
+		justify-self: start;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 0.95rem;
+		line-height: 1.6;
+	}
+
+	.spis-dzialow {
+		margin-top: var(--sekcja);
+	}
+	@media (max-width: 960px) {
+		.glowna {
+			padding-top: 1.5rem;
 		}
-		.dzialy:has(> .dzial:nth-child(7):last-child) > .dzial {
-			grid-column: span 3;
+		/* Na węższych ekranach zostaje jedna reklama (pasek niżej), żeby nie stały dwie pod rząd. */
+		.glowna :global(.karta__margines .reklama) {
+			display: none;
 		}
-		.dzialy:has(> .dzial:nth-child(7):last-child) > .dzial:nth-child(n + 5) {
-			grid-column: span 4;
+		.pas {
+			padding-block: 2rem;
+		}
+		.dzial {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 1rem;
+			padding-block: 1.1rem 1.75rem;
+		}
+		.dzial__glowa {
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: 1rem;
+		}
+	}
+	@media (min-width: 641px) and (max-width: 960px) {
+		.dzial__inne {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.dzial__wiecej {
+			grid-column: 1 / -1;
 		}
 	}
 	/* Na telefonie po dwa wpisy z działu, reszta pod linkiem „Cały dział”. */
 	@media (max-width: 640px) {
-		.dzial > :global(.karta:nth-of-type(n + 3)) {
+		.dzial__inne > :global(.karta:nth-of-type(n + 2)) {
 			display: none;
-		}
-	}
-	.dzial {
-		border-top: 6px solid var(--kolor-kat);
-		padding-top: 0.75rem;
-	}
-	.dzial__grupa {
-		margin: 0 0 0.15rem;
-		/* Wiersz o wysokości 24 px, bo tyle ma mieć obszar kliknięcia (WCAG 2.2). */
-		line-height: 1.5rem;
-		position: relative;
-		z-index: 1;
-		font-family: var(--font-sans);
-		font-size: 0.68rem;
-		font-weight: 700;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-	}
-	.dzial__grupa a {
-		display: inline-block;
-		color: var(--tusz-cichy);
-		text-decoration: none;
-	}
-	.dzial__nazwa {
-		margin: 0 0 0.25rem;
-		font-family: var(--font-display), Impact, sans-serif;
-		font-size: 2.2rem;
-		font-weight: 400;
-		line-height: 1;
-		letter-spacing: 0.01em;
-		text-transform: uppercase;
-	}
-	/* Dział bez nadpisu grupy dostaje tyle samo miejsca, żeby nazwy i zdjęcia w kolumnach stały równo. */
-	@media (min-width: 641px) {
-		.dzial:not(:has(.dzial__grupa)) .dzial__nazwa {
-			margin-top: 1.68rem;
-		}
-	}
-	.dzial__nazwa a {
-		color: var(--kolor-kat);
-		text-decoration: none;
-	}
-	.dzial__nazwa a:hover {
-		color: var(--tusz);
-	}
-	.dzial__wiecej {
-		display: inline-block;
-		margin-top: 0.75rem;
-		font-family: var(--font-sans);
-		font-size: 0.8rem;
-		font-weight: 700;
-		color: var(--kolor-kat);
-		text-decoration: none;
-	}
-	.dzial__wiecej:hover {
-		color: var(--tusz);
-	}
-
-	/* Spis działów bez wpisów (albo wszystkich, gdy strona jest jeszcze pusta) */
-	.spis-dzialow {
-		margin-top: 3.5rem;
-	}
-	.spis-dzialow__siatka {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-		gap: 1rem;
-		margin-top: 1rem;
-	}
-	.kafel {
-		display: grid;
-		align-content: start;
-		gap: 0.3rem;
-		padding: 1rem 1.1rem 1.1rem;
-		border-top: 5px solid var(--kolor-kat);
-		background: var(--tlo-wnek);
-		text-decoration: none;
-	}
-	.kafel__grupa {
-		font-family: var(--font-sans);
-		font-size: 0.66rem;
-		font-weight: 700;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		color: var(--tusz-cichy);
-	}
-	.kafel__nazwa {
-		font-family: var(--font-display), Impact, sans-serif;
-		font-size: 1.9rem;
-		line-height: 1;
-		text-transform: uppercase;
-		color: var(--kolor-kat);
-	}
-	.kafel__opis {
-		font-size: 0.95rem;
-		line-height: 1.4;
-		color: var(--tusz-cichy);
-	}
-	.kafel:hover .kafel__nazwa {
-		color: var(--tusz);
-	}
-
-	@media (max-width: 960px) {
-		/* Na węższych ekranach najpierw wiadomości („Najnowsze”), a dopiero potem pytanie dnia. */
-		.pierwsza {
-			grid-template-columns: 1fr;
-			grid-template-areas: 'glowna' 'bok' 'pytanie';
-			grid-template-rows: auto;
-			gap: 2.5rem;
-		}
-		.pierwsza__pytanie {
-			padding-top: 0;
-		}
-		.pierwsza__bok,
-		.pierwsza__pytanie {
-			padding-left: 0;
-			border-left: 0;
-		}
-		/* Na węższych ekranach zostaje jedna reklama (pasek niżej), żeby nie stały dwie pod rząd. */
-		.pierwsza__bok :global(.reklama) {
-			display: none;
-		}
-	}
-	/* Tablet: „Najnowsze” stoją pod czołówką na całą szerokość, więc w dwóch kolumnach. */
-	@media (min-width: 641px) and (max-width: 960px) {
-		.pierwsza__bok section {
-			display: grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			column-gap: 2rem;
-			align-items: start;
-		}
-		.pierwsza__bok .naglowek-sekcji,
-		.pierwsza__bok .pusto {
-			grid-column: 1 / -1;
-		}
-	}
-	@media (max-width: 640px) {
-		.pierwsza {
-			padding-top: 1rem;
 		}
 	}
 </style>

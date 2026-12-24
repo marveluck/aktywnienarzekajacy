@@ -1,9 +1,9 @@
 ---
-// Przełącznik kolorów strony: papier, biały z żółtymi akcentami, ciemny (domyślny).
+// Przełącznik kolorów strony: biały (domyślny), papier, ciemny.
 // Wybór zapamiętuje przeglądarka czytelnika (localStorage), na jego prośbę, bez ciasteczek.
 const MOTYWY = [
+	{ klucz: 'bialy', nazwa: 'Biały' },
 	{ klucz: 'papier', nazwa: 'Papier' },
-	{ klucz: 'bialy', nazwa: 'Biały z żółtym' },
 	{ klucz: 'ciemny', nazwa: 'Ciemny' },
 ];
 ---
@@ -20,10 +20,9 @@ const MOTYWY = [
 
 <script>
 	const przyciski = [...document.querySelectorAll<HTMLButtonElement>('[data-motyw]')];
-	const ciemnySystem = window.matchMedia('(prefers-color-scheme: dark)');
 
 	function obecny() {
-		return document.documentElement.dataset.theme ?? 'ciemny';
+		return document.documentElement.dataset.theme ?? 'bialy';
 	}
 	function zaznacz() {
 		const m = obecny();
@@ -42,7 +41,6 @@ const MOTYWY = [
 			zaznacz();
 		}),
 	);
-	ciemnySystem.addEventListener('change', zaznacz);
 	zaznacz();
 </script>
 
@@ -50,14 +48,14 @@ const MOTYWY = [
 	.motywy {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.35rem;
+		gap: 0.55rem;
 	}
 	.motyw {
 		position: relative;
 		width: 1.15rem;
 		height: 1.15rem;
 		padding: 0;
-		border: 1.5px solid var(--tusz);
+		border: 1px solid var(--tusz);
 		border-radius: 50%;
 		cursor: pointer;
 	}
@@ -65,24 +63,25 @@ const MOTYWY = [
 	.motyw::after {
 		content: '';
 		position: absolute;
-		inset: -0.45rem -0.2rem;
-	}
-	.motyw--papier {
-		background: linear-gradient(135deg, #f6f1e7 50%, #c2261b 50%);
+		inset: -0.8rem -0.28rem;
 	}
 	.motyw--bialy {
-		background: linear-gradient(135deg, #ffffff 50%, #ffd400 50%);
+		background: #ffffff;
+	}
+	.motyw--papier {
+		background: #e9dfc8;
 	}
 	.motyw--ciemny {
-		background: linear-gradient(135deg, #12110e 50%, #f0eadc 50%);
+		background: #141516;
 	}
-	.motyw[aria-pressed='true'] {
-		outline: 2px solid var(--tusz);
-		outline-offset: 2px;
-	}
-	.motyw:focus-visible {
-		outline: 2px solid var(--akcent);
-		outline-offset: 2px;
+	/* Wybrany kolor zakreślony czerwonym kółkiem */
+	.motyw[aria-pressed='true']::before {
+		content: '';
+		position: absolute;
+		inset: -0.42rem;
+		background: var(--akcent);
+		-webkit-mask: var(--znak-kolo) center / contain no-repeat;
+		mask: var(--znak-kolo) center / contain no-repeat;
 	}
 	.motyw__opis {
 		position: absolute;

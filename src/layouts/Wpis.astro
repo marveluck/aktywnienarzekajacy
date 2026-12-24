@@ -9,6 +9,7 @@ import KtoZyskuje from '../components/KtoZyskuje.astro';
 import Komentarze from '../components/Komentarze.astro';
 import MapaInteresow from '../components/MapaInteresow.astro';
 import Reklama from '../components/Reklama.astro';
+import Tytul from '../components/Tytul.astro';
 import { twardeSpacje } from '../lib/typografia.mjs';
 import ZapisNewsletter from '../components/ZapisNewsletter.astro';
 import Zrodla from '../components/Zrodla.astro';
@@ -71,7 +72,8 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 				<span>{minutyCzytania(wpis)} min czytania</span>
 				{szkic && <span class="szkic">szkic, niewidoczny na stronie</span>}
 			</p>
-			<h1 class="wpis__tytul">{twardeSpacje(tytul)}</h1>
+			<h1 class="wpis__tytul"><Tytul tytul={tytul} /></h1>
+			<div class="kartka wpis__wstep">
 			<p class="wpis__zajawka">{twardeSpacje(zajawka)}</p>
 			<div class="wpis__podpis">
 				<p>Pisze <strong>{AUTOR}</strong></p>
@@ -98,6 +100,7 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 						</a>
 					)}
 				</p>
+			</div>
 			</div>
 			{
 				aktualizacja && aktualizacja_opis && (
@@ -137,7 +140,7 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 		{
 			okladka && (
 				<figure class:list={['szeroki', 'wpis__okladka', { 'wpis__okladka--pionowa': pionowa }]}>
-					<div class="wpis__okladka-ramka" style={pionowa ? `--tlo: url('${okladka}')` : undefined}>
+					<div class="wpis__okladka-ramka" style={pionowa ? `--zdjecie: url('${okladka}')` : undefined}>
 						<img
 							src={okladka}
 							srcset={srcsetZdjecia(wpis.id, okladka, wymiary?.[0])}
@@ -185,7 +188,7 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 			w_skrocie.length > 0 && (
 				<aside class="szeroki wpis__skrot-ramka" aria-labelledby="w-skrocie">
 					<div class="wpis__skrot">
-						<p id="w-skrocie" class="kicker">
+						<p id="w-skrocie" class="wpis__skrot-tytul">
 							W skrócie
 						</p>
 						<ul>
@@ -208,7 +211,7 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 
 		<div class="szeroki wpis__uklad">
 			<div class="wpis__kolumna">
-				<div class="tresc tresc--inicjal tresc--wpis" id="tekst">
+				<div class="tresc tresc--wpis" id="tekst">
 					<slot />
 				</div>
 				{!szkic && maOpinie && <GlosOpinii wpis={wpis.id} />}
@@ -219,7 +222,7 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 				{
 					moj_interes && (
 						<aside class="moj-interes" aria-label="Mój interes w tej sprawie">
-							<p class="moj-interes__pieczatka">Mój interes w tej sprawie</p>
+							<p class="moj-interes__tytul">Mój interes w tej sprawie</p>
 							<p class="moj-interes__tekst">{moj_interes}</p>
 						</aside>
 					)
@@ -365,38 +368,35 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 	.postep span {
 		display: block;
 		height: 100%;
-		background: var(--akcent-tlo);
+		background: var(--akcent);
 		transform: scaleX(0);
 		transform-origin: 0 50%;
 	}
 
+	/* Tytuł na całą szerokość, pod nim zajawka, a na marginesie kto i kiedy to napisał */
 	.wpis__glowa {
-		padding-top: 2.5rem;
+		padding-top: 2.25rem;
 	}
 	.wpis__tytul {
-		max-width: 22ch;
-		margin: 0.9rem 0 0.9rem;
-		font-size: clamp(2.3rem, 5.6vw, 4.4rem);
-		font-weight: 800;
-		line-height: 1.02;
-		letter-spacing: -0.028em;
+		max-width: 24ch;
+		margin: 0.6rem 0 1.5rem;
+		font-size: clamp(2.5rem, 6vw, 5.1rem);
+		line-height: 1.03;
+		letter-spacing: -0.032em;
 	}
 	.wpis__zajawka {
-		max-width: 58ch;
-		margin: 0 0 1.5rem;
-		font-size: clamp(1.2rem, 2.2vw, 1.4rem);
-		line-height: 1.45;
-		color: var(--tusz-cichy);
+		max-width: 56ch;
+		margin: 0;
+		font-size: clamp(1.25rem, 2vw, 1.5rem);
+		line-height: 1.42;
 	}
 	.wpis__podpis {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.4rem 1.75rem;
-		padding-block: 0.7rem;
-		border-top: 1px solid var(--kreska-mocna);
-		font-family: var(--font-sans);
-		font-size: 0.82rem;
+		display: grid;
+		gap: 0.15rem;
+		padding-top: 0.35rem;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 0.95rem;
+		line-height: 1.6;
 		color: var(--tusz-cichy);
 	}
 	.wpis__podpis p {
@@ -407,13 +407,9 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 	}
 	.wpis__skroty {
 		display: flex;
-		gap: 1rem;
-		margin-left: auto !important;
-	}
-	.wpis__skroty a {
-		font-weight: 600;
-		color: var(--tusz);
-		text-decoration-color: var(--akcent-tlo);
+		flex-wrap: wrap;
+		gap: 0 1rem;
+		white-space: nowrap;
 	}
 	/* Na telefonie mapa interesów zajmuje kilka ekranów, więc jest skrót prosto do tekstu. */
 	@media (min-width: 641px) {
@@ -423,86 +419,57 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 	}
 	.wpis__zaktualizowano {
 		color: inherit;
-		text-decoration-color: var(--akcent-tlo);
-		text-underline-offset: 0.18em;
-	}
-	.wpis__zaktualizowano:hover {
-		color: var(--tusz);
-	}
-	.wpis__aktualizacja {
-		max-width: calc(var(--szer-waska) + 4rem);
-		margin: 0.25rem 0 1.25rem;
-		padding: 0.7rem 1rem;
-		border-top: 3px solid var(--akcent-tlo);
-		background: var(--tlo-wnek);
-		font-family: var(--font-sans);
-		font-size: 0.88rem;
-		line-height: 1.5;
-	}
-	.wpis__aktualizacja a {
-		color: var(--tusz);
-		font-weight: 600;
-		text-decoration-color: var(--akcent-tlo);
-		text-decoration-thickness: 2px;
 	}
 
+	/* Dopiski nad tekstem: aktualizacja i zapowiedzi do sprawdzenia */
+	.wpis__aktualizacja,
 	.wpis__sprawdzimy {
-		max-width: calc(var(--szer-waska) + 4rem);
-		margin: 0.25rem 0 1.25rem;
-		padding: 0.7rem 1rem;
-		border-top: 3px solid var(--kreska-mocna);
+		max-width: 48rem;
+		margin: 1.5rem 0 0;
+		padding: 1rem 1.25rem;
 		background: var(--tlo-wnek);
-		font-family: var(--font-sans);
-		font-size: 0.88rem;
-		line-height: 1.5;
+		font-size: 1.1rem;
+		line-height: 1.45;
+	}
+	.wpis__aktualizacja strong,
+	.wpis__sprawdzimy-tytul {
+		color: var(--akcent);
 	}
 	.wpis__sprawdzimy-tytul {
-		margin: 0 0 0.35rem;
-		font-size: 0.72rem;
-		font-weight: 800;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
+		margin: 0 0 0.4rem;
+		font-size: 1.25rem;
+		font-weight: 600;
 	}
 	.wpis__sprawdzimy ul {
 		display: grid;
-		gap: 0.4rem;
+		gap: 0.6rem;
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 	.wpis__sprawdzimy li strong {
-		margin-right: 0.5rem;
+		margin-right: 0.4rem;
 		white-space: nowrap;
 	}
 	.wpis__sprawdzimy-status {
-		margin-right: 0.5rem;
-		padding: 0.05rem 0.4rem;
-		border: 1.5px solid currentColor;
-		font-size: 0.68rem;
-		font-weight: 800;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--tusz-cichy);
-	}
-	.wpis__sprawdzimy a {
-		color: var(--tusz);
-		text-decoration-color: var(--akcent-tlo);
-		text-decoration-thickness: 2px;
-		text-underline-offset: 0.18em;
+		margin-right: 0.4rem;
+		font-weight: 700;
+		color: var(--akcent);
 	}
 	.wpis__sprawdzimy-wiecej {
-		margin: 0.5rem 0 0;
-		font-weight: 600;
+		margin: 0.75rem 0 0;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 0.95rem;
 	}
 
 	.wpis__okladka {
-		margin-block: 0.5rem 2rem;
+		margin-block: 2rem 0;
 	}
 	.wpis__okladka img {
 		display: block;
 		width: 100%;
 		height: auto;
-		max-height: 34rem;
+		max-height: 38rem;
 		object-fit: cover;
 		object-position: 50% 15%;
 	}
@@ -512,74 +479,84 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 		justify-content: center;
 		overflow: hidden;
 		isolation: isolate;
-		background: var(--tusz);
+		background: var(--tlo-wnek);
 	}
 	.wpis__okladka--pionowa .wpis__okladka-ramka::before {
 		content: '';
 		position: absolute;
 		inset: -3rem;
 		z-index: -1;
-		background: var(--tlo) center / cover no-repeat;
+		background: var(--zdjecie) center / cover no-repeat;
 		filter: blur(28px) saturate(1.1) brightness(0.85);
 	}
 	.wpis__okladka--pionowa img {
 		width: auto;
 		max-width: 100%;
-		height: auto;
-		max-height: 34rem;
+		max-height: 38rem;
 		object-fit: contain;
-		box-shadow: 0 0 2.5rem rgb(0 0 0 / 0.25);
 	}
 	.wpis__okladka figcaption {
-		margin-top: 0.5rem;
-		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		margin-top: 0.6rem;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 0.88rem;
+		line-height: 1.5;
 		color: var(--tusz-cichy);
 	}
-
-	.wpis__mapa {
-		margin-top: 0.75rem;
+	.wpis__okladka figcaption a {
+		color: inherit;
 	}
+
 	.wpis__skrot-ramka {
-		margin-bottom: 1.5rem;
+		margin-top: 2.75rem;
 	}
 	.wpis__skrot {
-		padding-top: 0.7rem;
-		border-top: 3px solid var(--kreska-mocna);
+		padding-top: 1rem;
+		border-top: 1px solid var(--kreska-mocna);
+	}
+	.wpis__skrot-tytul {
+		margin: 0;
+		font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+		font-weight: 600;
+		line-height: 1.1;
+		letter-spacing: -0.02em;
 	}
 	.wpis__skrot ul {
-		margin: 0.6rem 0 0;
-		padding-left: 1.1rem;
-		font-size: 1.05rem;
-		line-height: 1.5;
+		margin: 1rem 0 0;
+		padding-left: 1.2rem;
+		line-height: 1.45;
 	}
 	.wpis__skrot li {
-		margin-bottom: 0.6rem;
+		margin-bottom: 0.7rem;
 		break-inside: avoid;
 	}
 	/* Na komputerze dwie kolumny na całą szerokość: ramka jest o połowę niższa i szybciej widać tekst. */
 	@media (min-width: 961px) {
 		.wpis__skrot ul {
 			column-count: 2;
-			column-gap: 3rem;
+			column-gap: 3.5rem;
 		}
 	}
 	.wpis__skrot li::marker {
 		color: var(--akcent);
 	}
+	.wpis__mapa {
+		margin-top: 2.75rem;
+	}
 
 	.wpis__uklad {
 		display: grid;
-		grid-template-columns: minmax(0, var(--szer-waska)) 19rem; /* 19rem = 304 px: mieści reklamę 300 × 250 */
+		grid-template-columns: minmax(0, var(--szer-waska)) var(--uwagi);
 		justify-content: space-between;
 		gap: 3rem;
-		padding-top: 2.5rem;
+		padding-top: 4rem;
 	}
 	.wpis__kolumna {
 		min-width: 0;
 	}
 	.wpis__gra {
-		margin-top: 3rem;
+		margin-top: 3.5rem;
+		padding: 1.75rem 2rem;
+		background: var(--tlo-wnek);
 	}
 	.wpis__reklama-w-tekscie:not(:has(*)) {
 		display: none;
@@ -591,17 +568,15 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 			display: none;
 		}
 	}
-	.wpis__bok {
-		display: grid;
-		align-content: start;
-		gap: 2rem;
-		position: sticky;
-		top: 1.5rem;
-		align-self: start;
-	}
 	/* Na niskim ekranie spis treści z reklamą bywa wyższy niż okno. Wtedy kolumnę da się przewinąć osobno,
 	   zamiast ucinać jej dół. */
 	.wpis__bok {
+		display: grid;
+		align-content: start;
+		align-self: start;
+		gap: 2rem;
+		position: sticky;
+		top: 1.5rem;
 		max-height: calc(100vh - 3rem);
 		overflow-y: auto;
 		scrollbar-width: thin;
@@ -609,74 +584,59 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 
 	.spis__tytul {
 		margin: 0 0 0.5rem;
-		padding-top: 0.55rem;
-		border-top: 3px solid var(--kreska-mocna);
-		font-family: var(--font-sans);
-		font-size: 0.75rem;
-		font-weight: 700;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
+		font-size: 1.3rem;
+		font-weight: 600;
+		letter-spacing: -0.012em;
 	}
 	.spis ol {
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		font-family: var(--font-sans);
-		font-size: 0.88rem;
 	}
 	.spis a {
 		display: block;
-		padding: 0.4rem 0 0.4rem 0.75rem;
-		border-left: 2px solid var(--kreska);
+		padding-block: 0.28rem;
+		font-size: 1.05rem;
+		line-height: 1.35;
 		color: var(--tusz-cichy);
 		text-decoration: none;
 	}
 	.spis a:hover {
 		color: var(--tusz);
 	}
+	/* Czytany rozdział ma kolor długopisu */
 	.spis a[aria-current] {
-		border-left-color: var(--akcent-tlo);
-		color: var(--tusz);
-		font-weight: 600;
+		color: var(--akcent);
 	}
 
+	/* „Mój interes w tej sprawie”: dopisek autora własną ręką */
 	.moj-interes {
-		position: relative;
-		margin: 3rem 0 0;
-		padding: 1.6rem 1.4rem 1.2rem;
-		border: 2px solid var(--tusz);
-	}
-	.moj-interes__pieczatka {
-		position: absolute;
-		top: 0;
-		left: 1rem;
-		margin: 0;
-		padding: 0.15rem 0.6rem;
-		background: var(--tlo);
-		border: 2px solid var(--akcent-tlo);
+		margin: 3.5rem 0 0;
 		color: var(--akcent);
-		font-family: var(--font-sans);
-		font-size: 0.7rem;
-		font-weight: 800;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		transform: translateY(-55%) rotate(-2deg);
 	}
-	:global([data-theme='bialy']) .moj-interes__pieczatka {
-		background: var(--akcent-tlo);
+	.moj-interes__tytul {
+		display: inline-block;
+		margin: 0 0 0.8rem;
+		padding-bottom: 0.4rem;
+		background: var(--pismo) 0 100% / 100% 0.35rem no-repeat;
+		font-size: 1.5rem;
+		font-weight: 600;
+		line-height: 1.2;
 	}
 	.moj-interes__tekst {
 		margin: 0;
-		font-size: 1.05rem;
+		font-size: 1.25rem;
+		line-height: 1.45;
 	}
 
 	.czytaj-dalej {
-		margin-top: 3.5rem;
+		margin-top: var(--sekcja);
 	}
 	.czytaj-dalej__siatka {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0 2rem;
+		gap: 1.5rem 2.5rem;
+		margin-top: 1.4rem;
 	}
 
 	@media (max-width: 1080px) {
@@ -692,13 +652,24 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 		.czytaj-dalej__siatka {
 			grid-template-columns: 1fr;
 		}
-		.wpis__skroty {
-			margin-left: 0 !important;
-		}
 	}
 	@media (max-width: 640px) {
+		.wpis__skroty {
+			gap: 0 0.7rem;
+			font-size: 0.92rem;
+		}
 		.wpis__glowa {
-			padding-top: 1.5rem;
+			padding-top: 1.25rem;
+		}
+		.wpis__okladka {
+			margin-top: 1.5rem;
+		}
+		.wpis__uklad {
+			padding-top: 3rem;
+		}
+		.wpis__gra {
+			margin-inline: calc(-1 * var(--margines));
+			padding: 1.5rem var(--margines);
 		}
 	}
 </style>

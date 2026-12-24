@@ -157,7 +157,6 @@ const UWAGA_WYSZLO =
 	<style is:inline set:html={css} slot="head" />
 	<article class="szeroki pogoda">
 		<header class="pogoda__glowa">
-			<p class="kicker">Prognoza dla 10 miast</p>
 			<h1>Pogoda długoterminowa bez udawania</h1>
 			<p class="pogoda__lead">
 				Na tydzień liczby, na dwa tygodnie widełki. Tyle naprawdę wiadomo. Reszta to zgadywanie.
@@ -451,7 +450,9 @@ const UWAGA_WYSZLO =
 	.pogoda {
 		padding-top: 2.75rem;
 	}
-	.pogoda__glowa,
+	.pogoda__glowa {
+		max-width: 56rem;
+	}
 	.skad {
 		max-width: 46rem;
 	}
@@ -465,32 +466,28 @@ const UWAGA_WYSZLO =
 		}
 	}
 	.pogoda h1 {
-		margin: 0.6rem 0 0.75rem;
-		font-size: clamp(2.4rem, 6.5vw, 4rem);
-		font-weight: 800;
-		line-height: 1.02;
-		letter-spacing: -0.025em;
+		margin: 0 0 1.25rem;
+		font-size: clamp(2.5rem, 6.2vw, 5rem);
+		line-height: 1.03;
+		letter-spacing: -0.032em;
 	}
 	.pogoda__lead {
 		margin: 0 0 1.25rem;
-		font-size: 1.3rem;
-		font-style: italic;
-		color: var(--tusz-cichy);
+		max-width: 56ch;
+		font-size: clamp(1.25rem, 2vw, 1.5rem);
+		line-height: 1.42;
 	}
 	.pogoda__pobrano {
 		margin: 0;
-		padding-top: 0.7rem;
-		border-top: 1px solid var(--kreska-mocna);
-		font-family: var(--font-sans);
-		font-size: 0.82rem;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 0.95rem;
 		color: var(--tusz-cichy);
 	}
 	.stare {
 		margin: 0.9rem 0 0;
 		padding: 0.7rem 0.9rem;
-		background: var(--zakreslacz);
-		color: var(--na-zakreslaczu);
-		font-size: 1rem;
+		background: var(--akcent);
+		color: var(--tlo);
 	}
 	.pogoda__kol > section,
 	.pogoda__kol > .miejsce,
@@ -512,10 +509,7 @@ const UWAGA_WYSZLO =
 	.miasta legend {
 		margin-bottom: 0.5rem;
 		padding: 0;
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
+		font-size: 0.95rem;
 		color: var(--tusz-cichy);
 	}
 	.miasta label {
@@ -529,11 +523,9 @@ const UWAGA_WYSZLO =
 	}
 	.miasta span {
 		display: block;
-		padding: 0.45rem 0.9rem;
-		border-radius: 2rem;
-		border: 1px solid var(--kreska-mocna);
-		font-size: 0.82rem;
-		font-weight: 600;
+		padding: 0.6rem 1rem;
+		border: 1px solid var(--tusz-cichy);
+		font-size: 1rem;
 		line-height: 1.3;
 	}
 	.miasta label:hover span {
@@ -550,32 +542,26 @@ const UWAGA_WYSZLO =
 
 	.legenda ul {
 		margin: 0;
-		padding: 0.6rem 0 0 1.1rem;
-		font-size: 1rem;
+		padding: 1rem 0 0 1.2rem;
 	}
 	.legenda li {
 		margin-bottom: 0.45rem;
 	}
 	.skrot {
 		margin-top: 2.5rem;
-		padding: 0.9rem 1.1rem;
-		border-top: 4px solid var(--akcent-tlo);
-		background: color-mix(in srgb, var(--akcent-tlo) 10%, transparent);
-		max-width: 46rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--kreska-mocna);
 	}
 	.skrot__tytul {
-		margin: 0 0 0.4rem;
-		font-family: var(--font-sans);
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
+		margin: 0 0 0.9rem;
+		font-size: clamp(1.6rem, 2.6vw, 2.1rem);
 	}
 	.skrot__tytul span {
 		margin-left: 0.4rem;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 0.95rem;
 		font-weight: 400;
 		letter-spacing: 0;
-		text-transform: none;
 		color: var(--tusz-cichy);
 	}
 	.skrot ul {
@@ -586,13 +572,9 @@ const UWAGA_WYSZLO =
 	}
 	.komentarz__tytul {
 		margin: 0 0 0.3rem;
-		padding-top: 0.7rem;
-		border-top: 3px solid var(--kreska-mocna);
-		font-family: var(--font-serif), system-ui, sans-serif;
-		font-size: clamp(1.5rem, 3vw, 1.9rem);
-		font-style: italic;
-		font-weight: 600;
-		line-height: 1.15;
+		padding-top: 1rem;
+		border-top: 1px solid var(--kreska-mocna);
+		font-size: clamp(1.6rem, 2.6vw, 2.1rem);
 	}
 	.pytania dl {
 		margin: 0;
@@ -615,9 +597,12 @@ const UWAGA_WYSZLO =
 	.portale__skad,
 	.rozliczenie__uwaga,
 	.skad p {
-		font-family: var(--font-sans);
-		font-size: 0.82rem;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 0.95rem;
 		color: var(--tusz-cichy);
+	}
+	.komentarz .komentarz__data {
+		color: var(--akcent);
 	}
 	.portale ul {
 		margin: 0;
@@ -630,29 +615,20 @@ const UWAGA_WYSZLO =
 	}
 	.portale blockquote {
 		margin: 0;
-		font-size: 1.4rem;
-		font-weight: 800;
+		font-size: 1.5rem;
+		font-weight: 600;
 		line-height: 1.2;
 	}
 	.portale p {
 		margin: 0.4rem 0 0;
 	}
 	.portale__opinia {
-		font-family: var(--font-sans);
-		font-size: 0.68rem;
 		font-weight: 700;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
 		color: var(--akcent);
-	}
-	:global([data-theme='bialy']) .portale__opinia {
-		background: var(--akcent-tlo);
-		padding: 0.05rem 0.3rem;
 	}
 	.rozliczenie__czeka {
 		padding: 0.7rem 0.9rem;
 		background: var(--tlo-wnek);
-		font-style: italic;
 	}
 	.miejsce {
 		padding: 1rem;
@@ -671,8 +647,8 @@ const UWAGA_WYSZLO =
 
 	@media (max-width: 560px) {
 		.miasta span {
-			padding: 0.4rem 0.7rem;
-			font-size: 0.78rem;
+			padding: 0.6rem 0.75rem;
+			font-size: 0.95rem;
 		}
 	}
 </style>

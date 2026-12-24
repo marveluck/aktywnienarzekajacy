@@ -18,14 +18,14 @@ const krotkaData = (d: Date) => d.toLocaleDateString('pl-PL', { day: 'numeric', 
 	<ul class="w-skrocie__lista">
 		{
 			wpisy.map((w) => (
-				<li class={`w-skrocie__pozycja dzial--${w.data.kategoria}`}>
-					<span class="w-skrocie__meta">
+				<li class="w-skrocie__pozycja">
+					<span class="meta">
+						<span class="etykieta">{kategoria(w.data.kategoria)?.nazwa}</span>
 						<time datetime={w.data.data.toISOString().slice(0, 10)} data-wzgledna title={w.data.data.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' })}>
 							{krotkaData(w.data.data)}
 						</time>
-						<span class="w-skrocie__dzial">{kategoria(w.data.kategoria)?.nazwa}</span>
 					</span>
-					<a class="w-skrocie__tytul" href={adresWpisu(w)}>
+					<a class="tytul-link" href={adresWpisu(w)}>
 						{twardeSpacje(w.data.skrot ?? w.data.tytul)}
 					</a>
 				</li>
@@ -36,49 +36,20 @@ const krotkaData = (d: Date) => d.toLocaleDateString('pl-PL', { day: 'numeric', 
 
 <style>
 	.w-skrocie {
-		margin-top: 2.5rem;
+		margin-top: var(--sekcja);
 	}
 	.w-skrocie__lista {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1.4rem 2rem;
-		margin: 0.9rem 0 0;
+		gap: 1.6rem 2.5rem;
+		margin: 1.4rem 0 0;
 		padding: 0;
 		list-style: none;
 	}
 	.w-skrocie__pozycja {
-		font-size: 1.05rem;
-		line-height: 1.4;
+		font-size: 1.3rem;
+		line-height: 1.32;
 	}
-	.w-skrocie__meta {
-		display: block;
-		margin-bottom: 0.2rem;
-		font-family: var(--font-sans), system-ui, sans-serif;
-		font-size: 0.75rem;
-		color: var(--tusz-cichy);
-	}
-	.w-skrocie__dzial {
-		margin-left: 0.25rem;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--kolor-kat, var(--akcent));
-	}
-	.w-skrocie__tytul {
-		font-weight: 600;
-		color: var(--tusz);
-		text-decoration: none;
-		background-image: linear-gradient(var(--akcent-tlo), var(--akcent-tlo));
-		background-repeat: no-repeat;
-		background-position: 0 100%;
-		background-size: 0 2px;
-		transition: background-size 0.2s ease;
-	}
-	.w-skrocie__tytul:hover {
-		color: var(--tusz);
-		background-size: 100% 2px;
-	}
-
 	@media (max-width: 960px) {
 		.w-skrocie__lista {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -87,7 +58,11 @@ const krotkaData = (d: Date) => d.toLocaleDateString('pl-PL', { day: 'numeric', 
 	@media (max-width: 640px) {
 		.w-skrocie__lista {
 			grid-template-columns: 1fr;
-			gap: 1rem;
+			gap: 1.1rem;
+			margin-top: 1rem;
+		}
+		.w-skrocie__pozycja {
+			font-size: 1.2rem;
 		}
 	}
 </style>

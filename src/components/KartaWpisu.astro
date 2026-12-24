@@ -1,39 +1,38 @@
 ---
-// Wpis na liście. Warianty: „czolowka” (najnowszy, duży), „lista” (z datą z boku), „kompakt” (sam tytuł).
-// „kompakt” może mieć zdjęcie: „miniatura” (małe, obok tytułu) albo „duze” (nad tytułem, pierwszy wpis działu).
-// Bez zdjęcia nie zostaje puste pole: miniatura znika, a pierwszy wpis działu dostaje zajawkę.
+// Wpis na liście. Warianty: „czolowka” (najnowszy, duży), „lista” (wiersz z uwagą na marginesie), „kompakt” (tytuł).
+// „kompakt” może mieć zdjęcie obok tytułu. Wpis bez zdjęcia pokazuje w tym miejscu zajawkę, bez pustego pola.
+import { adresMiniatury, obrazWpisu, srcsetZdjecia, wymiaryPliku } from '../lib/okladki';
+import { krotko } from '../lib/strony';
 import { twardeSpacje } from '../lib/typografia.mjs';
 import { adresWpisu, minutyCzytania, odmiana, type Wpis } from '../lib/wpisy';
 import Data from './Data.astro';
 import Etykieta from './Etykieta.astro';
-import MapaInteresow from './MapaInteresow.astro';
-import { adresMiniatury, obrazWpisu, srcsetZdjecia, wymiaryPliku } from '../lib/okladki';
+import KtoMaInteres from './KtoMaInteres.astro';
+import Tytul from './Tytul.astro';
 
 interface Props {
 	wpis: Wpis;
 	wariant?: 'czolowka' | 'lista' | 'kompakt';
 	pokazKategorie?: boolean;
-	zdjecie?: 'miniatura' | 'duze';
+	zdjecie?: boolean;
 	/** „Czytaj dalej”: gracze wspólni z czytanym wpisem, pokazani w kompakcie jako powód doboru. */
 	wspolniGracze?: { slug: string; nazwa: string }[];
-	/** Wiersz „5 stron sprawy, 20 źródeł, 7 min”. Na stronie głównej ma go tylko czołówka, bo powtarzałby się pod każdym tytułem. */
-	liczbyWiersz?: boolean;
 	/** Poziom nagłówka z tytułem w wariantach „lista” i „kompakt”. Na stronie z samym h1 (dział) ma być 2, pod h2 sekcji 3. */
 	poziom?: 2 | 3;
 }
 
-const { wpis, wariant = 'lista', pokazKategorie = true, zdjecie, wspolniGracze = [], liczbyWiersz = true, poziom = 3 } = Astro.props;
+const { wpis, wariant = 'lista', pokazKategorie = true, zdjecie = wariant !== 'kompakt', wspolniGracze = [], poziom = 3 } = Astro.props;
 const Naglowek = `h${poziom}` as 'h2' | 'h3';
 const { data, kategoria, szkic, interesy, zrodla } = wpis.data;
 const tytul = twardeSpacje(wpis.data.tytul);
 const zajawka = twardeSpacje(wpis.data.zajawka);
 const adres = adresWpisu(wpis);
-const obraz = wariant === 'czolowka' || (wariant === 'kompakt' && zdjecie) ? obrazWpisu(wpis) : undefined;
+const obraz = zdjecie ? obrazWpisu(wpis) : undefined;
 const wymiary = obraz ? (obraz.wymiary ?? (await wymiaryPliku(obraz.src))) : undefined;
-// Portret w polu 16:9: w naturalnych proporcjach, boki wypełnia rozmyta kopia zdjęcia.
+// Portret w poziomym polu: w naturalnych proporcjach, boki wypełnia rozmyta kopia zdjęcia.
 const pionowa = wymiary ? wymiary[1] > wymiary[0] : false;
 // Małe wersje są tylko dla zdjęć, których plik leży w public/ (stąd warunek na wymiary).
-const male = wariant === 'kompakt' && wymiary ? obraz : undefined;
+const male = wymiary ? obraz : undefined;
 const liczby = [
 	interesy.length > 0 ? `${odmiana(interesy.length, 'strona', 'strony', 'stron')} sprawy` : null,
 	zrodla.length > 0 ? odmiana(zrodla.length, 'źródło', 'źródła', 'źródeł') : null,
@@ -43,130 +42,139 @@ const liczby = [
 
 {
 	wariant === 'czolowka' && (
-		<article class="karta karta--czolowka">
-			{obraz && (
-				<a
-					class:list={['karta__okladka', { 'karta__okladka--pionowa': pionowa }]}
-					href={adres}
-					tabindex="-1"
-					aria-hidden="true"
-					style={pionowa ? `--tlo: url('${obraz.src}')` : undefined}
-				>
-					<img
-						src={obraz.src}
-						srcset={srcsetZdjecia(wpis.id, obraz.src, wymiary?.[0])}
-						sizes="(min-width: 961px) 800px, 100vw"
-						alt={obraz.opis}
-						width={wymiary?.[0]}
-						height={wymiary?.[1]}
-						loading="eager"
-						fetchpriority="high"
-					/>
-				</a>
-			)}
-			<p class="meta">
-				<Etykieta slug={kategoria} />
-				<Data data={data} wzgledna />
-				{szkic && <span class="szkic">szkic</span>}
-			</p>
-			<h2 class="karta__tytul">
-				<a href={adres}>{tytul}</a>
-			</h2>
-			<p class="karta__zajawka">{zajawka}</p>
-			<MapaInteresow interesy={interesy} wariant="mini" />
-			<p class="karta__liczby">{liczby.join(', ')}</p>
+		<article class="kartka karta karta--czolowka">
+			<div class="karta__glowna">
+				<p class="meta">
+					<Etykieta slug={kategoria} />
+					<Data data={data} wzgledna />
+					{szkic && <span class="szkic">szkic</span>}
+				</p>
+				<h2 class="karta__tytul">
+					<a class="tytul-link" href={adres}>
+						<Tytul tytul={wpis.data.tytul} />
+					</a>
+				</h2>
+				<p class="karta__zajawka">{zajawka}</p>
+				{obraz && (
+					<a
+						class:list={['karta__okladka', { 'karta__okladka--pionowa': pionowa }]}
+						href={adres}
+						tabindex="-1"
+						aria-hidden="true"
+						style={pionowa ? `--zdjecie: url('${male ? adresMiniatury(wpis, 240) : obraz.src}')` : undefined}
+					>
+						<img
+							src={obraz.src}
+							srcset={srcsetZdjecia(wpis.id, obraz.src, wymiary?.[0])}
+							sizes="(min-width: 961px) 860px, 100vw"
+							alt={obraz.opis}
+							width={wymiary?.[0]}
+							height={wymiary?.[1]}
+							loading="eager"
+							fetchpriority="high"
+						/>
+					</a>
+				)}
+			</div>
+			<aside class="karta__margines" aria-label="Strony sprawy">
+				{interesy.length > 0 && (
+					<>
+						<h3 class="karta__pytanie">Kto na tym zyskuje?</h3>
+						<ul>
+							{interesy.map((s) => (
+								<li class="uwaga">
+									<strong>{twardeSpacje(krotko(s.kto))}</strong>
+									{twardeSpacje(s.zyskuje)}
+								</li>
+							))}
+						</ul>
+					</>
+				)}
+				<p class="meta">{liczby.join(', ')}</p>
+				<slot />
+			</aside>
 		</article>
 	)
 }
 
 {
 	wariant === 'lista' && (
-		<article class="karta karta--lista">
-			<p class="karta__data">
-				<Data data={data} krotka wzgledna />
-			</p>
-			<div class="karta__srodek">
-				{(pokazKategorie || szkic) && (
+		<article class="kartka karta karta--lista">
+			<div class:list={['karta__glowna', { 'karta__glowna--foto': male }]}>
+				<div class="karta__slowa">
 					<p class="meta">
 						{pokazKategorie && <Etykieta slug={kategoria} />}
+						<Data data={data} wzgledna />
 						{szkic && <span class="szkic">szkic</span>}
 					</p>
+					<Naglowek class="karta__tytul">
+						<a class="tytul-link" href={adres}>
+							{tytul}
+						</a>
+					</Naglowek>
+					<p class="karta__zajawka">{zajawka}</p>
+				</div>
+				{male && (
+					<a class="karta__miniatura" href={adres} tabindex="-1" aria-hidden="true">
+						<img
+							src={adresMiniatury(wpis, 400)}
+							srcset={`${adresMiniatury(wpis, 240)} 240w, ${adresMiniatury(wpis, 400)} 400w, ${adresMiniatury(wpis, 640)} 640w`}
+							sizes="(max-width: 640px) 6.5rem, 17rem"
+							alt={male.opis}
+							width="640"
+							height="480"
+							loading="lazy"
+							decoding="async"
+						/>
+					</a>
 				)}
-				<Naglowek class="karta__tytul">
-					<a href={adres}>{tytul}</a>
-				</Naglowek>
-				<p class="karta__zajawka">{zajawka}</p>
-				<MapaInteresow interesy={interesy} wariant="mini" />
-				<p class="karta__liczby">{liczby.join(', ')}</p>
 			</div>
+			<KtoMaInteres wpis={wpis} />
 		</article>
 	)
 }
 
 {
 	wariant === 'kompakt' && (
-		<article
-			class:list={[
-				'karta karta--kompakt',
-				{ 'karta--wiodaca': zdjecie === 'duze', 'karta--z-miniatura': male && zdjecie === 'miniatura' },
-			]}
-		>
-			{male && zdjecie === 'duze' && (
-				<a
-					class:list={['karta__okladka', { 'karta__okladka--pionowa': pionowa }]}
-					href={adres}
-					tabindex="-1"
-					aria-hidden="true"
-					style={pionowa ? `--tlo: url('${adresMiniatury(wpis, 240)}')` : undefined}
-				>
+		<article class:list={['karta karta--kompakt', { 'karta--z-foto': zdjecie && male }]}>
+			{male && (
+				<a class="karta__miniatura" href={adres} tabindex="-1" aria-hidden="true">
 					<img
 						src={adresMiniatury(wpis, 400)}
 						srcset={`${adresMiniatury(wpis, 400)} 400w, ${adresMiniatury(wpis, 640)} 640w`}
-						sizes="(max-width: 640px) calc(100vw - 2rem), 20rem"
+						sizes="(max-width: 640px) calc(100vw - 2rem), 17rem"
 						alt={male.opis}
-						width={wymiary?.[0]}
-						height={wymiary?.[1]}
+						width="640"
+						height="480"
 						loading="lazy"
 						decoding="async"
 					/>
 				</a>
 			)}
-			<p class="meta">
-				{pokazKategorie && <Etykieta slug={kategoria} />}
-				<Data data={data} krotka wzgledna />
-				{szkic && <span class="szkic">szkic</span>}
-			</p>
-			<Naglowek class="karta__tytul">
-				<a href={adres}>{tytul}</a>
-			</Naglowek>
-			{zdjecie === 'duze' && !male && <p class="karta__zajawka">{zajawka}</p>}
-			{liczbyWiersz && <p class="karta__liczby">{liczby.join(', ')}</p>}
-			{/* Tylko w kompakcie bez miniatury (tak wygląda „Czytaj dalej”), bo tamten ma stałe wiersze siatki. */}
-			{wspolniGracze.length > 0 && !(male && zdjecie === 'miniatura') && (
-				<p class="karta__wspolni">
-					{wspolniGracze.length === 1 ? 'Wspólny gracz ' : 'Wspólni gracze '}
-					{wspolniGracze.map((g, i) => (
-						<>
-							{i > 0 && ', '}
-							<a href={`/kto/${g.slug}/`}>{g.nazwa}</a>
-						</>
-					))}
+			<div class="karta__slowa">
+				<p class="meta">
+					{pokazKategorie && <Etykieta slug={kategoria} />}
+					<Data data={data} wzgledna />
+					{szkic && <span class="szkic">szkic</span>}
 				</p>
-			)}
-			{male && zdjecie === 'miniatura' && (
-				<a class="karta__miniatura" href={adres} tabindex="-1" aria-hidden="true">
-					<img
-						src={adresMiniatury(wpis, 240)}
-						srcset={`${adresMiniatury(wpis, 240)} 240w, ${adresMiniatury(wpis, 400)} 400w`}
-						sizes="5.5rem"
-						alt={male.opis}
-						width="240"
-						height="180"
-						loading="lazy"
-						decoding="async"
-					/>
-				</a>
-			)}
+				<Naglowek class="karta__tytul">
+					<a class="tytul-link" href={adres}>
+						{tytul}
+					</a>
+				</Naglowek>
+				{zdjecie && <p class:list={['karta__zajawka', { 'karta__zajawka--szeroka': male }]}>{zajawka}</p>}
+				{wspolniGracze.length > 0 && (
+					<p class="uwaga">
+						<strong>{wspolniGracze.length === 1 ? 'Wspólny gracz' : 'Wspólni gracze'}</strong>
+						{wspolniGracze.map((g, i) => (
+							<>
+								{i > 0 && ', '}
+								<a href={`/kto/${g.slug}/`}>{g.nazwa}</a>
+							</>
+						))}
+					</p>
+				)}
+			</div>
 		</article>
 	)
 }
@@ -175,73 +183,57 @@ const liczby = [
 	.karta__tytul {
 		margin: 0;
 	}
-	.karta__tytul a {
-		color: var(--tusz);
-		text-decoration: none;
-		background-image: linear-gradient(var(--akcent-tlo), var(--akcent-tlo));
-		background-repeat: no-repeat;
-		background-position: 0 100%;
-		background-size: 0 2px;
-		transition: background-size 0.2s ease;
-	}
-	.karta__tytul a:hover {
-		color: var(--tusz);
-		background-size: 100% 2px;
-	}
 	.karta__zajawka {
 		margin: 0;
-		color: var(--tusz-cichy);
 	}
-	.karta__wspolni {
-		margin: 0.15rem 0 0;
-		font-family: var(--font-sans);
-		font-size: 0.75rem;
-		color: var(--tusz-cichy);
-	}
-	.karta__wspolni a {
-		font-weight: 600;
-		color: var(--tusz);
-		text-decoration-color: var(--akcent-tlo);
-		text-decoration-thickness: 2px;
-		text-underline-offset: 0.18em;
-	}
-	.karta__wspolni a:hover {
-		color: var(--akcent);
-	}
-	.karta__liczby {
-		margin: 0;
-		font-family: var(--font-sans);
-		font-size: 0.75rem;
-		color: var(--tusz-cichy);
-	}
-
-	/* Czołówka */
-	.karta--czolowka {
-		display: grid;
-		gap: 0.8rem;
-	}
-	.karta__okladka img {
+	.karta__okladka img,
+	.karta__miniatura img {
 		display: block;
 		width: 100%;
-		aspect-ratio: 16 / 9;
 		object-fit: cover;
 		object-position: 50% 15%;
+		background: var(--tlo-wnek);
+	}
+
+	/* Czołówka po gazetowemu: tytuł i zajawka, dopiero potem zdjęcie. Interesy stoją na marginesie. */
+	.karta--czolowka .karta__glowna {
+		display: grid;
+		gap: 0.9rem;
+	}
+	.karta--czolowka .karta__tytul {
+		font-size: clamp(2.5rem, 5.8vw, 5rem);
+		line-height: 1.04;
+		letter-spacing: -0.03em;
+	}
+	.karta--czolowka .tytul-link:hover {
+		text-decoration: none;
+	}
+	.karta--czolowka .karta__zajawka {
+		max-width: 56ch;
+		font-size: clamp(1.2rem, 1.9vw, 1.4rem);
+		line-height: 1.42;
+	}
+	.karta--czolowka .karta__okladka {
+		margin-top: 0.6rem;
+	}
+	.karta__okladka img {
+		aspect-ratio: 16 / 10;
 	}
 	.karta__okladka--pionowa {
 		position: relative;
 		display: flex;
 		justify-content: center;
-		aspect-ratio: 16 / 9;
+		aspect-ratio: 16 / 10;
 		overflow: hidden;
 		isolation: isolate;
-		background: var(--tusz);
+		background: var(--tlo-wnek);
 	}
 	.karta__okladka--pionowa::before {
 		content: '';
 		position: absolute;
 		inset: -3rem;
 		z-index: -1;
-		background: var(--tlo) center / cover no-repeat;
+		background: var(--zdjecie) center / cover no-repeat;
 		filter: blur(28px) saturate(1.1) brightness(0.85);
 	}
 	.karta__okladka--pionowa img {
@@ -249,157 +241,126 @@ const liczby = [
 		height: 100%;
 		aspect-ratio: auto;
 		object-fit: contain;
+		background: none;
 	}
-	/* Czołówka po gazetowemu: najpierw nadtytuł, tytuł i zajawka, dopiero potem zdjęcie. Tytuł jest widać od razu,
-	   a zdjęcie nie wypycha go pod zgięcie ekranu. Kolejność zmienia CSS, w kodzie zdjęcie stoi pierwsze. */
-	.karta--czolowka .meta {
-		order: 1;
+	.karta__margines {
+		display: grid;
+		gap: 1.1rem;
 	}
-	.karta--czolowka .karta__tytul {
-		order: 2;
+	.karta__pytanie {
+		margin: 0;
+		font-size: 1.5rem;
 	}
-	.karta--czolowka .karta__zajawka {
-		order: 3;
+	.karta__margines ul {
+		display: grid;
+		gap: 0.95rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
 	}
-	.karta--czolowka .karta__okladka {
-		order: 4;
-		margin-top: 0.4rem;
-	}
-	.karta--czolowka :global(.mini-mapa) {
-		order: 5;
-	}
-	.karta--czolowka .karta__liczby {
-		order: 6;
-	}
-	.karta--czolowka .karta__tytul {
-		font-size: clamp(2.1rem, 4.6vw, 3.7rem);
-		font-weight: 800;
-		line-height: 1.02;
-		letter-spacing: -0.025em;
-	}
-	.karta--czolowka .karta__zajawka {
-		max-width: 60ch;
-		font-size: 1.25rem;
-		line-height: 1.5;
-	}
-	.karta--czolowka :global(.mini-mapa) {
-		margin-top: 0.35rem;
-		padding-top: 0.8rem;
-		border-top: 1px solid var(--kreska);
+	.karta__margines :global(.reklama) {
+		margin: 0.75rem 0 0;
 	}
 
-	/* Na komputerze zdjęcie czołówki jest wyższe, żeby główna kolumna kończyła się równo z boczną. */
-	@media (min-width: 961px) {
-		.karta--czolowka .karta__okladka--pionowa,
-		.karta--czolowka .karta__okladka:not(.karta__okladka--pionowa) img {
-			aspect-ratio: 3 / 2;
-		}
-	}
-
-	/* Lista */
+	/* Wiersz listy */
 	.karta--lista {
+		padding-block: 1.75rem;
+		border-top: 1px solid var(--kreska-mocna);
+	}
+	.karta__slowa {
 		display: grid;
-		grid-template-columns: 6.5rem minmax(0, 1fr);
-		gap: 1.5rem;
-		padding-block: 1.4rem;
-		border-top: 1px solid var(--kreska);
+		gap: 0.45rem;
+		align-content: start;
+		min-width: 0;
 	}
-	.karta__data {
-		margin: 0.15rem 0 0;
-		font-family: var(--font-sans);
-		font-size: 0.75rem;
-		font-weight: 700;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--tusz-cichy);
-	}
-	.karta__srodek {
+	.karta__glowna--foto {
 		display: grid;
-		gap: 0.5rem;
-	}
-	.karta--lista .karta__tytul {
-		font-size: 1.6rem;
-		line-height: 1.15;
-		letter-spacing: -0.01em;
-	}
-	.karta--lista .karta__zajawka {
-		font-size: 1.05rem;
-	}
-
-	/* Kompakt */
-	.karta--kompakt {
-		display: grid;
-		gap: 0.35rem;
-		padding-block: 0.95rem;
-		border-top: 1px solid var(--kreska);
-	}
-	.karta--kompakt .karta__tytul {
-		font-size: 1.15rem;
-		line-height: 1.25;
-	}
-
-	/* Kompakt z małym zdjęciem po prawej: lewa krawędź tytułów zostaje równa, też bez zdjęcia. */
-	.karta--z-miniatura {
-		grid-template-columns: minmax(0, 1fr) 5.5rem;
-		column-gap: 0.85rem;
-	}
-	.karta--z-miniatura .meta,
-	.karta--z-miniatura .karta__liczby {
-		grid-column: 1 / -1;
-	}
-	.karta--z-miniatura .karta__tytul {
-		grid-column: 1;
-		grid-row: 2;
-		font-size: 1.08rem;
-	}
-	.karta--z-miniatura .karta__liczby {
-		grid-row: 3;
-	}
-	.karta__miniatura {
-		grid-column: 2;
-		grid-row: 2;
-		align-self: start;
-		margin-top: 0.2rem;
+		grid-template-columns: minmax(0, 1fr) 17rem;
+		gap: 2rem;
+		align-items: start;
 	}
 	.karta__miniatura img {
-		display: block;
-		width: 100%;
 		aspect-ratio: 4 / 3;
-		object-fit: cover;
-		object-position: 50% 15%;
-		background: var(--tlo-wnek);
+	}
+	.karta--lista .karta__tytul {
+		font-size: clamp(1.5rem, 2.7vw, 2.25rem);
+		line-height: 1.12;
+	}
+	.karta--lista .uwaga {
+		padding-top: 0.1rem;
 	}
 
-	/* Pierwszy wpis działu: zdjęcie na całą szerokość kolumny, a bez zdjęcia zajawka. */
-	.karta--wiodaca {
-		gap: 0.45rem;
-		padding-top: 0.6rem;
-		border-top: 0;
+	/* Tytuł z działem i datą, czasem ze zdjęciem obok */
+	.karta--kompakt .karta__slowa {
+		gap: 0.3rem;
 	}
-	.karta--wiodaca .karta__okladka {
-		margin-bottom: 0.2rem;
-		background-color: var(--tlo-wnek);
+	.karta--kompakt .karta__tytul {
+		font-size: 1.32rem;
+		line-height: 1.2;
+		letter-spacing: -0.012em;
 	}
-	.karta--wiodaca .karta__okladka--pionowa {
-		background-color: var(--tusz);
+	.karta--z-foto {
+		display: grid;
+		grid-template-columns: 17rem minmax(0, 1fr);
+		gap: 1.5rem;
+		align-items: start;
 	}
-	.karta--wiodaca .karta__tytul {
-		font-size: 1.4rem;
-		line-height: 1.18;
-		letter-spacing: -0.01em;
-	}
-	.karta--wiodaca .karta__zajawka {
-		font-size: 1.02rem;
-		line-height: 1.45;
+	.karta--z-foto .karta__tytul {
+		font-size: clamp(1.4rem, 2.1vw, 1.75rem);
+		line-height: 1.14;
 	}
 
+	.karta--kompakt .karta__zajawka {
+		line-height: 1.42;
+	}
+
+	@media (max-width: 1080px) {
+		.karta__glowna--foto {
+			grid-template-columns: minmax(0, 1fr) 13rem;
+			gap: 1.5rem;
+		}
+		.karta--z-foto {
+			grid-template-columns: 13rem minmax(0, 1fr);
+			gap: 1.25rem;
+		}
+	}
 	@media (max-width: 640px) {
 		.karta--lista {
-			grid-template-columns: 1fr;
-			gap: 0.4rem;
+			padding-block: 1.25rem;
 		}
-		.karta--lista .karta__tytul {
-			font-size: 1.4rem;
+		.karta__glowna--foto {
+			grid-template-columns: minmax(0, 1fr) 6.5rem;
+			gap: 1rem;
+		}
+		/* Na telefonie zdjęcie stoi obok tytułu, a zajawka pod nimi na całą szerokość. */
+		.karta__glowna--foto .karta__slowa {
+			display: contents;
+		}
+		.karta__glowna--foto .meta {
+			grid-column: 1 / -1;
+			margin-bottom: -0.6rem;
+		}
+		.karta__glowna--foto .karta__tytul {
+			grid-column: 1;
+			grid-row: 2;
+		}
+		.karta__glowna--foto .karta__miniatura {
+			grid-column: 2;
+			grid-row: 2;
+			padding-top: 0.3rem;
+		}
+		.karta__glowna--foto .karta__zajawka {
+			grid-column: 1 / -1;
+		}
+		.karta--z-foto {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 0.7rem;
+		}
+		.karta__zajawka--szeroka {
+			display: none;
+		}
+		.karta--z-foto .karta__miniatura img {
+			aspect-ratio: 16 / 10;
 		}
 	}
 </style>

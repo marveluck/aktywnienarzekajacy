@@ -17,7 +17,7 @@ const { wpis } = Astro.props;
 
 	<p class="komentarze__sortuj" data-sortuj hidden>
 		<label for="k-sort">Sortuj</label>
-		<select id="k-sort" data-sort>
+		<select id="k-sort" class="pole" data-sort>
 			<option value="najnowsze">Najnowsze</option>
 			<option value="najlepsze">Najlepsze</option>
 		</select>
@@ -35,10 +35,10 @@ const { wpis } = Astro.props;
 		</p>
 
 		<label for="k-podpis">Podpis <span>(imię albo pseudonim, będzie widoczny)</span></label>
-		<input id="k-podpis" name="podpis" type="text" minlength="2" maxlength="40" autocomplete="nickname" required />
+		<input id="k-podpis" class="pole" name="podpis" type="text" minlength="2" maxlength="40" autocomplete="nickname" required />
 
 		<label for="k-tresc">Komentarz</label>
-		<textarea id="k-tresc" name="tresc" rows="5" minlength="3" maxlength="2000" required></textarea>
+		<textarea id="k-tresc" class="pole" name="tresc" rows="5" minlength="3" maxlength="2000" required></textarea>
 		<p class="komentarz-form__znaki" data-znaki aria-live="off">0 / 2000</p>
 
 		<div class="komentarz-form__pulapka" aria-hidden="true">
@@ -46,7 +46,7 @@ const { wpis } = Astro.props;
 			<input id="k-strona" name="strona" type="text" tabindex="-1" autocomplete="off" />
 		</div>
 
-		<button type="submit">Wyślij komentarz</button>
+		<button class="przycisk" type="submit">Wyślij komentarz</button>
 		<p class="komentarz-form__wynik" data-wynik role="status"></p>
 		<p class="komentarz-form__uwaga">
 			Zapisuję podpis, treść i datę komentarza. Adres IP zamieniam na skrót, który chroni przed spamem i znika po
@@ -259,14 +259,14 @@ const { wpis } = Astro.props;
 
 <style>
 	.komentarze {
-		margin-top: 3rem;
+		margin-top: 3.5rem;
 	}
 	.komentarze__licznik {
+		font-weight: 400;
 		color: var(--tusz-cichy);
 	}
 	.komentarze__stan {
-		margin: 0.75rem 0 0;
-		font-style: italic;
+		margin: 1rem 0 0;
 		color: var(--tusz-cichy);
 	}
 	.komentarze__lista {
@@ -274,8 +274,26 @@ const { wpis } = Astro.props;
 		padding: 0;
 		list-style: none;
 	}
+	.komentarze__sortuj {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		margin: 1rem 0 0;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 0.95rem;
+		color: var(--tusz-cichy);
+	}
+	.komentarze__sortuj[hidden] {
+		display: none;
+	}
+	.komentarze__sortuj select {
+		width: auto;
+		min-height: 44px;
+		padding-block: 0.3rem;
+		font-size: 1rem;
+	}
 	.komentarze :global(.komentarz) {
-		padding-block: 1rem;
+		padding-block: 1.2rem;
 		border-bottom: 1px solid var(--kreska);
 		scroll-margin-top: 1.5rem;
 	}
@@ -287,81 +305,57 @@ const { wpis } = Astro.props;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
-		gap: 0.2rem 0.75rem;
+		gap: 0.1rem 0.75rem;
 		margin: 0 0 0.35rem;
-		font-family: var(--font-sans);
-		font-size: 0.85rem;
-	}
-	.komentarze :global(.komentarz__glowa strong) {
-		color: var(--tusz);
+		font-size: 1.2rem;
 	}
 	.komentarze :global(.komentarz__glowa time) {
-		font-size: 0.78rem;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 0.92rem;
 		color: var(--tusz-cichy);
 	}
 	.komentarze :global(.komentarz__tresc) {
 		margin: 0;
-		font-size: 1.02rem;
-		line-height: 1.55;
 		white-space: pre-line;
 		overflow-wrap: anywhere;
 	}
+	/* Odpowiedź autora: jego kolorem, jak każdy dopisek na tej stronie */
 	.komentarze :global(.komentarz__odpowiedz) {
-		margin: 0.85rem 0 0 1rem;
-		padding-left: 0.9rem;
-		border-left: 3px solid var(--akcent-tlo);
+		margin: 0.9rem 0 0 1.5rem;
+		color: var(--akcent);
 	}
-	.komentarze__sortuj {
-		display: flex;
-		align-items: baseline;
-		gap: 0.5rem;
-		margin: 0.5rem 0 0;
-		font-family: var(--font-sans);
-		font-size: 0.82rem;
-		color: var(--tusz-cichy);
-	}
-	.komentarze__sortuj[hidden] {
-		display: none;
-	}
-	.komentarze__sortuj select {
-		padding: 0.25rem 0.5rem;
-		border: 1px solid var(--kreska-mocna);
-		border-radius: 0;
-		background: var(--tlo);
-		color: var(--tusz);
-		font: inherit;
+	.komentarze :global(.komentarz__kto) {
+		margin: 0 0 0.15rem;
+		font-weight: 700;
 	}
 	.komentarze :global(.komentarz__oceny) {
 		display: flex;
 		align-items: center;
 		gap: 0.45rem;
-		margin-top: 0.6rem;
-		font-family: var(--font-sans);
-		font-size: 0.85rem;
+		margin-top: 0.75rem;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 1rem;
 	}
 	.komentarze :global(.ocena) {
-		min-width: 2.2rem;
-		min-height: 2.2rem;
+		min-width: 44px;
+		min-height: 44px;
 		padding: 0;
-		border: 1.5px solid var(--kreska-mocna);
+		border: 1px solid var(--tusz-cichy);
 		background: transparent;
 		color: var(--tusz);
 		font: inherit;
-		font-size: 1.15rem;
-		font-weight: 800;
+		font-size: 1.3rem;
 		line-height: 1;
 		cursor: pointer;
 	}
 	.komentarze :global(.ocena:hover:not(:disabled)) {
-		background: var(--tlo-wnek);
+		border-color: var(--akcent);
+		color: var(--akcent);
 	}
 	.komentarze :global(.ocena[aria-pressed='true']) {
-		background: var(--zakreslacz);
-		color: var(--na-zakreslaczu);
-	}
-	.komentarze :global(.ocena:focus-visible) {
-		outline: 2px solid var(--akcent-tlo);
-		outline-offset: 2px;
+		border-color: var(--akcent);
+		background: var(--akcent);
+		color: var(--tlo);
 	}
 	.komentarze :global(.ocena:disabled) {
 		opacity: 0.5;
@@ -374,42 +368,25 @@ const { wpis } = Astro.props;
 		font-variant-numeric: tabular-nums;
 	}
 	.komentarze :global(.ocena__blad) {
-		color: var(--akcent);
-		font-size: 0.78rem;
-	}
-	.komentarze :global(.komentarz__kto) {
-		margin: 0 0 0.25rem;
-		font-family: var(--font-sans);
-		font-size: 0.7rem;
-		font-weight: 800;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
+		font-size: 0.92rem;
 		color: var(--akcent);
 	}
 
 	.komentarz-form {
 		display: grid;
 		gap: 0.6rem;
-		margin-top: 2rem;
-		padding: 1.5rem;
-		border: 2px solid var(--tusz);
-		box-shadow: 6px 6px 0 var(--akcent-tlo);
-		font-family: var(--font-sans);
-		font-size: 0.95rem;
+		margin-top: 2.25rem;
 	}
 	.komentarz-form[hidden] {
 		display: none;
 	}
 	.komentarz-form__tytul {
 		margin: 0;
-		font-size: 1.3rem;
-		font-weight: 800;
+		font-size: 1.5rem;
 	}
 	.komentarz-form__zasady {
-		margin: 0 0 0.4rem;
-		font-size: 0.88rem;
-		line-height: 1.5;
-		color: var(--tusz-cichy);
+		margin: 0 0 0.6rem;
+		line-height: 1.45;
 	}
 	.komentarz-form label {
 		font-weight: 700;
@@ -418,31 +395,14 @@ const { wpis } = Astro.props;
 		font-weight: 400;
 		color: var(--tusz-cichy);
 	}
-	.komentarz-form input,
 	.komentarz-form textarea {
-		width: 100%;
-		padding: 0.7rem 0.8rem;
-		font: inherit;
-		color: var(--tusz);
-		background: transparent;
-		border: 1px solid var(--kreska-mocna);
-		border-radius: 0;
-	}
-	.komentarz-form textarea {
-		min-height: 8rem;
+		min-height: 9rem;
 		resize: vertical;
-		font-family: var(--font-serif);
-		font-size: 1.02rem;
-		line-height: 1.5;
-	}
-	.komentarz-form input:focus-visible,
-	.komentarz-form textarea:focus-visible {
-		outline: 2px solid var(--akcent-tlo);
-		outline-offset: 1px;
 	}
 	.komentarz-form__znaki {
-		margin: -0.35rem 0 0;
-		font-size: 0.78rem;
+		margin: -0.25rem 0 0;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 0.92rem;
 		text-align: right;
 		color: var(--tusz-cichy);
 	}
@@ -453,24 +413,8 @@ const { wpis } = Astro.props;
 		height: 1px;
 		overflow: hidden;
 	}
-	.komentarz-form button {
+	.komentarz-form .przycisk {
 		justify-self: start;
-		min-height: 44px;
-		padding: 0.7rem 1.4rem;
-		font: inherit;
-		font-weight: 700;
-		color: var(--tusz);
-		background: transparent;
-		border: 2px solid var(--tusz);
-		cursor: pointer;
-	}
-	.komentarz-form button:hover {
-		background: var(--tusz);
-		color: var(--tlo);
-	}
-	.komentarz-form button:disabled {
-		opacity: 0.5;
-		cursor: wait;
 	}
 	.komentarz-form__wynik {
 		margin: 0;
@@ -483,15 +427,10 @@ const { wpis } = Astro.props;
 		color: var(--akcent);
 	}
 	.komentarz-form__uwaga {
-		margin: 0;
-		font-size: 0.8rem;
-		line-height: 1.45;
+		margin: 0.4rem 0 0;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 0.92rem;
+		line-height: 1.5;
 		color: var(--tusz-cichy);
-	}
-	@media (max-width: 640px) {
-		.komentarz-form {
-			padding: 1.1rem;
-			box-shadow: 4px 4px 0 var(--akcent-tlo);
-		}
 	}
 </style>

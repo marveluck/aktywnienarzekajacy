@@ -36,7 +36,7 @@ const przyklad = [
 			i podaję źródła. Fakty i moja opinia są w osobnych rozdziałach.
 		</p>
 		<ol class="jak__zasady">
-			<li><strong>Mapa interesów</strong> Stoi nad tekstem i pokazuje, kto bierze udział w sprawie, co mówi i co na tym zyskuje.</li>
+			<li><strong>Mapa interesów</strong> Stoi nad tekstem i pokazuje, kto bierze udział w sprawie, co mówi i co na tym zyskuje (na czerwono).</li>
 			<li><strong>Opinia autora</strong> To ostatni rozdział, zawsze podpisany, żeby było widać, gdzie kończą się fakty.</li>
 			<li><strong>Źródła i mój interes</strong> Pod tekstem jest lista źródeł, a jeśli sam mam w sprawie interes, piszę o tym wprost.</li>
 		</ol>
@@ -45,8 +45,8 @@ const przyklad = [
 	<div class="jak__przyklad">
 		<MapaInteresow
 			interesy={przyklad}
-			tytul="Przykład: ta strona"
-			srodekTekst="Środek: czytasz, sprawdzasz, oceniasz sam"
+			tytul="Przykład, czyli ta strona"
+			srodekTekst="Czytasz, sprawdzasz, oceniasz sam"
 			id="mapa-przyklad"
 		/>
 	</div>
@@ -54,78 +54,53 @@ const przyklad = [
 
 <style>
 	.jak {
-		display: grid;
-		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-		gap: 2.5rem;
-		align-items: start;
-		margin-top: 3.5rem;
-		padding: 1.5rem 0 0;
-		border-top: 6px solid var(--tusz);
+		margin-top: var(--sekcja);
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--kreska-mocna);
 	}
 	.jak--duzy {
-		grid-template-columns: 1fr;
 		margin-top: 0;
-		padding: 0;
-		background: none;
+		padding-top: 0;
 		border-top: 0;
-		gap: 2rem;
 	}
 	.jak__tytul {
-		margin: 0.5rem 0 0.9rem;
-		font-size: clamp(1.8rem, 3.4vw, 2.6rem);
-		font-weight: 800;
-		line-height: 1.05;
-		letter-spacing: -0.02em;
-	}
-	.jak--duzy .jak__tytul {
-		font-size: clamp(2.1rem, 4.6vw, 3.7rem);
-		max-width: 16ch;
+		max-width: 18ch;
+		margin: 0 0 1rem;
+		font-size: clamp(2.2rem, 5vw, 4rem);
+		line-height: 1.02;
+		letter-spacing: -0.03em;
 	}
 	.jak__opis {
-		margin: 0 0 1.25rem;
-		font-size: 1.1rem;
-		color: var(--tusz-cichy);
-	}
-	.jak--duzy .jak__opis {
-		max-width: 60ch;
-		font-size: 1.25rem;
+		max-width: 56ch;
+		margin: 0;
+		font-size: clamp(1.2rem, 1.9vw, 1.4rem);
+		line-height: 1.42;
 	}
 	.jak__zasady {
 		display: grid;
-		gap: 0.8rem;
-		margin: 0;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.5rem 2.5rem;
+		margin: 2rem 0 0;
 		padding: 0;
 		list-style: none;
-		font-family: var(--font-sans);
-		font-size: 0.88rem;
-		color: var(--tusz-cichy);
-	}
-	.jak--duzy .jak__zasady {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1.5rem;
-	}
-	.jak__zasady li {
-		display: block;
+		line-height: 1.42;
 	}
 	.jak__zasady strong {
 		display: block;
-		color: var(--tusz);
+		margin-bottom: 0.2rem;
+		font-size: 1.3rem;
+		font-weight: 600;
 	}
 	.jak__wkrotce {
 		margin: 1.5rem 0 0;
-		font-style: italic;
 	}
-
+	.jak__przyklad {
+		margin-top: 2.75rem;
+	}
 	@media (max-width: 900px) {
-		.jak {
+		.jak__zasady {
 			grid-template-columns: 1fr;
-		}
-		.jak--duzy {
-			padding: 0;
-		}
-		.jak--duzy .jak__zasady {
-			grid-template-columns: 1fr;
-			gap: 0.8rem;
+			gap: 1rem;
 		}
 	}
 </style>

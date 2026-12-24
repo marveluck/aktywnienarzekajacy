@@ -6,10 +6,9 @@ export const OPIS =
 	'Komentarz o polityce, wydarzeniach, AI, kulturze i sporcie. Kilka stron każdej sprawy, kto na czym zyskuje i źródła pod każdym tekstem.';
 export const AUTOR = 'Mateusz';
 
-// Działy. Dodanie nowego działu wymaga czterech zmian:
+// Działy. Dodanie nowego działu wymaga trzech zmian:
 // 1) wpis tutaj, 2) wartość w `kategoria` w src/content.config.ts,
-// 3) opcja w polu `kategoria` w pliku .pages.yml (panel edycji),
-// 4) kolor `--kat-<slug>` i klasy w src/styles/global.css.
+// 3) opcja w polu `kategoria` w pliku .pages.yml (panel edycji).
 // `grupa` łączy działy pod wspólną zakładką w menu (np. Wydarzenia → Polska, Świat).
 // `tytul_seo` to tytuł strony działu w Google i w karcie przeglądarki (do 60 znaków, fraza na początku,
 // bez nazwy strony). Zaproponował go dział SEO 22.11.2026.

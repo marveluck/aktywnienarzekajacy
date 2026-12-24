@@ -42,7 +42,7 @@ function domena(url: string) {
 	}
 	{
 		zwijana && (
-			<button class="zrodla__wiecej" type="button" aria-controls="zrodla-lista" aria-expanded="false" hidden>
+			<button class="zrodla__wiecej przycisk przycisk--cichy" type="button" aria-controls="zrodla-lista" aria-expanded="false" hidden>
 				Pokaż wszystkie źródła ({zrodla.length})
 			</button>
 		)
@@ -70,90 +70,64 @@ function domena(url: string) {
 </script>
 
 <style>
+	.zrodla {
+		margin-top: 3.5rem;
+	}
+	.zrodla__licznik {
+		font-weight: 400;
+		color: var(--tusz-cichy);
+	}
+	.zrodla ol {
+		margin: 1rem 0 0;
+		padding: 0;
+		list-style: none;
+		counter-reset: zrodlo;
+	}
 	.zrodla--zwiniete ol {
-		max-height: 19rem;
+		max-height: 21rem;
 		overflow: hidden;
 		-webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
 		mask-image: linear-gradient(to bottom, #000 55%, transparent);
 	}
-	.zrodla__wiecej {
-		display: block;
-		width: 100%;
-		min-height: 44px;
-		margin-top: 0.5rem;
-		padding: 0.6rem 1rem;
-		border: 1px solid var(--kreska);
-		background: transparent;
-		color: var(--tusz);
-		font-family: var(--font-sans);
-		font-size: 0.9rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
-	.zrodla__wiecej:hover {
-		border-color: var(--tusz);
-	}
-	.zrodla__wiecej[hidden] {
-		display: none;
-	}
-	.zrodla {
-		margin-top: 3rem;
-	}
-	.zrodla__licznik {
-		color: var(--tusz-cichy);
-	}
-	.zrodla ol {
-		margin: 0.75rem 0 0;
-		padding: 0;
-		list-style: none;
-		counter-reset: zrodlo;
-		font-family: var(--font-sans);
-		font-size: 0.92rem;
-	}
 	.zrodla li {
 		counter-increment: zrodlo;
 		display: grid;
-		grid-template-columns: 2rem minmax(0, 1fr);
-		column-gap: 0.25rem;
-		padding-block: 0.55rem;
+		grid-template-columns: 1.6rem minmax(0, 1fr);
+		column-gap: 0.4rem;
+		padding-block: 0.6rem;
 		border-bottom: 1px solid var(--kreska);
+		line-height: 1.35;
 		overflow-wrap: anywhere;
 	}
 	.zrodla li::before {
 		content: counter(zrodlo);
 		grid-row: span 2;
-		font-family: var(--font-display), Impact, sans-serif;
-		font-size: 1.05rem;
-		line-height: 1.3;
-		color: var(--akcent);
+		color: var(--tusz-cichy);
 	}
-	.zrodla a {
-		font-weight: 600;
-		text-decoration: none;
+	.zrodla li a {
+		text-decoration-color: var(--kreska);
 	}
-	.zrodla a:hover {
-		text-decoration: underline;
+	.zrodla li a:hover {
+		text-decoration-color: currentColor;
 	}
 	.zrodla__skad {
-		font-size: 0.8rem;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 0.92rem;
+		line-height: 1.6;
 		color: var(--tusz-cichy);
+	}
+	.zrodla__wiecej {
+		width: 100%;
+		margin-top: 0.75rem;
+	}
+	.zrodla__wiecej[hidden] {
+		display: none;
 	}
 	.zrodla__brak {
-		margin: 0.75rem 0 0;
-		font-family: var(--font-sans);
-		font-size: 0.92rem;
+		margin: 1rem 0 0;
 		color: var(--akcent);
 	}
-	.zrodla__uwaga a {
-		font-weight: 400;
-		text-decoration: underline;
-		text-decoration-color: var(--akcent-tlo);
-	}
 	.zrodla__uwaga {
-		margin: 0.9rem 0 0;
-		font-family: var(--font-sans);
-		font-size: 0.8rem;
-		font-style: italic;
-		color: var(--tusz-cichy);
+		margin: 1.1rem 0 0;
 	}
 </style>

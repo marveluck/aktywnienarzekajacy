@@ -12,8 +12,8 @@ const { wpis } = Astro.props;
 <section class="glos-opinii" aria-labelledby="glos-opinii-tytul" data-glos-opinii data-cel={`o:${wpis}`}>
 	<h2 id="glos-opinii-tytul" class="glos-opinii__tytul">Zgadzasz się z tą opinią?</h2>
 	<div class="glos-opinii__przyciski">
-		<button type="button" class="glos-opinii__przycisk" data-glos="1" aria-pressed="false">Zgadzam się</button>
-		<button type="button" class="glos-opinii__przycisk" data-glos="-1" aria-pressed="false">Nie zgadzam się</button>
+		<button type="button" class="glos-opinii__przycisk przycisk przycisk--cichy" data-glos="1" aria-pressed="false">Zgadzam się</button>
+		<button type="button" class="glos-opinii__przycisk przycisk przycisk--cichy" data-glos="-1" aria-pressed="false">Nie zgadzam się</button>
 	</div>
 	<p class="glos-opinii__wynik" data-wynik role="status"></p>
 	<p class="glos-opinii__uwaga" data-uwaga hidden>Możesz zmienić głos albo go cofnąć, klikając ponownie.</p>
@@ -84,56 +84,32 @@ const { wpis } = Astro.props;
 <style>
 	.glos-opinii {
 		margin: 2rem 0 0;
-		padding: 1rem 1.2rem;
-		border: 2px solid var(--kreska-mocna);
-		font-family: var(--font-sans);
 	}
 	.glos-opinii__tytul {
-		margin: 0 0 0.7rem;
-		font-size: 1.05rem;
-		font-weight: 800;
+		margin: 0 0 0.8rem;
+		font-size: 1.5rem;
 	}
 	.glos-opinii__przyciski {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.6rem;
 	}
-	.glos-opinii__przycisk {
-		min-height: 44px;
-		padding: 0.5rem 1.2rem;
-		border: 2px solid var(--kreska-mocna);
-		background: transparent;
-		color: var(--tusz);
-		font: inherit;
-		font-weight: 700;
-		cursor: pointer;
-	}
-	.glos-opinii__przycisk:hover:not(:disabled) {
-		background: var(--tlo-wnek);
-	}
 	.glos-opinii__przycisk[aria-pressed='true'] {
-		background: var(--zakreslacz);
-		color: var(--na-zakreslaczu);
-	}
-	.glos-opinii__przycisk:focus-visible {
-		outline: 3px solid var(--akcent);
-		outline-offset: 2px;
-	}
-	.glos-opinii__przycisk:disabled {
-		opacity: 0.5;
-		cursor: wait;
+		border-color: var(--akcent);
+		background: var(--akcent);
+		color: var(--tlo);
 	}
 	.glos-opinii__wynik {
-		margin: 0.7rem 0 0;
-		font-size: 0.95rem;
-		font-weight: 700;
+		margin: 0.8rem 0 0;
+		font-weight: 600;
 	}
 	.glos-opinii__wynik:empty {
 		display: none;
 	}
 	.glos-opinii__uwaga {
 		margin: 0.35rem 0 0;
-		font-size: 0.78rem;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 0.95rem;
 		color: var(--tusz-cichy);
 	}
 </style>

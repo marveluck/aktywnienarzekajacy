@@ -91,26 +91,24 @@ export default defineConfig({
 	// (bez łączenia się czytelnika z Google Fonts, czyli bez kłopotu z RODO).
 	fonts: [
 		{
-			// Lato, jak w serwisach informacyjnych: tytuły, tekst, menu i etykiety (od 25.12.2026). Trzy grubości
-			// (400, 700, 900) zamiast pełnego zakresu, bo tak pliki są lżejsze. Zmienna nazywa się nadal
-			// „--font-serif” (historycznie), a „--font-sans” wskazuje na ten sam krój (src/styles/global.css).
+			// Brygada 1918: polski krój z czasów odzyskania niepodległości, odnowiony w 2018 roku. Tytuły i tekst.
 			provider: fontProviders.fontsource(),
-			name: 'Lato',
+			name: 'Brygada 1918',
 			cssVariable: '--font-serif',
-			weights: [400, 700, 900],
-			styles: ['normal', 'italic'],
-			subsets: ['latin', 'latin-ext'],
-			fallbacks: ['system-ui', 'sans-serif'],
-		},
-		{
-			// Gruby, wąski krój do winiety i nazw działów.
-			provider: fontProviders.fontsource(),
-			name: 'Anton',
-			cssVariable: '--font-display',
-			weights: [400],
+			weights: [400, 600, 700],
 			styles: ['normal'],
 			subsets: ['latin', 'latin-ext'],
-			fallbacks: ['Impact', 'Arial Narrow', 'sans-serif'],
+			fallbacks: ['Georgia', 'serif'],
+		},
+		{
+			// Lato: menu, daty, formularze i inne drobne informacje.
+			provider: fontProviders.fontsource(),
+			name: 'Lato',
+			cssVariable: '--font-sans',
+			weights: [400, 700],
+			styles: ['normal'],
+			subsets: ['latin', 'latin-ext'],
+			fallbacks: ['system-ui', 'sans-serif'],
 		},
 	],
 });

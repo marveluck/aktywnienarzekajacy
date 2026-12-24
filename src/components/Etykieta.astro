@@ -1,5 +1,5 @@
 ---
-// Kolorowa etykieta zakładki (AI / Polityka / Świat) z linkiem do niej.
+// Nazwa działu z linkiem do niego.
 import { kategoria } from '../ustawienia';
 
 interface Props {
@@ -11,13 +11,4 @@ const { slug, link = true } = Astro.props;
 const k = kategoria(slug);
 ---
 
-{
-	k &&
-		(link ? (
-			<a class={`etykieta etykieta--${k.slug}`} href={`/${k.slug}/`}>
-				{k.nazwa}
-			</a>
-		) : (
-			<span class={`etykieta etykieta--${k.slug}`}>{k.nazwa}</span>
-		))
-}
+{k && (link ? <a class="etykieta" href={`/${k.slug}/`}>{k.nazwa}</a> : <span class="etykieta">{k.nazwa}</span>)}

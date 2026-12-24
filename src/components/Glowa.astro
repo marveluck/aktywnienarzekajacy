@@ -41,26 +41,26 @@ const reklamy = REKLAMY.wlaczone && REKLAMY.klient !== '';
 	} catch {}
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<!-- Ikony: monogram „aN” (generator: node narzedzia/obrazki-marki.mjs). ?v=3 wymusza pobranie nowych ikon po zmianie logo; przy kolejnej zmianie podbij numer. -->
-<link rel="icon" href="/favicon.ico?v=3" sizes="16x16 32x32 48x48" />
-<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=3" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
+<!-- Ikony: monogram „aN” (generator: node narzedzia/obrazki-marki.mjs). ?v=4 wymusza pobranie nowych ikon po zmianie logo; przy kolejnej zmianie podbij numer. -->
+<link rel="icon" href="/favicon.ico?v=4" sizes="16x16 32x32 48x48" />
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=4" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4" />
 <link rel="manifest" href="/site.webmanifest" />
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link rel="alternate" type="application/rss+xml" title={NAZWA} href={new URL('rss.xml', Astro.site)} />
 <meta name="generator" content={Astro.generator} />
 <meta name="color-scheme" content="light dark" />
-<meta name="theme-color" content="#12110e" />
+<meta name="theme-color" content="#ffffff" />
 
-<!-- Wstępnie ładujemy tylko to, co widać od razu: tekst (400), tytuły (900) i winietę. -->
+<!-- Wstępnie ładujemy tylko to, co widać od razu: tekst (400) i tytuły (600). -->
 <Font
 	cssVariable="--font-serif"
 	preload={[
 		{ weight: 400, style: 'normal' },
-		{ weight: 900, style: 'normal' },
+		{ weight: 600, style: 'normal' },
 	]}
 />
-<Font cssVariable="--font-display" preload />
+<Font cssVariable="--font-sans" />
 
 <link rel="canonical" href={kanoniczny} />
 <title>{pelnyTytul}</title>

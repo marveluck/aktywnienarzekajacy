@@ -32,32 +32,33 @@ const opisInnego = (s: string) => KATEGORIE.find((x) => x.slug === s)?.opis ?? g
 	aktywna={dzial.slug}
 	dane={daneDzialu(dzial.slug, dzial.nazwa, dzial.opis)}
 >
-	<header class={`czolo dzial--${dzial.slug}`}>
-		<div class="szeroki">
-			<p class="czolo__dzial">
-				{g && !czyGrupa ? <a href={`/${g.slug}/`}>{g.nazwa}</a> : 'Dział'}
-			</p>
+	<header class="czolo">
+		<div class="szeroki kartka">
 			<h1 class="czolo__nazwa">{dzial.nazwa}</h1>
-			<p class="czolo__opis">{dzial.opis}</p>
-			{
-				g && (
-					<nav class="czolo__zakladki" aria-label={`Zakładki: ${g.nazwa}`}>
-						<a href={`/${g.slug}/`} aria-current={czyGrupa ? 'page' : undefined}>
-							Wszystko
-						</a>
-						{zakladki.map((z) => (
-							<a href={`/${z.slug}/`} class={`dzial--${z.slug}`} aria-current={z.slug === slug ? 'page' : undefined}>
-								{z.nazwa}
-							</a>
-						))}
-					</nav>
-				)
-			}
-			<p class="czolo__licznik">{wpisy.length > 0 ? odmiana(wpisy.length, 'wpis', 'wpisy', 'wpisów') : 'Jeszcze bez wpisów'}</p>
+			<div class="czolo__obok">
+				<p class="czolo__opis">{dzial.opis}</p>
+				<p class="czolo__licznik">
+					{wpisy.length > 0 ? odmiana(wpisy.length, 'wpis', 'wpisy', 'wpisów') : 'Jeszcze bez wpisów'}
+				</p>
+			</div>
 		</div>
+		{
+			g && (
+				<nav class="szeroki zakladki" aria-label={`Zakładki: ${g.nazwa}`}>
+					<a href={`/${g.slug}/`} aria-current={czyGrupa ? 'page' : undefined}>
+						{g.nazwa}, wszystko
+					</a>
+					{zakladki.map((z) => (
+						<a href={`/${z.slug}/`} aria-current={z.slug === slug ? 'page' : undefined}>
+							{z.nazwa}
+						</a>
+					))}
+				</nav>
+			)
+		}
 	</header>
 
-	<div class="szeroki uklad">
+	<div class="szeroki">
 		<section aria-label={`Wpisy: ${dzial.nazwa}`}>
 			{
 				wpisy.length > 0 ? (
@@ -72,139 +73,54 @@ const opisInnego = (s: string) => KATEGORIE.find((x) => x.slug === s)?.opis ?? g
 				)
 			}
 		</section>
-		<aside class="uklad__bok">
-			<h2 class="naglowek-sekcji">Inne działy</h2>
-			{
-				inne.map((x) => (
-					<a class={`inny dzial--${x.slug}`} href={`/${x.slug}/`}>
-						<span class="inny__nazwa">{x.nazwa}</span>
-						<span class="inny__opis">{opisInnego(x.slug)}</span>
-					</a>
-				))
-			}
+		<aside class="kartka inne">
+			<div>
+				<h2 class="naglowek-sekcji">Inne działy</h2>
+				<ul class="katalog">
+					{
+						inne.map((x) => (
+							<li>
+								<a class="tytul-link" href={`/${x.slug}/`}>
+									{x.nazwa}
+								</a>
+								<span>{opisInnego(x.slug)}</span>
+							</li>
+						))
+					}
+				</ul>
+			</div>
 			<Reklama miejsce="bok" />
 		</aside>
 	</div>
 </Baza>
 
 <style>
-	.czolo {
-		padding-block: 2.5rem 2rem;
-		border-bottom: 6px solid var(--kolor-kat);
-		background: color-mix(in srgb, var(--kolor-kat) 7%, var(--tlo));
-	}
-	.czolo__dzial {
-		margin: 0;
-		font-family: var(--font-sans);
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--tusz-cichy);
-	}
-	.czolo__dzial a {
-		color: var(--tusz-cichy);
-		text-decoration: none;
-	}
-	.czolo__dzial a:hover {
-		color: var(--tusz);
-	}
-	.czolo__nazwa {
-		margin: 0.2rem 0 0.75rem;
-		font-family: var(--font-display), Impact, sans-serif;
-		font-size: clamp(3.5rem, 11vw, 7rem);
-		font-weight: 400;
-		line-height: 0.95;
-		letter-spacing: 0.01em;
-		text-transform: uppercase;
-		color: var(--kolor-kat);
-	}
-	.czolo__opis {
-		max-width: 52ch;
-		margin: 0;
-		font-size: 1.2rem;
-		font-style: italic;
-		color: var(--tusz-cichy);
-	}
-	.czolo__zakladki {
+	.zakladki {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-top: 1.25rem;
-		font-family: var(--font-sans);
-		font-size: 0.8rem;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+		gap: 0 1.75rem;
+		padding-top: 1.25rem;
+		font-size: 1.3rem;
 	}
-	.czolo__zakladki a {
-		padding: 0.4rem 0.85rem;
-		border: 1.5px solid var(--tusz);
-		color: var(--tusz);
+	.zakladki a {
+		padding-block: 0.4rem 0.55rem;
+		background: no-repeat 0 100% / 100% 0.35rem;
 		text-decoration: none;
 	}
-	.czolo__zakladki a:hover {
-		background: var(--tlo);
-	}
-	.czolo__zakladki a[aria-current='page'] {
-		background: var(--tusz);
-		color: var(--tlo);
-	}
-	.czolo__licznik {
-		margin: 1rem 0 0;
-		font-family: var(--font-sans);
-		font-size: 0.8rem;
+	.zakladki a[aria-current='page'] {
+		background-image: var(--pismo);
 		font-weight: 600;
-		color: var(--tusz-cichy);
 	}
-
-	.uklad {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 19rem; /* 19rem = 304 px: mieści reklamę 300 × 250 */
-		gap: 3.5rem;
-		padding-top: 1rem;
+	.inne {
+		margin-top: var(--sekcja);
 	}
-	.uklad > section > :global(.karta:first-child) {
-		border-top: 0;
+	/* Bez reklamy lista działów zajmuje całą szerokość. */
+	.inne:not(:has(> :global(.reklama))) {
+		grid-template-columns: minmax(0, 1fr);
 	}
-	.uklad__bok {
-		padding-top: 1.4rem;
-	}
-	.inny {
-		display: grid;
-		gap: 0.2rem;
-		padding-block: 0.8rem;
-		border-bottom: 1px solid var(--kreska);
-		text-decoration: none;
-	}
-	.inny__nazwa {
-		font-family: var(--font-display), Impact, sans-serif;
-		font-size: 1.45rem;
-		line-height: 1.05;
-		text-transform: uppercase;
-		color: var(--kolor-kat);
-	}
-	.inny__opis {
-		font-size: 0.9rem;
-		line-height: 1.4;
-		color: var(--tusz-cichy);
-	}
-	.inny:hover .inny__nazwa {
-		color: var(--tusz);
-	}
-
-	@media (max-width: 900px) {
-		.uklad {
-			grid-template-columns: 1fr;
-			gap: 2rem;
-		}
-		.uklad__bok :global(.reklama) {
+	@media (max-width: 960px) {
+		.inne :global(.reklama) {
 			display: none;
-		}
-	}
-	@media (max-width: 640px) {
-		.czolo {
-			padding-block: 1.75rem 1.5rem;
 		}
 	}
 </style>

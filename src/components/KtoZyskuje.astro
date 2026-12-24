@@ -47,25 +47,21 @@ const nazwaFragmentu = {
 	data-ilosc={opcje.length}
 	data-inne={JSON.stringify(inne)}
 >
-	{
-		naStronie ? (
-			<p class="kz__znacznik">
-				<span>Pytanie dnia</span> w grze „Kto zyskuje?”
-			</p>
-		) : (
-			<p class="kz__znacznik">
-				<span>Gra „Kto zyskuje?”</span> pytanie do tego wpisu
-			</p>
-		)
-	}
-	<h2 id="kz-pytanie" class="kz__pytanie">{twardeSpacje(pytanie)}</h2>
-	{
-		naStronie && tytulWpisu && (
-			<p class="kz__wpis">
-				Pytanie do wpisu <a href={adresPelny}>„{tytulWpisu}”</a>
-			</p>
-		)
-	}
+	<div class="kz__glowa">
+		<h2 id="kz-pytanie" class="kz__pytanie">{twardeSpacje(pytanie)}</h2>
+		<p class="kz__znacznik">
+			{
+				naStronie && tytulWpisu ? (
+					<>
+						Pytanie dnia w grze „Kto zyskuje?” do wpisu <a href={adresPelny}>„{twardeSpacje(tytulWpisu)}”</a>
+					</>
+				) : (
+					'Gra „Kto zyskuje?”, pytanie do tego wpisu'
+				)
+			}
+		</p>
+	</div>
+	<div class="kz__pole">
 	<ol class="kz__opcje">
 		{
 			opcje.map((o, i) => (
@@ -90,9 +86,10 @@ const nazwaFragmentu = {
 
 	<p class="kz__stopka">
 		<span data-kz-wynik>{naStronie ? 'Twój wynik 0 z 0. Odpowiedz, żeby zdobyć pierwszy punkt.' : 'Odpowiedz, żeby zdobyć pierwszy punkt.'}</span>
-		<button type="button" class="kz__udostepnij" data-kz-udostepnij hidden>Udostępnij wynik</button>
+		<button type="button" class="kz__udostepnij przycisk przycisk--cichy" data-kz-udostepnij hidden>Udostępnij wynik</button>
 	</p>
 	<noscript><p class="kz__stopka">Pytanie działa po włączeniu JavaScriptu.</p></noscript>
+	</div>
 </section>
 
 <script>
@@ -248,191 +245,160 @@ const nazwaFragmentu = {
 
 <style>
 	.kz {
-		position: relative;
-		max-width: calc(var(--szer-waska) + 4rem);
-		margin: 0 0 1.75rem;
-		padding: 1.1rem 1.3rem 0.9rem;
-		border: 2px solid var(--kreska-mocna);
-		background: var(--tlo-wnek);
-		font-family: var(--font-sans);
+		scroll-margin-top: 1rem;
 	}
-	.kz__znacznik {
-		margin: 0 0 0.35rem;
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		color: var(--tusz-cichy);
-	}
-	.kz__znacznik span {
-		color: var(--tusz);
-	}
-	.kz__wpis {
-		margin: -0.5rem 0 0.9rem;
-		font-size: 0.8rem;
-		color: var(--tusz-cichy);
-	}
-	.kz__wpis a {
-		color: var(--tusz);
-		font-weight: 600;
-		text-decoration-color: var(--akcent-tlo);
-		text-underline-offset: 0.18em;
-	}
-	/* Na stronie głównej ramka wypełnia kolumnę i nie ma dolnego marginesu wpisu. */
-	/* Stoi w bocznej kolumnie pod „Najnowszymi”, więc ma tę samą linię u góry zamiast osobnej ramki. */
-	.kz.kz--strona {
-		max-width: none;
-		margin: 0;
-		padding: 0.6rem 0 0;
-		border: 0;
-		border-top: 3px solid var(--kreska-mocna);
-		background: none;
-	}
-	.kz--strona .kz__pytanie {
-		font-size: 1.25rem;
+	/* Na stronie głównej pytanie stoi po lewej, a odpowiedzi po prawej. */
+	.kz--strona {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.5rem var(--odstep);
+		align-items: start;
 	}
 	.kz__pytanie {
-		margin: 0 0 0.9rem;
-		font-family: var(--font-serif, inherit);
-		font-size: clamp(1.15rem, 2.4vw, 1.4rem);
-		font-weight: 700;
-		line-height: 1.25;
-		letter-spacing: -0.01em;
+		margin: 0;
+		font-size: clamp(1.6rem, 2.8vw, 2.1rem);
+		line-height: 1.14;
+	}
+	.kz--strona .kz__pytanie {
+		font-size: clamp(1.8rem, 3.6vw, 3rem);
+		line-height: 1.08;
+		letter-spacing: -0.028em;
+	}
+	.kz__znacznik {
+		margin: 0.8rem 0 1.25rem;
+		color: var(--tusz-cichy);
+	}
+	.kz--strona .kz__znacznik {
+		margin-bottom: 0;
 	}
 	.kz__opcje {
-		display: grid;
-		gap: 0.5rem;
 		margin: 0;
 		padding: 0;
+		border-top: 1px solid var(--kreska-mocna);
 		list-style: none;
+	}
+	.kz__opcje li {
+		border-bottom: 1px solid var(--kreska);
 	}
 	.kz__opcja {
 		position: relative;
+		isolation: isolate;
 		display: flex;
-		align-items: baseline;
+		align-items: center;
 		gap: 0.7rem;
 		width: 100%;
-		padding: 0.65rem 0.8rem;
-		border: 1.5px solid var(--kreska-mocna);
-		background: var(--tlo);
+		min-height: 3.6rem;
+		padding: 0.5rem 0.6rem 0.5rem 0;
+		border: 0;
+		background: none;
 		color: var(--tusz);
 		font: inherit;
-		font-size: 0.95rem;
-		line-height: 1.35;
+		line-height: 1.3;
 		text-align: left;
 		cursor: pointer;
-		overflow: hidden;
-		isolation: isolate;
-	}
-	.kz__opcja:not(:disabled):hover {
-		background: var(--srodek-tlo);
-	}
-	.kz__opcja:focus-visible,
-	.kz__udostepnij:focus-visible {
-		outline: 3px solid var(--akcent);
-		outline-offset: 2px;
 	}
 	.kz__opcja:disabled {
 		cursor: default;
 	}
+	/* Pasek z odpowiedziami innych czytelników */
 	.kz__opcja::before {
 		content: '';
 		position: absolute;
 		inset: 0 auto 0 0;
 		z-index: -1;
 		width: var(--kz-pasek, 0%);
-		background: color-mix(in srgb, var(--tusz) 10%, transparent);
+		background: color-mix(in srgb, var(--tusz) 9%, transparent);
 		transition: width 0.5s ease;
 	}
-	.kz__opcja--poprawna {
-		border-color: var(--kat-swiat);
-		border-width: 3px;
-	}
-	.kz__opcja--zla {
-		border-color: var(--akcent);
-		border-width: 3px;
-	}
+	/* Litera odpowiedzi: przy najechaniu i wyborze zakreślona kółkiem, po odpowiedzi ptaszek albo skreślenie. */
 	.kz__litera {
+		position: relative;
+		display: grid;
 		flex: none;
-		font-weight: 800;
-		color: var(--tusz-cichy);
+		place-items: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		font-weight: 600;
+	}
+	.kz__litera::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: var(--akcent);
+		-webkit-mask: var(--znak-kolo) center / contain no-repeat;
+		mask: var(--znak-kolo) center / contain no-repeat;
+		opacity: 0;
+	}
+	.kz__opcja:not(:disabled):hover .kz__litera::after,
+	.kz__opcja:focus-visible .kz__litera::after,
+	.kz__opcja--wybrana .kz__litera::after,
+	.kz__opcja--poprawna .kz__litera::after {
+		opacity: 1;
+	}
+	.kz__opcja--poprawna {
+		font-weight: 700;
+	}
+	.kz__opcja--poprawna .kz__litera,
+	.kz__opcja--zla .kz__litera {
+		color: transparent;
+	}
+	.kz__opcja--poprawna .kz__litera::after {
+		inset: 0.2rem;
+		-webkit-mask-image: var(--znak-ptaszek);
+		mask-image: var(--znak-ptaszek);
+	}
+	.kz__opcja--zla .kz__litera::after {
+		inset: 0.3rem;
+		-webkit-mask-image: var(--znak-krzyzyk);
+		mask-image: var(--znak-krzyzyk);
 	}
 	.kz__tekst {
 		flex: 1;
 	}
 	.kz__procent {
 		flex: none;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 1rem;
 		font-weight: 700;
 		font-variant-numeric: tabular-nums;
 	}
 	.kz__odpowiedz {
-		margin-top: 0.9rem;
-		padding-top: 0.8rem;
-		border-top: 1px solid var(--kreska);
-		font-size: 0.92rem;
-		line-height: 1.5;
+		margin-top: 1.25rem;
 	}
 	.kz__odpowiedz p {
-		margin: 0 0 0.45rem;
+		margin: 0 0 0.6rem;
 	}
 	.kz__werdykt {
-		font-weight: 800;
-		color: var(--kat-swiat);
-	}
-	.kz__werdykt--zle {
+		font-size: 1.35rem;
+		font-weight: 600;
+		line-height: 1.25;
 		color: var(--akcent);
 	}
-	.kz__link a {
-		color: var(--tusz);
-		font-weight: 600;
-		text-decoration-color: var(--akcent-tlo);
-		text-underline-offset: 0.18em;
-	}
-	.kz__dalej a {
-		color: var(--tusz);
-		font-weight: 700;
-		text-decoration-color: var(--akcent-tlo);
-		text-underline-offset: 0.18em;
-	}
-	.kz__dalej {
-		font-size: 0.88rem;
-	}
-	.kz__glosy {
+	.kz__glosy,
+	.kz__stopka {
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 0.95rem;
 		color: var(--tusz-cichy);
-		font-size: 0.85rem;
 	}
 	.kz__stopka {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.4rem 1rem;
-		margin: 0.7rem 0 0;
-		font-size: 0.8rem;
-		color: var(--tusz-cichy);
+		gap: 0.6rem 1rem;
+		margin: 1rem 0 0;
 	}
-	.kz__udostepnij {
-		padding: 0.3rem 0.7rem;
-		border: 1.5px solid var(--kreska-mocna);
-		background: transparent;
-		color: var(--tusz);
-		font: inherit;
-		font-size: 0.8rem;
-		font-weight: 700;
-		cursor: pointer;
-	}
-	.kz__udostepnij:hover {
-		background: var(--zakreslacz);
-		color: var(--na-zakreslaczu);
+	.kz__udostepnij[hidden] {
+		display: none;
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.kz__opcja::before {
 			transition: none;
 		}
 	}
-	@media (max-width: 640px) {
-		.kz {
-			padding: 1rem 0.9rem 0.8rem;
+	@media (max-width: 760px) {
+		.kz--strona {
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 </style>

@@ -252,20 +252,20 @@ const tytuly = Object.fromEntries((await pobierzWpisy()).map((w) => [w.id, w.dat
 	.moderacja h1 {
 		margin: 0.6rem 0 0;
 		font-family: var(--font-serif);
-		font-size: clamp(2.2rem, 6vw, 3.4rem);
-		font-weight: 800;
-		line-height: 1.02;
-		letter-spacing: -0.025em;
+		font-size: clamp(2.6rem, 7vw, 4.8rem);
+		font-weight: 600;
+		line-height: 1;
+		letter-spacing: -0.035em;
 	}
 	.moderacja :global(button) {
-		min-height: 40px;
+		min-height: 44px;
 		padding: 0.45rem 1rem;
 		font: inherit;
 		font-size: 0.9rem;
 		font-weight: 700;
 		color: var(--tusz);
 		background: transparent;
-		border: 2px solid var(--tusz);
+		border: 1px solid var(--tusz);
 		cursor: pointer;
 	}
 	.moderacja :global(button:hover) {
@@ -280,12 +280,9 @@ const tytuly = Object.fromEntries((await pobierzWpisy()).map((w) => [w.id, w.dat
 		color: var(--tlo);
 	}
 	.moderacja :global(button.glowny:hover) {
-		background: var(--akcent-tlo);
-		border-color: var(--akcent-tlo);
+		background: var(--akcent);
+		border-color: var(--akcent);
 		color: var(--tlo);
-	}
-	:global([data-theme='bialy']) .moderacja :global(button.glowny:hover) {
-		color: var(--tusz);
 	}
 	.moderacja :global(button.niebezpieczny) {
 		border-color: var(--akcent);
@@ -296,9 +293,8 @@ const tytuly = Object.fromEntries((await pobierzWpisy()).map((w) => [w.id, w.dat
 		display: grid;
 		gap: 0.6rem;
 		max-width: 26rem;
-		padding: 1.5rem;
-		border: 2px solid var(--tusz);
-		box-shadow: 6px 6px 0 var(--akcent-tlo);
+		padding: 1.75rem;
+		background: var(--tlo-wnek);
 	}
 	.logowanie[hidden],
 	.panel[hidden] {
@@ -313,8 +309,8 @@ const tytuly = Object.fromEntries((await pobierzWpisy()).map((w) => [w.id, w.dat
 		padding: 0.65rem 0.8rem;
 		font: inherit;
 		color: var(--tusz);
-		background: transparent;
-		border: 1px solid var(--kreska-mocna);
+		background: var(--tlo);
+		border: 1px solid var(--tusz-cichy);
 		border-radius: 0;
 	}
 	.logowanie button {
@@ -330,7 +326,7 @@ const tytuly = Object.fromEntries((await pobierzWpisy()).map((w) => [w.id, w.dat
 	}
 	.logowanie__uwaga {
 		margin: 0;
-		font-size: 0.82rem;
+		font-size: 0.92rem;
 		line-height: 1.45;
 		color: var(--tusz-cichy);
 	}
@@ -341,7 +337,7 @@ const tytuly = Object.fromEntries((await pobierzWpisy()).map((w) => [w.id, w.dat
 		justify-content: space-between;
 		gap: 0.75rem;
 		padding-bottom: 0.75rem;
-		border-bottom: 3px solid var(--kreska-mocna);
+		border-bottom: 1px solid var(--kreska-mocna);
 	}
 	.zakladki,
 	.panel__narzedzia {
@@ -355,13 +351,17 @@ const tytuly = Object.fromEntries((await pobierzWpisy()).map((w) => [w.id, w.dat
 		font-weight: 600;
 	}
 	.zakladki button[aria-selected='true'] {
-		border: 2px solid var(--tusz);
-		font-weight: 800;
+		border-color: var(--tusz);
+		background: var(--tusz);
+		color: var(--tlo);
 	}
 	.zakladki span {
 		color: var(--tusz-cichy);
 	}
-	.zakladki [data-status='oczekuje'] span {
+	.zakladki button[aria-selected='true'] span {
+		color: inherit;
+	}
+	.zakladki [data-status='oczekuje'][aria-selected='false'] span {
 		color: var(--akcent);
 		font-weight: 800;
 	}
@@ -374,7 +374,7 @@ const tytuly = Object.fromEntries((await pobierzWpisy()).map((w) => [w.id, w.dat
 		display: none;
 	}
 	.panel__opis {
-		font-size: 0.85rem;
+		font-size: 0.95rem;
 	}
 
 	.kolejka {
@@ -395,7 +395,7 @@ const tytuly = Object.fromEntries((await pobierzWpisy()).map((w) => [w.id, w.dat
 		align-items: baseline;
 		gap: 0.25rem 0.9rem;
 		margin: 0;
-		font-size: 0.85rem;
+		font-size: 0.95rem;
 	}
 	.moderacja :global(.mod__wpis) {
 		flex-basis: 100%;
@@ -410,23 +410,18 @@ const tytuly = Object.fromEntries((await pobierzWpisy()).map((w) => [w.id, w.dat
 	.moderacja :global(.mod__tresc) {
 		margin: 0;
 		font-family: var(--font-serif);
-		font-size: 1.05rem;
-		line-height: 1.55;
+		font-size: 1.2rem;
+		line-height: 1.5;
 		white-space: pre-line;
 		overflow-wrap: anywhere;
 	}
 	.moderacja :global(.mod__odpowiedz) {
-		margin-left: 1rem;
-		padding-left: 0.9rem;
-		border-left: 3px solid var(--akcent-tlo);
+		margin-left: 1.5rem;
+		color: var(--akcent);
 	}
 	.moderacja :global(.mod__kto) {
 		margin: 0 0 0.2rem;
-		font-size: 0.7rem;
-		font-weight: 800;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		color: var(--akcent);
+		font-weight: 700;
 	}
 	.moderacja :global(.mod__akcje) {
 		display: flex;
@@ -450,7 +445,7 @@ const tytuly = Object.fromEntries((await pobierzWpisy()).map((w) => [w.id, w.dat
 	}
 	.moderacja :global(.mod__pomoc) {
 		margin: 0;
-		font-size: 0.8rem;
+		font-size: 0.92rem;
 		color: var(--tusz-cichy);
 	}
 </style>

@@ -21,12 +21,12 @@ const { id = 'zapis' } = Astro.props;
 				<p class="zm__opis">Bez algorytmu po drodze. Wypiszesz się jednym kliknięciem. <a href="/newsletter/">Więcej o newsletterze</a></p>
 			</div>
 			<form class="zm__forma" action={NEWSLETTER.adres} method="post" target="_blank" data-zapis-maly>
-				<label class="zm__etykieta" for={`${id}-email`}>
+				<label class="ukryte" for={`${id}-email`}>
 					Adres e-mail
 				</label>
 				<div class="zm__rzad">
-					<input id={`${id}-email`} type="email" name="fields[email]" autocomplete="email" placeholder="twoj@adres.pl" required />
-					<button type="submit">Zapisuję się</button>
+					<input class="pole" id={`${id}-email`} type="email" name="fields[email]" autocomplete="email" placeholder="twoj@adres.pl" required />
+					<button class="przycisk" type="submit">Zapisuję się</button>
 				</div>
 				<label class="zm__zgoda">
 					<input type="checkbox" required />
@@ -77,97 +77,61 @@ const { id = 'zapis' } = Astro.props;
 <style>
 	.zm {
 		display: grid;
-		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-		gap: 1.5rem 2.5rem;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.25rem var(--odstep);
 		align-items: start;
-		margin-top: 3rem;
+		margin-top: var(--sekcja);
 		padding-top: 1.25rem;
-		border-top: 6px solid var(--tusz);
-		font-family: var(--font-sans);
+		border-top: 1px solid var(--kreska-mocna);
 	}
 	.zm__tytul {
-		margin: 0 0 0.4rem;
-		font-size: clamp(1.4rem, 2.6vw, 1.9rem);
-		font-weight: 900;
-		line-height: 1.1;
-		letter-spacing: -0.01em;
+		margin: 0 0 0.6rem;
+		font-size: clamp(1.7rem, 3vw, 2.4rem);
 	}
 	.zm__opis {
 		margin: 0;
-		font-size: 0.95rem;
-		color: var(--tusz-cichy);
-	}
-	.zm__opis a,
-	.zm__zgoda a {
-		color: var(--tusz);
-		text-decoration-color: var(--akcent-tlo);
-		text-underline-offset: 0.18em;
-	}
-	.zm__etykieta {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
 	}
 	.zm__rzad {
 		display: flex;
-		gap: 0.5rem;
+		gap: 0.6rem;
 	}
-	.zm input[type='email'] {
-		flex: 1;
-		min-width: 0;
-		padding: 0.7rem 0.85rem;
-		border: 2px solid var(--kreska-mocna);
-		background: var(--tlo);
-		color: var(--tusz);
-		font: inherit;
-		font-size: 1rem;
-	}
-	.zm button {
-		padding: 0.7rem 1.1rem;
-		border: 2px solid var(--kreska-mocna);
-		background: var(--zakreslacz);
-		color: var(--na-zakreslaczu);
-		font: inherit;
-		font-size: 0.95rem;
-		font-weight: 700;
-		cursor: pointer;
-	}
-	.zm button:hover {
-		background: var(--tusz);
-		color: var(--tlo);
-	}
-	.zm button:disabled {
-		opacity: 0.6;
-		cursor: default;
+	.zm .przycisk {
+		flex: none;
 	}
 	.zm__zgoda {
 		display: flex;
-		gap: 0.6rem;
+		gap: 0.7rem;
 		align-items: flex-start;
-		margin-top: 0.7rem;
-		font-size: 0.8rem;
-		line-height: 1.45;
+		margin-top: 0.9rem;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 0.95rem;
+		line-height: 1.5;
 		color: var(--tusz-cichy);
 	}
 	.zm__zgoda input {
 		flex: none;
-		margin-top: 0.2rem;
-		accent-color: var(--zakreslacz);
+		width: 1.15rem;
+		height: 1.15rem;
+		margin: 0.15rem 0 0;
 	}
 	.zm__wynik {
-		min-height: 1.2em;
-		margin: 0.5rem 0 0;
-		font-size: 0.85rem;
-		color: var(--tusz);
+		min-height: 1.4em;
+		margin: 0.6rem 0 0;
+		font-size: 1.05rem;
+		color: var(--akcent);
 	}
 	@media (max-width: 760px) {
 		.zm {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 		}
+	}
+	@media (max-width: 480px) {
 		.zm__rzad {
 			flex-direction: column;
 		}
+	}
+	/* W wąskiej kolumnie wpisu tekst stoi nad formularzem. */
+	:global(.wpis__kolumna) .zm {
+		grid-template-columns: minmax(0, 1fr);
 	}
 </style>

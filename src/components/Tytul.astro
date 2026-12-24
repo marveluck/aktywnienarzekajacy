@@ -1,0 +1,10 @@
+---
+// Tytuł z pytaniem podkreślonym czerwonym długopisem. Tylko w dużych tytułach (czołówka i wpis).
+import { czesciTytulu } from '../lib/tytul';
+
+interface Props {
+	tytul: string;
+}
+---
+
+{czesciTytulu(Astro.props.tytul).map((c) => (c.podkreslona ? <span class="pismo">{c.tekst}</span> : c.tekst))}

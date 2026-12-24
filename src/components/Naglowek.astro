@@ -1,7 +1,8 @@
 ---
-// Winieta strony. Na stronie głównej duża (jak tytuł gazety), na pozostałych kompaktowa.
+// Nagłówek: znak strony, szukanie, kolor strony i menu działów. Na stronie głównej większy i z hasłem.
 import { HASLO, MENU, pozycjaMenu } from '../ustawienia';
 import PrzelacznikMotywu from './PrzelacznikMotywu.astro';
+import Znak from './Znak.astro';
 
 interface Props {
 	aktywna?: string;
@@ -15,344 +16,160 @@ const linki = [
 	{ href: '/wpisy/', nazwa: 'Wszystkie', klucz: 'wpisy' },
 	{ href: '/o-mnie/', nazwa: 'O co chodzi', klucz: 'o-mnie' },
 ];
-const dzis = new Date();
-const formatDaty: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+const Tytul = duzy ? 'h1' : 'p';
 ---
 
-<header class:list={['naglowek', duzy ? 'naglowek--duzy' : 'naglowek--maly']}>
-	{
-		duzy && (
-			<div class="szeroki pasek">
-				<time class="pasek__data" data-dzis datetime={dzis.toISOString().slice(0, 10)}>
-					{dzis.toLocaleDateString('pl-PL', formatDaty)}
-				</time>
-				<span class="pasek__opis">Polityka, wydarzenia, AI, kultura, sport</span>
-				<span class="pasek__prawo">
-					<a class="pasek__rss pasek__szukaj" href="/szukaj/">
-						<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">
-							<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4" />
-							<path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
-						</svg>
-						<span class="pasek__szukaj-tekst">Szukaj</span>
-					</a>
-					<PrzelacznikMotywu />
-					<a class="pasek__rss" href="/rss.xml">
-						RSS
-					</a>
-				</span>
-			</div>
-		)
-	}
-	<div class="szeroki winieta">
-		{
-			duzy ? (
-				<h1 class="winieta__tytul">
-					<a class="znak" href="/">
-						<span class="znak__aktywnie">aktywnie</span>
-						<span class="znak__narzekajacy">narzekający</span>
-					</a>
-				</h1>
-			) : (
-				<a class="znak" href="/">
-					<span class="znak__aktywnie">aktywnie</span>
-					<span class="znak__narzekajacy">narzekający</span>
-				</a>
-			)
-		}
-		{duzy && <p class="winieta__haslo">{HASLO}</p>}
-		{
-			!duzy && (
-				<>
-					<nav class="menu-obok" aria-label="Działy">
-						<ul class="menu">
-							{linki.map((l) => (
-								<li>
-									<a href={l.href} aria-current={podswietlona === l.klucz ? 'page' : undefined}>
-										{l.nazwa}
-									</a>
-								</li>
-							))}
-						</ul>
-					</nav>
-					<a class="winieta__szukaj" href="/szukaj/" aria-label="Szukaj we wpisach" aria-current={aktywna === 'szukaj' ? 'page' : undefined}>
-						<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-							<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4" />
-							<path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
-						</svg>
-					</a>
-					<span class="winieta__motyw">
-						<PrzelacznikMotywu />
-					</span>
-				</>
-			)
-		}
+<header class:list={['naglowek', { 'naglowek--duzy': duzy }]}>
+	<div class="szeroki naglowek__gora">
+		<Tytul class="naglowek__znak"><Znak /></Tytul>
+		<div class="naglowek__narzedzia">
+			<a class="naglowek__szukaj" href="/szukaj/" aria-current={aktywna === 'szukaj' ? 'page' : undefined}>
+				<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+					<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"></circle>
+					<path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+				</svg>
+				<span class="naglowek__szukaj-tekst">Szukaj</span>
+			</a>
+			<PrzelacznikMotywu />
+		</div>
+		{duzy && <p class="naglowek__haslo">{HASLO}</p>}
 	</div>
-	{
-		duzy && (
-			<nav class="menu-pas" aria-label="Działy">
-				<div class="menu-pas__przewijanie">
-					<ul class="menu">
-						{linki.map((l) => (
-							<li>
-								<a href={l.href}>{l.nazwa}</a>
-							</li>
-						))}
-					</ul>
-				</div>
-			</nav>
-		)
-	}
+	<nav class="menu" aria-label="Działy">
+		<ul class="szeroki">
+			{
+				linki.map((l) => (
+					<li>
+						<a href={l.href} aria-current={podswietlona === l.klucz ? 'page' : undefined}>
+							{l.nazwa}
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</nav>
 </header>
 
-{
-	!duzy && (
-		<script is:inline>
-			// Na telefonie menu przewija się w bok: pokaż od razu dział, w którym jesteś.
-			document.querySelectorAll('.menu-obok').forEach((nav) => {
-				const a = nav.querySelector('[aria-current]');
-				if (a) nav.scrollLeft = a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2;
-			});
-		</script>
-	)
-}
-
-{
-	duzy && (
-		<script is:inline>
-			document.querySelectorAll('[data-dzis]').forEach((el) => {
-				const d = new Date();
-				el.textContent = d.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-				el.setAttribute('datetime', d.toISOString().slice(0, 10));
-			});
-		</script>
-	)
-}
+<script is:inline>
+	// Na telefonie menu przewija się w bok: pokaż od razu dział, w którym jesteś.
+	document.querySelectorAll('.menu ul').forEach((ul) => {
+		const a = ul.querySelector('[aria-current]');
+		if (a) ul.scrollLeft = a.offsetLeft - (ul.clientWidth - a.offsetWidth) / 2;
+	});
+</script>
 
 <style>
-	.naglowek {
-		background: var(--tlo);
+	.naglowek__gora {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: end;
+		gap: 0 var(--odstep);
+		padding-top: 1.1rem;
 	}
-
-	/* Pasek nad winietą: data, opis, kolor strony, RSS */
-	.pasek {
+	.naglowek__znak {
+		margin: 0;
+		font-size: 3rem;
+		line-height: 1;
+	}
+	.naglowek__narzedzia {
 		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		padding-block: 0.55rem;
-		font-family: var(--font-sans);
-		font-size: 0.75rem;
-		color: var(--tusz-cichy);
-	}
-	.pasek__data::first-letter {
-		text-transform: uppercase;
-	}
-	.pasek__prawo {
-		display: inline-flex;
 		align-items: center;
 		gap: 1.1rem;
 	}
-	.pasek__rss {
-		color: var(--tusz-cichy);
-		font-weight: 600;
+	.naglowek__szukaj {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		min-height: 44px;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 1rem;
 		text-decoration: none;
 	}
-	.pasek__rss:hover {
+	.naglowek__szukaj[aria-current] {
 		color: var(--akcent);
 	}
 
-	/* Duża winieta (strona główna) */
-	.naglowek--duzy .winieta {
-		padding-block: 0.9rem 0.8rem;
-		border-top: 3px solid var(--kreska-mocna);
-		text-align: center;
+	/* Strona główna: większy znak, a hasło stoi na marginesie pod narzędziami. */
+	.naglowek--duzy .naglowek__gora {
+		grid-template-columns: minmax(0, 1fr) var(--uwagi);
+		padding-top: 1.6rem;
 	}
-	.naglowek--duzy .znak {
-		position: relative;
-		flex-direction: column;
-		align-items: center;
-		gap: 0;
+	.naglowek--duzy .naglowek__znak {
+		grid-row: span 2;
+		font-size: clamp(3.6rem, 7.4vw, 6rem);
 	}
-	.naglowek--duzy .znak__aktywnie {
-		align-self: flex-start;
-		margin: 0 0 0.12em 0.1em;
-		font-size: clamp(0.95rem, 2.2vw, 1.4rem);
-	}
-	.naglowek--duzy .znak__narzekajacy {
-		font-size: clamp(2.7rem, 11.5vw, 5.2rem);
-		line-height: 0.92;
-		/* Ogonek w „Ą” schodzi pod linię liter i bez tego wchodzi na hasło. W em, żeby rósł z winietą. */
-		padding-bottom: 0.16em;
-	}
-	.winieta__tytul {
+	.naglowek__haslo {
 		margin: 0;
-		font: inherit;
-	}
-	.winieta__haslo {
-		margin: 0.35rem 0 0;
-		font-size: clamp(0.9rem, 1.8vw, 1.05rem);
-		color: var(--tusz-cichy);
+		line-height: 1.35;
 	}
 
 	.menu {
+		margin-top: 0.9rem;
+	}
+	.menu ul {
 		display: flex;
-		gap: 0.25rem 1.5rem;
-		margin: 0;
-		padding: 0;
+		gap: 0 1.75rem;
+		overflow-x: auto;
+		margin-block: 0;
 		list-style: none;
-		font-family: var(--font-sans);
-		font-size: 0.78rem;
-		font-weight: 700;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
+		scrollbar-width: none;
 		white-space: nowrap;
+	}
+	.menu ul::-webkit-scrollbar {
+		display: none;
 	}
 	.menu a {
 		display: inline-block;
-		padding-block: 0.7rem;
-		color: var(--tusz);
+		padding-block: 0.6rem 0.7rem;
+		background: no-repeat 0 calc(100% - 0.35rem) / 100% 0.3rem;
+		font-family: var(--font-sans), system-ui, sans-serif;
+		font-size: 1rem;
 		text-decoration: none;
-		border-bottom: 3px solid transparent;
-	}
-	.menu a:hover {
-		color: var(--akcent);
 	}
 	.menu a[aria-current='page'] {
-		border-bottom-color: var(--akcent-tlo);
+		background-image: var(--pismo);
+		font-weight: 700;
 	}
 
-	/* Pas z menu pod dużą winietą: podwójna linia jak w gazecie */
-	.menu-pas {
-		border-top: 1px solid var(--kreska-mocna);
-		border-bottom: 3px double var(--kreska-mocna);
-	}
-	/* Wyśrodkowane, gdy się mieści; na wąskim ekranie przewijane w bok od lewej krawędzi. */
-	.menu-pas__przewijanie {
-		overflow-x: auto;
-		scrollbar-width: none;
-	}
-	.menu-pas .menu {
-		width: max-content;
-		margin-inline: auto;
-		padding-inline: var(--margines);
-	}
-
-	/* Kompaktowa winieta (pozostałe strony): znak, menu, kolor strony */
-	.naglowek--maly {
-		border-bottom: 3px double var(--kreska-mocna);
-	}
-	.naglowek--maly .winieta {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0 1.5rem;
-		padding-top: 0.5rem;
-	}
-	.naglowek--maly .znak {
-		margin-right: auto;
-		padding-bottom: 0.4rem;
-	}
-	.naglowek--maly .znak__aktywnie {
-		font-size: 0.9rem;
-	}
-	.naglowek--maly .znak__narzekajacy {
-		font-size: 1.4rem;
-	}
-	.menu-obok {
-		max-width: 100%;
-		overflow-x: auto;
-		scrollbar-width: none;
-	}
-	.menu-obok .menu {
-		gap: 0.25rem 1.2rem;
-	}
-	.menu-obok .menu a {
-		padding-block: 0.4rem 0.6rem;
-	}
-	.winieta__motyw {
-		padding-bottom: 0.4rem;
-	}
-	.pasek__szukaj {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-	}
-	/* Lupa w kompaktowej winiecie: pole 44 px do kliknięcia palcem. */
-	.winieta__szukaj {
-		display: inline-grid;
-		place-items: center;
-		width: 2.75rem;
-		height: 2.75rem;
-		margin: -0.35rem -0.6rem 0.35rem -0.6rem;
-		color: var(--tusz);
-	}
-	.winieta__szukaj:hover,
-	.winieta__szukaj[aria-current] {
-		color: var(--akcent);
-	}
-
-	/* Średnie ekrany: menu w osobnym rzędzie pod znakiem */
-	@media (max-width: 1100px) {
-		.menu-obok {
-			order: 3;
-			flex-basis: 100%;
+	@media (max-width: 760px) {
+		.naglowek__gora,
+		.naglowek--duzy .naglowek__gora {
+			grid-template-columns: minmax(0, 1fr) auto;
+			gap: 0 1rem;
+			padding-top: 0.8rem;
 		}
-		.naglowek--maly .znak,
-		.winieta__motyw {
-			padding-bottom: 0.2rem;
+		.naglowek__znak {
+			font-size: 2.1rem;
 		}
-	}
-
-	@media (max-width: 640px) {
-		.pasek__opis {
-			display: none;
+		.naglowek--duzy .naglowek__znak {
+			grid-row: auto;
+			font-size: clamp(2rem, 10.4vw, 3.2rem);
 		}
-		/* Na telefonie sama lupa, żeby data mieściła się w jednej linii. Napis zostaje dla czytników ekranu. */
-		.pasek__prawo {
-			gap: 0.9rem;
+		.naglowek__haslo {
+			grid-column: 1 / -1;
+			margin-top: 0.6rem;
+			font-size: 1.05rem;
+			text-wrap: balance;
 		}
-		.pasek__szukaj {
-			padding: 0.4rem;
-			margin: -0.4rem;
+		.naglowek__narzedzia {
+			gap: 0.6rem;
 		}
-		.pasek__szukaj-tekst {
+		.naglowek__szukaj {
+			justify-content: center;
+			width: 44px;
+		}
+		.naglowek__szukaj-tekst {
 			position: absolute;
 			width: 1px;
 			height: 1px;
 			overflow: hidden;
 			clip-path: inset(50%);
-			white-space: nowrap;
 		}
-		.pasek {
-			padding-block: 0.4rem;
-		}
-		.naglowek--duzy .winieta {
-			padding-block: 0.6rem 0.55rem;
-		}
-		.naglowek--duzy .winieta__haslo {
-			margin-top: 0.25rem;
-			font-size: 0.85rem;
-		}
-		.naglowek--maly .winieta {
-			padding-top: 0.45rem;
-		}
-		.naglowek--maly .znak__narzekajacy {
-			font-size: 1.3rem;
-		}
-		/* Na telefonie menu to jeden wiersz przewijany w bok (od 25.12.2026), żeby pierwszy ekran należał do wiadomości.
-		   Ostatni dział widać tylko do połowy, co podpowiada, że menu się przewija. */
+		/* Jeden wiersz przewijany w bok. Ucięty ostatni dział podpowiada, że menu się przewija. */
 		.menu {
-			flex-wrap: nowrap;
-			gap: 0 1.1rem;
+			margin-top: 0.3rem;
 		}
-		.menu a {
-			padding-block: 0.65rem;
-		}
-		.menu-pas .menu {
-			justify-content: flex-start;
-		}
-		.menu-obok .menu a {
-			padding-block: 0.5rem 0.6rem;
+		.menu ul {
+			gap: 0 1.3rem;
 		}
 	}
 </style>

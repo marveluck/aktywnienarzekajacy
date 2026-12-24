@@ -48,17 +48,18 @@ const dane = [
 
 <Baza tytul="Sprawdzam po czasie, zapowiedzi i prognozy z terminem" opis={opis} dane={dane}>
 	<header class="czolo">
-		<div class="szeroki">
-			<p class="czolo__wyzej">Zapowiedzi z datą kontroli</p>
+		<div class="szeroki kartka">
 			<h1 class="czolo__nazwa">Sprawdzam po czasie</h1>
-			<p class="czolo__opis">
-				Obietnice, zapowiedzi i prognozy z wpisów. Przy każdej data, kiedy da się sprawdzić, czy się spełniła, a potem wynik ze źródłem.
-			</p>
-			<p class="czolo__licznik" aria-label={`Stan listy ${licznik}`}>{licznik}</p>
+			<div class="czolo__obok">
+				<p class="czolo__opis">
+					Obietnice, zapowiedzi i prognozy z wpisów. Przy każdej data, kiedy da się sprawdzić, czy się spełniła, a potem wynik ze źródłem.
+				</p>
+				<p class="czolo__licznik" aria-label={`Stan listy ${licznik}`}>{licznik}</p>
+			</div>
 		</div>
 	</header>
 
-	<div class="szeroki uklad">
+	<div class="szeroki">
 		<div>
 			<section aria-labelledby="czeka">
 				<h2 id="czeka" class="naglowek-sekcji">Czeka na sprawdzenie</h2>
@@ -83,109 +84,33 @@ const dane = [
 			}
 		</div>
 
-		<aside class="uklad__bok">
+		<section class="objasnienie">
 			<h2 class="naglowek-sekcji">Jak to działa</h2>
-			<p>
-				Do listy trafiają zapowiedzi, które już padły we wpisach i mają źródło, razem z terminem, kiedy da się je
-				sprawdzić. Niczego nie dopisuję od siebie, a to, kto i co zapowiedział, biorę z tych samych źródeł, które stoją
-				pod wpisem.
-			</p>
-			<p>
-				Gdy termin mija, wpisuję wynik jednym zdaniem i podaję źródło. Oceniam, czy zapowiedź się spełniła, a nie to,
-				czy ktoś kłamał albo miał złe zamiary. Zapowiedź to nie dowód winy, tylko obietnica do rozliczenia.
-			</p>
-			<p>
-				Statusy to „czeka”, „spełniło się”, „nie spełniło się” i „częściowo”, gdy spełniła się tylko część zapowiedzi.
-			</p>
-			<p>
-				Widzisz zapowiedź, którą warto dopisać, albo błąd w wyniku? Napisz na <a href="mailto:kontakt@aktywnienarzekajacy.pl"
-					>kontakt@aktywnienarzekajacy.pl</a
-				>. Poprawki opisuję w <a href="/sprostowania/">rejestrze sprostowań</a>.
-			</p>
-		</aside>
+			<div class="objasnienie__tekst">
+				<p>
+					Do listy trafiają zapowiedzi, które już padły we wpisach i mają źródło, razem z terminem, kiedy da się je
+					sprawdzić. Niczego nie dopisuję od siebie, a to, kto i co zapowiedział, biorę z tych samych źródeł, które stoją
+					pod wpisem.
+				</p>
+				<p>
+					Gdy termin mija, wpisuję wynik jednym zdaniem i podaję źródło. Oceniam, czy zapowiedź się spełniła, a nie to,
+					czy ktoś kłamał albo miał złe zamiary. Zapowiedź to nie dowód winy, tylko obietnica do rozliczenia.
+				</p>
+				<p>
+					Statusy to „czeka”, „spełniło się”, „nie spełniło się” i „częściowo”, gdy spełniła się tylko część zapowiedzi.
+				</p>
+				<p>
+					Widzisz zapowiedź, którą warto dopisać, albo błąd w wyniku? Napisz na <a href="mailto:kontakt@aktywnienarzekajacy.pl"
+						>kontakt@aktywnienarzekajacy.pl</a
+					>. Poprawki opisuję w <a href="/sprostowania/">rejestrze sprostowań</a>.
+				</p>
+			</div>
+		</section>
 	</div>
 </Baza>
 
 <style>
-	.czolo {
-		padding-block: 2.5rem 2rem;
-		border-bottom: 6px solid var(--kreska-mocna);
-		background: var(--tlo-wnek);
-	}
-	.czolo__wyzej {
-		margin: 0;
-		font-family: var(--font-sans);
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--tusz-cichy);
-	}
-	.czolo__nazwa {
-		margin: 0.3rem 0 0.75rem;
-		font-family: var(--font-display), Impact, sans-serif;
-		font-size: clamp(2.8rem, 9vw, 6rem);
-		font-weight: 400;
-		line-height: 0.95;
-		letter-spacing: 0.01em;
-		text-transform: uppercase;
-	}
-	.czolo__opis {
-		max-width: 52ch;
-		margin: 0;
-		font-size: 1.2rem;
-		font-style: italic;
-		color: var(--tusz-cichy);
-	}
-	.czolo__licznik {
-		display: inline-block;
-		margin: 1.1rem 0 0;
-		padding: 0.3rem 0.7rem;
-		border: 2px solid var(--kreska-mocna);
-		background: var(--tlo);
-		font-family: var(--font-sans);
-		font-size: 0.85rem;
-		font-weight: 700;
-		letter-spacing: 0.02em;
-	}
-
-	.uklad {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 18rem;
-		gap: 3.5rem;
-		padding-top: 1rem;
-	}
 	.sekcja-druga {
-		margin-top: 2.5rem;
-	}
-	.pusto {
-		font-style: italic;
-		color: var(--tusz-cichy);
-	}
-	.uklad__bok {
-		padding-top: 0;
-		font-size: 0.98rem;
-		line-height: 1.5;
-	}
-	.uklad__bok p {
-		margin: 0.6rem 0 0;
-	}
-	.uklad__bok a {
-		color: var(--tusz);
-		text-decoration-color: var(--akcent-tlo);
-		text-decoration-thickness: 2px;
-		overflow-wrap: anywhere;
-	}
-
-	@media (max-width: 900px) {
-		.uklad {
-			grid-template-columns: 1fr;
-			gap: 1.5rem;
-		}
-	}
-	@media (max-width: 640px) {
-		.czolo {
-			padding-block: 1.75rem 1.5rem;
-		}
+		margin-top: var(--sekcja);
 	}
 </style>

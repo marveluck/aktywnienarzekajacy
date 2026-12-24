@@ -1,0 +1,21 @@
+---
+// Uwaga na marginesie listy: „Zyskać mogą …”. Pełna mapa interesów stoi we wpisie (MapaInteresow).
+import { ktoMaInteres } from '../lib/strony';
+import { twardeSpacje } from '../lib/typografia.mjs';
+import type { Wpis } from '../lib/wpisy';
+
+interface Props {
+	wpis: Wpis;
+}
+
+const kto = ktoMaInteres(Astro.props.wpis);
+---
+
+{
+	kto.length > 0 && (
+		<p class="uwaga">
+			<strong>{kto.length === 1 ? 'Zyskać może' : 'Zyskać mogą'}</strong>
+			{twardeSpacje(kto.join(', '))}
+		</p>
+	)
+}

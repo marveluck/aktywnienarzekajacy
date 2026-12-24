@@ -31,7 +31,7 @@ export const GET: APIRoute = async () => {
 			kn: kategoria(w.data.kategoria)?.nazwa ?? w.data.kategoria,
 			d: w.data.data.toISOString().slice(0, 10),
 			// Gracze i strony sprawy z mapy interesów.
-			g: [...new Set(w.data.interesy.flatMap((s) => [...s.gracze, s.kto]))].join(' · '),
+			g: [...new Set(w.data.interesy.flatMap((s) => [...s.gracze, s.kto]))].join(', '),
 			s: w.data.interesy.map((s) => [s.mowi, s.zyskuje].filter(Boolean).join(' ')).join(' '),
 			w: w.data.w_skrocie.join(' '),
 			b: czystyTekst(w.body ?? ''),
