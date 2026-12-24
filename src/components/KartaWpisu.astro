@@ -15,9 +15,11 @@ interface Props {
 	zdjecie?: 'miniatura' | 'duze';
 	/** „Czytaj dalej”: gracze wspólni z czytanym wpisem, pokazani w kompakcie jako powód doboru. */
 	wspolniGracze?: { slug: string; nazwa: string }[];
+	/** Wiersz „5 stron sprawy, 20 źródeł, 7 min”. W kolumnach działów wyłączony, bo powtarzałby się pod każdym tytułem. */
+	liczbyWiersz?: boolean;
 }
 
-const { wpis, wariant = 'lista', pokazKategorie = true, zdjecie, wspolniGracze = [] } = Astro.props;
+const { wpis, wariant = 'lista', pokazKategorie = true, zdjecie, wspolniGracze = [], liczbyWiersz = true } = Astro.props;
 const { tytul, zajawka, data, kategoria, szkic, interesy, zrodla } = wpis.data;
 const adres = adresWpisu(wpis);
 const obraz = wariant === 'czolowka' || (wariant === 'kompakt' && zdjecie) ? obrazWpisu(wpis) : undefined;
@@ -123,7 +125,7 @@ const liczby = [
 				<a href={adres}>{tytul}</a>
 			</h3>
 			{zdjecie === 'duze' && !male && <p class="karta__zajawka">{zajawka}</p>}
-			<p class="karta__liczby">{liczby.join(', ')}</p>
+			{liczbyWiersz && <p class="karta__liczby">{liczby.join(', ')}</p>}
 			{/* Tylko w kompakcie bez miniatury (tak wygląda „Czytaj dalej”), bo tamten ma stałe wiersze siatki. */}
 			{wspolniGracze.length > 0 && !(male && zdjecie === 'miniatura') && (
 				<p class="karta__wspolni">
@@ -232,6 +234,27 @@ const liczby = [
 		height: 100%;
 		aspect-ratio: auto;
 		object-fit: contain;
+	}
+	/* Czołówka po gazetowemu: najpierw nadtytuł, tytuł i zajawka, dopiero potem zdjęcie. Tytuł jest widać od razu,
+	   a zdjęcie nie wypycha go pod zgięcie ekranu. Kolejność zmienia CSS, w kodzie zdjęcie stoi pierwsze. */
+	.karta--czolowka .meta {
+		order: 1;
+	}
+	.karta--czolowka .karta__tytul {
+		order: 2;
+	}
+	.karta--czolowka .karta__zajawka {
+		order: 3;
+	}
+	.karta--czolowka .karta__okladka {
+		order: 4;
+		margin-top: 0.4rem;
+	}
+	.karta--czolowka :global(.mini-mapa) {
+		order: 5;
+	}
+	.karta--czolowka .karta__liczby {
+		order: 6;
 	}
 	.karta--czolowka .karta__tytul {
 		font-size: clamp(2.1rem, 4.6vw, 3.7rem);
@@ -345,17 +368,6 @@ const liczby = [
 	.karta--wiodaca .karta__zajawka {
 		font-size: 1.02rem;
 		line-height: 1.45;
-	}
-
-	/* Na komputerze zdjęcie czołówki jest niższe (21:9), żeby tytuł i zajawka były widać bez przewijania. */
-	@media (min-width: 961px) {
-		.karta--czolowka .karta__okladka img,
-		.karta--czolowka .karta__okladka--pionowa {
-			aspect-ratio: 21 / 9;
-		}
-		.karta--czolowka .karta__okladka--pionowa img {
-			aspect-ratio: auto;
-		}
 	}
 
 	@media (max-width: 640px) {

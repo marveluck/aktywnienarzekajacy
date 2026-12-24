@@ -73,7 +73,7 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 								<a href={`/${k.slug}/`}>{k.nazwa}</a>
 							</h2>
 							{wpisy.map((w, i) => (
-								<KartaWpisu wpis={w} wariant="kompakt" pokazKategorie={false} zdjecie={i === 0 ? 'duze' : undefined} />
+								<KartaWpisu wpis={w} wariant="kompakt" pokazKategorie={false} zdjecie={i === 0 ? 'duze' : undefined} liczbyWiersz={false} />
 							))}
 							<a class="dzial__wiecej" href={`/${k.slug}/`}>
 								Cały dział {k.nazwa}
