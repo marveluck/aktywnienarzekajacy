@@ -63,7 +63,7 @@ const opisInnego = (s: string) => KATEGORIE.find((x) => x.slug === s)?.opis ?? g
 				wpisy.length > 0 ? (
 					wpisy.map((w, i) => (
 						<>
-							<KartaWpisu wpis={w} wariant="lista" pokazKategorie={czyGrupa} />
+							<KartaWpisu wpis={w} wariant="lista" pokazKategorie={czyGrupa} poziom={2} />
 							{i === 3 && wpisy.length > 4 && <Reklama miejsce="poziom" />}
 						</>
 					))

@@ -112,7 +112,7 @@ const ostatnio = wystapienia[0]?.wpis.data.data;
 									<span>{strona.zyskuje}</span>
 								</p>
 							</div>
-							<a class="sprawa__mapa" href={`${adresWpisu(wpis)}#mapa`} aria-label={`Cała mapa interesów we wpisie „${wpis.data.tytul}”`}>
+							<a class="sprawa__mapa" href={`${adresWpisu(wpis)}#mapa`}>
 								<MapaInteresow interesy={wpis.data.interesy} wariant="mini" wyroznij={indeks} />
 							</a>
 						</div>

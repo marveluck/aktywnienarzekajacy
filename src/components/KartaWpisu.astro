@@ -17,9 +17,12 @@ interface Props {
 	wspolniGracze?: { slug: string; nazwa: string }[];
 	/** Wiersz „5 stron sprawy, 20 źródeł, 7 min”. W kolumnach działów wyłączony, bo powtarzałby się pod każdym tytułem. */
 	liczbyWiersz?: boolean;
+	/** Poziom nagłówka z tytułem w wariantach „lista” i „kompakt”. Na stronie z samym h1 (dział) ma być 2, pod h2 sekcji 3. */
+	poziom?: 2 | 3;
 }
 
-const { wpis, wariant = 'lista', pokazKategorie = true, zdjecie, wspolniGracze = [], liczbyWiersz = true } = Astro.props;
+const { wpis, wariant = 'lista', pokazKategorie = true, zdjecie, wspolniGracze = [], liczbyWiersz = true, poziom = 3 } = Astro.props;
+const Naglowek = `h${poziom}` as 'h2' | 'h3';
 const { tytul, zajawka, data, kategoria, szkic, interesy, zrodla } = wpis.data;
 const adres = adresWpisu(wpis);
 const obraz = wariant === 'czolowka' || (wariant === 'kompakt' && zdjecie) ? obrazWpisu(wpis) : undefined;
@@ -86,9 +89,9 @@ const liczby = [
 						{szkic && <span class="szkic">szkic</span>}
 					</p>
 				)}
-				<h3 class="karta__tytul">
+				<Naglowek class="karta__tytul">
 					<a href={adres}>{tytul}</a>
-				</h3>
+				</Naglowek>
 				<p class="karta__zajawka">{zajawka}</p>
 				<MapaInteresow interesy={interesy} wariant="mini" />
 				<p class="karta__liczby">{liczby.join(', ')}</p>
@@ -130,9 +133,9 @@ const liczby = [
 				<Data data={data} krotka wzgledna />
 				{szkic && <span class="szkic">szkic</span>}
 			</p>
-			<h3 class="karta__tytul">
+			<Naglowek class="karta__tytul">
 				<a href={adres}>{tytul}</a>
-			</h3>
+			</Naglowek>
 			{zdjecie === 'duze' && !male && <p class="karta__zajawka">{zajawka}</p>}
 			{liczbyWiersz && <p class="karta__liczby">{liczby.join(', ')}</p>}
 			{/* Tylko w kompakcie bez miniatury (tak wygląda „Czytaj dalej”), bo tamten ma stałe wiersze siatki. */}

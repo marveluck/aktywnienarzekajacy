@@ -152,7 +152,7 @@ const duza = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 	</head>
 	<body>
 		<nav class="pasek">
-			<a class="znak" href="/" aria-label={`${NAZWA}, strona główna`}>
+			<a class="znak" href="/">
 				<span class="znak__aktywnie">aktywnie</span>
 				<span class="znak__narzekajacy">narzekający</span>
 			</a>
@@ -181,7 +181,7 @@ const duza = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 			{
 				czolowka && (
 					<a class="czolowka" href={adresWpisu(czolowka)} data-k={czolowka.data.kategoria}>
-						{czolowka.data.okladka && <img src={czolowka.data.okladka} alt={czolowka.data.okladka_opis ?? ''} />}
+						{czolowka.data.okladka && <img src={czolowka.data.okladka} alt={czolowka.data.okladka_opis ?? ''} fetchpriority="high" />}
 						<div class="opis">
 							<span class="kat" data-k={czolowka.data.kategoria}>Najnowszy, {nazwaKat[czolowka.data.kategoria]}</span>
 							<h2>{czolowka.data.tytul}</h2>
