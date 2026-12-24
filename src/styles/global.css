@@ -1,26 +1,26 @@
 /*
   Wygląd całej strony w stylu gazety. Kolory są zdefiniowane raz, na górze.
-  Trzy motywy: papier (domyślny), biały z żółtymi akcentami i ciemny.
+  Trzy motywy: biały z żółtymi akcentami (domyślny od 25.12.2026), papier i ciemny.
   Czytelnik wybiera je przełącznikiem w nagłówku (atrybut data-theme na <html>).
-  Bez wyboru: papier, a ciemny automatycznie, gdy czytelnik ma ciemny motyw w systemie.
+  Bez wyboru: biały, a ciemny automatycznie, gdy czytelnik ma ciemny motyw w systemie.
 */
 
 :root {
 	color-scheme: light;
-	--tlo: #f6f1e7; /* papier */
-	--tlo-wnek: #ece5d5; /* ramki i wyróżnienia */
-	--tusz: #16140f; /* tekst i grube linie */
-	--tusz-cichy: #555045; /* tekst drugorzędny */
-	--kreska: #d6ccb8; /* cienkie linie */
-	--kreska-mocna: #16140f; /* linie gazetowe */
-	--akcent: #c2261b; /* akcent w tekście (czytelny na tle) */
-	--akcent-tlo: #c2261b; /* akcent jako pasek, linia, wypełnienie */
-	--zakreslacz: #ffe15a; /* żółty marker: „środek” */
-	--na-zakreslaczu: #16140f;
-	--srodek-tlo: color-mix(in srgb, #ffe15a 26%, #f6f1e7);
-	--stopka-tlo: #16140f;
-	--stopka-tusz: #f6f1e7;
-	--stopka-cichy: #b9b1a1;
+	--tlo: #ffffff;
+	--tlo-wnek: #f4f4f1; /* ramki i wyróżnienia */
+	--tusz: #111111; /* tekst i grube linie */
+	--tusz-cichy: #555555; /* tekst drugorzędny */
+	--kreska: #e2e2de; /* cienkie linie */
+	--kreska-mocna: #111111; /* linie gazetowe */
+	--akcent: #111111; /* akcent w tekście (żółty jest tylko tłem, bo żółty tekst na białym jest nieczytelny) */
+	--akcent-tlo: #ffd400; /* akcent jako pasek, linia, wypełnienie */
+	--zakreslacz: #ffd400; /* żółty marker: „środek” */
+	--na-zakreslaczu: #111111;
+	--srodek-tlo: #fff6c7;
+	--stopka-tlo: #111111;
+	--stopka-tusz: #ffffff;
+	--stopka-cichy: #b3b3b3;
 
 	--kat-polityka: #9c5600;
 	--kat-polska: #b0173f;
@@ -89,6 +89,25 @@
 	--kat-kultura: #cba4f0;
 	--kat-showbiznes: #ff88c6;
 	--kat-sport: #8fd47a;
+}
+
+/* Papier: ciepłe, kremowe tło (dawny motyw domyślny). */
+:root[data-theme='papier'] {
+	color-scheme: light;
+	--tlo: #f6f1e7;
+	--tlo-wnek: #ece5d5;
+	--tusz: #16140f;
+	--tusz-cichy: #555045;
+	--kreska: #d6ccb8;
+	--kreska-mocna: #16140f;
+	--akcent: #c2261b;
+	--akcent-tlo: #c2261b;
+	--zakreslacz: #ffe15a;
+	--na-zakreslaczu: #16140f;
+	--srodek-tlo: color-mix(in srgb, #ffe15a 26%, #f6f1e7);
+	--stopka-tlo: #16140f;
+	--stopka-tusz: #f6f1e7;
+	--stopka-cichy: #b9b1a1;
 }
 
 /* Biały z żółtymi akcentami. Żółty jest tłem i linią, nigdy kolorem tekstu (byłby nieczytelny). */
@@ -263,8 +282,7 @@ main {
 }
 .znak__aktywnie {
 	font-family: var(--font-serif), Georgia, serif;
-	font-style: italic;
-	font-weight: 400;
+	font-weight: 600;
 	color: var(--akcent);
 }
 .znak__narzekajacy {
@@ -397,7 +415,6 @@ a.etykieta:hover {
 
 /* ===== Treść wpisów i stron (to, co piszesz w Markdown) ===== */
 .tresc {
-	counter-reset: rozdzial;
 }
 .tresc > :first-child {
 	margin-top: 0;
@@ -478,7 +495,7 @@ a.etykieta:hover {
 	border-bottom: 2px solid var(--kreska-mocna);
 }
 
-/* Rozdziały: numer 01, 02… przed każdym „## …” */
+/* Rozdziały: linia nad każdym „## …” (numery 01, 02… usunięte 25.12.2026) */
 .tresc .rozdzial {
 	margin-top: 2.6rem;
 }
@@ -486,41 +503,29 @@ a.etykieta:hover {
 	margin-top: 0;
 }
 .tresc .rozdzial > h2 {
-	counter-increment: rozdzial;
-	display: flex;
-	align-items: baseline;
-	gap: 0.65rem;
 	margin: 0 0 0.9rem;
 	padding-top: 0.7rem;
 	border-top: 1px solid var(--kreska-mocna);
-}
-.tresc .rozdzial > h2::before {
-	content: counter(rozdzial, decimal-leading-zero);
-	font-family: var(--font-display), Impact, sans-serif;
-	font-size: 1rem;
-	font-weight: 400;
-	letter-spacing: 0.04em;
-	color: var(--akcent);
 }
 
 /* „Gdzie leży środek”: żółte tło jak zakreślacz */
 .tresc [data-rozdzial='gdzie-lezy-srodek'] {
 	padding: 0.25rem 1.4rem 0.4rem;
 	background: var(--srodek-tlo);
-	border-left: 4px solid var(--zakreslacz);
+	border-top: 4px solid var(--zakreslacz);
 }
 .tresc [data-rozdzial='gdzie-lezy-srodek'] > h2 {
 	border-top: 0;
 }
 
 /* Opinia autora: ostatni rozdział z własnym tytułem (klasę dodaje src/lib/rozdzialy.mjs).
-   Podpisany „Opinia autora”, z linią z boku i tytułem kursywą (wygląd przywrócony 23.11.2026).
+   Podpisany „Opinia autora”, z linią u góry i tytułem kursywą (linia z boku zamieniona na górną 25.12.2026).
    Tylko we wpisach (.tresc--wpis). Na stronach takich jak polityka prywatności czy „O co chodzi” ostatni
    rozdział to zwykły rozdział, a nie opinia. */
 .tresc--wpis .rozdzial--opinia {
 	position: relative;
-	padding-left: 1.4rem;
-	border-left: 4px solid var(--akcent-tlo);
+	padding-top: 1rem;
+	border-top: 4px solid var(--akcent-tlo);
 }
 .tresc--wpis .rozdzial--opinia::before {
 	content: 'Opinia autora';

@@ -85,7 +85,7 @@ const duza = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 			}
 			/* Logo jak na stronie głównej (Newsreader + Anton), w bieli. */
 			.znak { display: inline-flex; align-items: baseline; gap: 0.3em; color: #fff; line-height: 1; }
-			.znak__aktywnie { font-family: var(--font-serif), Georgia, serif; font-style: italic; font-size: 15px; }
+			.znak__aktywnie { font-family: var(--font-serif), Georgia, serif; font-weight: 600; font-size: 15px; }
 			.znak__narzekajacy { font-family: var(--font-display), Impact, sans-serif; font-size: 22px; letter-spacing: 0.01em; text-transform: uppercase; }
 			.pasek a.wroc { color: #a1a1a6; }
 			.pasek a.wroc:hover { color: #fff; }
@@ -162,7 +162,7 @@ const duza = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 		<header class="bohater ramka">
 			<h1>Wszystkie wpisy.</h1>
 			<p>{HASLO}</p>
-			<div class="liczby">{odmiana(wpisy.length, 'wpis', 'wpisy', 'wpisów')} · {odmiana(zrodelRazem, 'źródło', 'źródła', 'źródeł')}</div>
+			<div class="liczby">{odmiana(wpisy.length, 'wpis', 'wpisy', 'wpisów')}, {odmiana(zrodelRazem, 'źródło', 'źródła', 'źródeł')}</div>
 		</header>
 
 		<div class="filtry" role="toolbar" aria-label="Działy">
@@ -183,10 +183,10 @@ const duza = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 					<a class="czolowka" href={adresWpisu(czolowka)} data-k={czolowka.data.kategoria}>
 						{czolowka.data.okladka && <img src={czolowka.data.okladka} alt={czolowka.data.okladka_opis ?? ''} />}
 						<div class="opis">
-							<span class="kat" data-k={czolowka.data.kategoria}>Najnowszy · {nazwaKat[czolowka.data.kategoria]}</span>
+							<span class="kat" data-k={czolowka.data.kategoria}>Najnowszy, {nazwaKat[czolowka.data.kategoria]}</span>
 							<h2>{czolowka.data.tytul}</h2>
 							<p>{czolowka.data.zajawka}</p>
-							<div class="stopka-karty">{dzien.format(czolowka.data.data)} · {minutyCzytania(czolowka)} min czytania</div>
+							<div class="stopka-karty">{dzien.format(czolowka.data.data)}, {minutyCzytania(czolowka)} min czytania</div>
 						</div>
 					</a>
 				)
@@ -208,7 +208,7 @@ const duza = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 											<p class="zaj">{w.data.zajawka}</p>
 											{op && <p class="opinia">„{op}”</p>}
 											<div class="stopka-karty">
-												{dzien.format(w.data.data)} · {minutyCzytania(w)} min
+												{dzien.format(w.data.data)}, {minutyCzytania(w)} min
 											</div>
 										</div>
 									</a>
@@ -220,7 +220,7 @@ const duza = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 			}
 		</main>
 
-		<footer>{NAZWA} · {HASLO}</footer>
+		<footer>{NAZWA}. {HASLO}</footer>
 
 		<script is:inline>
 			(() => {

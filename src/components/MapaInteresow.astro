@@ -75,7 +75,7 @@ const linkiGraczy = interesy.map((s) =>
 								<span>
 									{linkiGraczy[i].map((g, j) => (
 										<>
-											{j > 0 && ' · '}
+											{j > 0 && ', '}
 											<a href={adresGracza(g.slug)}>{g.nazwa}</a>
 										</>
 									))}
@@ -112,7 +112,7 @@ const linkiGraczy = interesy.map((s) =>
 			</span>
 			<span class="mini-mapa__kto">
 				<span class="mini-mapa__opis">Strony sprawy: </span>
-				{interesy.map((s) => s.kto).join(' · ')}
+				{interesy.map((s) => s.kto).join(', ')}
 			</span>
 		</p>
 	)

@@ -67,7 +67,7 @@ const ostatnio = wystapienia[0]?.wpis.data.data;
 				{odmiana(wpisow, 'wpis', 'wpisy', 'wpisów')}
 				{ostatnio && (
 					<>
-						{' · ostatnio '}
+						{', ostatnio '}
 						<Data data={ostatnio} />
 					</>
 				)}
@@ -274,7 +274,7 @@ const ostatnio = wystapienia[0]?.wpis.data.data;
 		display: grid;
 		gap: 0.5rem;
 		padding: 0.85rem 1rem 0.4rem;
-		border-left: 3px solid var(--akcent-tlo);
+		border-top: 3px solid var(--akcent-tlo);
 		background: var(--tlo-wnek);
 	}
 	.sprawa__kto {

@@ -32,7 +32,7 @@ function domena(url: string) {
 						<a href={z.url} rel="noopener" target="_blank">
 							{z.tytul}
 						</a>
-						<span class="zrodla__skad">{[z.wydawca, domena(z.url)].filter(Boolean).join(' · ')}</span>
+						<span class="zrodla__skad">{[z.wydawca, domena(z.url)].filter(Boolean).join(', ')}</span>
 					</li>
 				))}
 			</ol>
