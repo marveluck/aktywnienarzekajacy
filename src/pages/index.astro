@@ -18,8 +18,9 @@ const najnowsze = reszta.slice(0, 4);
 // Kolumny działów pokazują wpisy, których nie ma już wyżej (czołówka i „Najnowsze”),
 // żeby czytelnik nie przewijał tych samych tytułów dwa razy (decyzja Mateusza z 23.11.2026).
 const dalsze = reszta.slice(najnowsze.length);
-// „W skrócie”: do 10 ostatnich wpisów po jednym krótkim opisie, bez czołówki (stoi tuż nad listą) i bez szkiców.
-const wSkrocie = wpisy.filter((w) => w.id !== czolowka?.id && !w.data.szkic).slice(0, 10);
+// „W skrócie”: 6 kolejnych wpisów po jednym krótkim haśle, bez szkiców. Od 24.12.2026 bez wpisów z „Najnowszych”,
+// bo stały tuż obok i czytelnik widział je dwa razy.
+const wSkrocie = dalsze.filter((w) => !w.data.szkic).slice(0, 6);
 const dzialy = KATEGORIE.map((k) => ({
 	k,
 	nadrzedny: k.grupa ? grupa(k.grupa) : undefined,
@@ -41,7 +42,7 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 					<h2 id="najnowsze" class="naglowek-sekcji">Najnowsze</h2>
 					{
 						najnowsze.length > 0 ? (
-							najnowsze.map((w) => <KartaWpisu wpis={w} wariant="kompakt" zdjecie="miniatura" />)
+							najnowsze.map((w) => <KartaWpisu wpis={w} wariant="kompakt" zdjecie="miniatura" liczbyWiersz={false} />)
 						) : (
 							<p class="pusto">{czolowka ? 'Tu pojawią się kolejne wpisy.' : 'Jeszcze pusto. Pierwszy wpis już wkrótce.'}</p>
 						)
@@ -118,8 +119,9 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 21rem; /* 21rem minus 2rem odstępu = 304 px: mieści reklamę 300 × 250 */
 		gap: 3rem;
-		grid-template-areas: 'glowna bok' 'pytanie bok';
+		grid-template-areas: 'glowna bok' 'glowna pytanie';
 		grid-template-rows: auto 1fr;
+		row-gap: 0;
 		align-items: start;
 		padding-top: 1.5rem;
 	}
@@ -128,10 +130,14 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 	}
 	.pierwsza__pytanie {
 		grid-area: pytanie;
-		margin-top: 1.75rem;
+		padding-top: 1.5rem;
 	}
 	.pierwsza__bok {
 		grid-area: bok;
+	}
+	.pierwsza__bok,
+	.pierwsza__pytanie {
+		align-self: stretch;
 		padding-left: 2rem;
 		border-left: 1px solid var(--kreska);
 	}
@@ -144,6 +150,24 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 		grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
 		gap: 2.5rem 2rem;
 		margin-top: 3.5rem;
+	}
+	/* Siedem działów na komputerze: cztery w pierwszym rzędzie i trzy szersze w drugim, bez pustego miejsca na końcu. */
+	@media (min-width: 1081px) {
+		.dzialy:has(> .dzial:nth-child(7):last-child) {
+			grid-template-columns: repeat(12, minmax(0, 1fr));
+		}
+		.dzialy:has(> .dzial:nth-child(7):last-child) > .dzial {
+			grid-column: span 3;
+		}
+		.dzialy:has(> .dzial:nth-child(7):last-child) > .dzial:nth-child(n + 5) {
+			grid-column: span 4;
+		}
+	}
+	/* Na telefonie po dwa wpisy z działu, reszta pod linkiem „Cały dział”. */
+	@media (max-width: 640px) {
+		.dzial > :global(.karta:nth-of-type(n + 3)) {
+			display: none;
+		}
 	}
 	.dzial {
 		border-top: 6px solid var(--kolor-kat);
@@ -253,9 +277,10 @@ const puste = dzialy.filter((d) => d.wpisy.length === 0);
 			gap: 2.5rem;
 		}
 		.pierwsza__pytanie {
-			margin-top: 0;
+			padding-top: 0;
 		}
-		.pierwsza__bok {
+		.pierwsza__bok,
+		.pierwsza__pytanie {
 			padding-left: 0;
 			border-left: 0;
 		}

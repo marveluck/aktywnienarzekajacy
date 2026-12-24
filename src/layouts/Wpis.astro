@@ -9,6 +9,7 @@ import KtoZyskuje from '../components/KtoZyskuje.astro';
 import Komentarze from '../components/Komentarze.astro';
 import MapaInteresow from '../components/MapaInteresow.astro';
 import Reklama from '../components/Reklama.astro';
+import { twardeSpacje } from '../lib/typografia.mjs';
 import ZapisNewsletter from '../components/ZapisNewsletter.astro';
 import Zrodla from '../components/Zrodla.astro';
 import { naAdres } from '../lib/rozdzialy.mjs';
@@ -70,8 +71,8 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 				<span>{minutyCzytania(wpis)} min czytania</span>
 				{szkic && <span class="szkic">szkic, niewidoczny na stronie</span>}
 			</p>
-			<h1 class="wpis__tytul">{tytul}</h1>
-			<p class="wpis__zajawka">{zajawka}</p>
+			<h1 class="wpis__tytul">{twardeSpacje(tytul)}</h1>
+			<p class="wpis__zajawka">{twardeSpacje(zajawka)}</p>
 			<div class="wpis__podpis">
 				<p>Pisze <strong>{AUTOR}</strong></p>
 				<p>
@@ -88,6 +89,7 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 					}
 				</p>
 				<p class="wpis__skroty">
+					{interesy.length > 0 && <a class="wpis__do-tekstu" href="#tekst">do tekstu</a>}
 					{interesy.length > 0 && <a href="#mapa">{odmiana(interesy.length, 'strona', 'strony', 'stron')} sprawy</a>}
 					<a href="#zrodla">{zrodla.length > 0 ? odmiana(zrodla.length, 'źródło', 'źródła', 'źródeł') : 'źródła'}</a>
 					{!szkic && (
@@ -180,14 +182,6 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 		}
 
 		{
-			ktoZyskuje && (
-				<div class="szeroki wpis__gra">
-					<KtoZyskuje wpis={wpis.id} {...ktoZyskuje} />
-				</div>
-			)
-		}
-
-		{
 			w_skrocie.length > 0 && (
 				<aside class="szeroki wpis__skrot-ramka" aria-labelledby="w-skrocie">
 					<div class="wpis__skrot">
@@ -196,7 +190,7 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 						</p>
 						<ul>
 							{w_skrocie.map((f) => (
-								<li>{f}</li>
+								<li>{twardeSpacje(f)}</li>
 							))}
 						</ul>
 					</div>
@@ -214,7 +208,7 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 
 		<div class="szeroki wpis__uklad">
 			<div class="wpis__kolumna">
-				<div class="tresc tresc--inicjal tresc--wpis">
+				<div class="tresc tresc--inicjal tresc--wpis" id="tekst">
 					<slot />
 				</div>
 				{!szkic && maOpinie && <GlosOpinii wpis={wpis.id} />}
@@ -228,6 +222,15 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 							<p class="moj-interes__pieczatka">Mój interes w tej sprawie</p>
 							<p class="moj-interes__tekst">{moj_interes}</p>
 						</aside>
+					)
+				}
+
+				{/* Gra stoi po tekście, bo pyta o jego treść (przeniesiona spod zdjęcia 24.12.2026). */}
+				{
+					ktoZyskuje && (
+						<div class="wpis__gra">
+							<KtoZyskuje wpis={wpis.id} {...ktoZyskuje} />
+						</div>
 					)
 				}
 
@@ -382,7 +385,6 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 		max-width: 58ch;
 		margin: 0 0 1.5rem;
 		font-size: clamp(1.2rem, 2.2vw, 1.4rem);
-		font-style: italic;
 		line-height: 1.45;
 		color: var(--tusz-cichy);
 	}
@@ -412,6 +414,12 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 		font-weight: 600;
 		color: var(--tusz);
 		text-decoration-color: var(--akcent-tlo);
+	}
+	/* Na telefonie mapa interesów zajmuje kilka ekranów, więc jest skrót prosto do tekstu. */
+	@media (min-width: 641px) {
+		.wpis__do-tekstu {
+			display: none;
+		}
 	}
 	.wpis__zaktualizowano {
 		color: inherit;
@@ -536,19 +544,25 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 		margin-bottom: 1.5rem;
 	}
 	.wpis__skrot {
-		max-width: calc(var(--szer-waska) + 4rem);
-		padding: 0.9rem 1.2rem 0.6rem;
+		padding-top: 0.7rem;
 		border-top: 3px solid var(--kreska-mocna);
-		background: var(--tlo-wnek);
 	}
 	.wpis__skrot ul {
-		margin: 0.5rem 0 0;
+		margin: 0.6rem 0 0;
 		padding-left: 1.1rem;
-		font-size: 1.02rem;
+		font-size: 1.05rem;
 		line-height: 1.5;
 	}
 	.wpis__skrot li {
-		margin-bottom: 0.35rem;
+		margin-bottom: 0.6rem;
+		break-inside: avoid;
+	}
+	/* Na komputerze dwie kolumny na całą szerokość: ramka jest o połowę niższa i szybciej widać tekst. */
+	@media (min-width: 961px) {
+		.wpis__skrot ul {
+			column-count: 2;
+			column-gap: 3rem;
+		}
 	}
 	.wpis__skrot li::marker {
 		color: var(--akcent);
@@ -563,6 +577,9 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 	}
 	.wpis__kolumna {
 		min-width: 0;
+	}
+	.wpis__gra {
+		margin-top: 3rem;
 	}
 	.wpis__reklama-w-tekscie:not(:has(*)) {
 		display: none;
@@ -654,7 +671,7 @@ const zapowiedzi = await zapowiedziWpisu(wpis.id);
 	}
 
 	.czytaj-dalej {
-		margin-top: 1rem;
+		margin-top: 3.5rem;
 	}
 	.czytaj-dalej__siatka {
 		display: grid;

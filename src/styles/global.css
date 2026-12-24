@@ -201,7 +201,7 @@ p {
 	text-wrap: pretty;
 }
 
-/* Fonty są w trzech grubościach: 400, 600 i 800. */
+/* Lato ma trzy grubości: 400, 700 i 900. Zapis 600 daje 700, a 800 daje 900. */
 strong,
 b {
 	font-weight: 600;
@@ -498,6 +498,43 @@ a.etykieta:hover {
 	margin: 0 0 0.9rem;
 	padding-top: 0.7rem;
 	border-top: 1px solid var(--kreska-mocna);
+}
+
+/* Tekst wpisu: większy niż reszta strony, ok. 70 znaków w wierszu, tytuły rozdziałów wyraźnie większe od treści. */
+.tresc--wpis {
+	font-size: 1.2rem;
+	line-height: 1.65;
+}
+.tresc--wpis p,
+.tresc--wpis ul,
+.tresc--wpis ol {
+	margin-bottom: 1.3rem;
+}
+/* Zwykłe łamanie wierszy: „pretty” skracało kilka ostatnich wierszy akapitu i prawy brzeg wyglądał na poszarpany. */
+.tresc--wpis p {
+	text-wrap: wrap;
+}
+.tresc--wpis .rozdzial {
+	margin-top: 3.25rem;
+}
+.tresc--wpis .rozdzial > h2 {
+	margin-bottom: 1rem;
+	padding-top: 0.9rem;
+	font-size: clamp(1.6rem, 3vw, 2rem);
+	font-weight: 900;
+	line-height: 1.12;
+	letter-spacing: -0.02em;
+}
+/* Nad pierwszym rozdziałem stoi już linia mapy interesów, więc druga jest zbędna. */
+.tresc--wpis > .rozdzial:first-child > h2 {
+	padding-top: 0;
+	border-top: 0;
+}
+@media (max-width: 640px) {
+	.tresc--wpis {
+		font-size: 1.125rem;
+		line-height: 1.6;
+	}
 }
 
 /* „Gdzie leży środek”: żółte tło jak zakreślacz */

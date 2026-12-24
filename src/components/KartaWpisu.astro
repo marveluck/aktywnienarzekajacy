@@ -2,6 +2,7 @@
 // Wpis na liście. Warianty: „czolowka” (najnowszy, duży), „lista” (z datą z boku), „kompakt” (sam tytuł).
 // „kompakt” może mieć zdjęcie: „miniatura” (małe, obok tytułu) albo „duze” (nad tytułem, pierwszy wpis działu).
 // Bez zdjęcia nie zostaje puste pole: miniatura znika, a pierwszy wpis działu dostaje zajawkę.
+import { twardeSpacje } from '../lib/typografia.mjs';
 import { adresWpisu, minutyCzytania, odmiana, type Wpis } from '../lib/wpisy';
 import Data from './Data.astro';
 import Etykieta from './Etykieta.astro';
@@ -15,7 +16,7 @@ interface Props {
 	zdjecie?: 'miniatura' | 'duze';
 	/** „Czytaj dalej”: gracze wspólni z czytanym wpisem, pokazani w kompakcie jako powód doboru. */
 	wspolniGracze?: { slug: string; nazwa: string }[];
-	/** Wiersz „5 stron sprawy, 20 źródeł, 7 min”. W kolumnach działów wyłączony, bo powtarzałby się pod każdym tytułem. */
+	/** Wiersz „5 stron sprawy, 20 źródeł, 7 min”. Na stronie głównej ma go tylko czołówka, bo powtarzałby się pod każdym tytułem. */
 	liczbyWiersz?: boolean;
 	/** Poziom nagłówka z tytułem w wariantach „lista” i „kompakt”. Na stronie z samym h1 (dział) ma być 2, pod h2 sekcji 3. */
 	poziom?: 2 | 3;
@@ -23,7 +24,9 @@ interface Props {
 
 const { wpis, wariant = 'lista', pokazKategorie = true, zdjecie, wspolniGracze = [], liczbyWiersz = true, poziom = 3 } = Astro.props;
 const Naglowek = `h${poziom}` as 'h2' | 'h3';
-const { tytul, zajawka, data, kategoria, szkic, interesy, zrodla } = wpis.data;
+const { data, kategoria, szkic, interesy, zrodla } = wpis.data;
+const tytul = twardeSpacje(wpis.data.tytul);
+const zajawka = twardeSpacje(wpis.data.zajawka);
 const adres = adresWpisu(wpis);
 const obraz = wariant === 'czolowka' || (wariant === 'kompakt' && zdjecie) ? obrazWpisu(wpis) : undefined;
 const wymiary = obraz ? (obraz.wymiary ?? (await wymiaryPliku(obraz.src))) : undefined;
@@ -283,6 +286,14 @@ const liczby = [
 		margin-top: 0.35rem;
 		padding-top: 0.8rem;
 		border-top: 1px solid var(--kreska);
+	}
+
+	/* Na komputerze zdjęcie czołówki jest wyższe, żeby główna kolumna kończyła się równo z boczną. */
+	@media (min-width: 961px) {
+		.karta--czolowka .karta__okladka--pionowa,
+		.karta--czolowka .karta__okladka:not(.karta__okladka--pionowa) img {
+			aspect-ratio: 3 / 2;
+		}
 	}
 
 	/* Lista */

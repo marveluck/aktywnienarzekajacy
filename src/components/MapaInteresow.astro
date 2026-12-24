@@ -2,6 +2,7 @@
 // Mapa interesów: znak rozpoznawczy strony. Strony sprawy (A, B, C…) i linie, które zbiegają się w „środku”.
 // Wariant „pelna” stoi pod tytułem wpisu, „mini” na listach wpisów.
 import { adresGracza, doIndeksu, graczeStrony, pobierzGraczy, slugGracza } from '../lib/gracze';
+import { twardeSpacje } from '../lib/typografia.mjs';
 import { odmiana, type Wpis } from '../lib/wpisy';
 
 interface Props {
@@ -57,17 +58,17 @@ const linkiGraczy = interesy.map((s) =>
 							<span class="litera" aria-hidden="true">
 								{LITERY[i]}
 							</span>
-							<span>{s.kto}</span>
+							<span>{twardeSpacje(s.kto)}</span>
 						</p>
 						{s.mowi && (
 							<p class="strona-sprawy__wiersz strona-sprawy__mowi">
 								<span class="strona-sprawy__etykieta">Mówi</span>
-								<span>{s.mowi}</span>
+								<span>{twardeSpacje(s.mowi)}</span>
 							</p>
 						)}
 						<p class="strona-sprawy__wiersz">
 							<span class="strona-sprawy__etykieta strona-sprawy__etykieta--zysk">Zyskuje</span>
-							<span>{s.zyskuje}</span>
+							<span>{twardeSpacje(s.zyskuje)}</span>
 						</p>
 						{linkiGraczy[i].length > 0 && (
 							<p class="strona-sprawy__wiersz strona-sprawy__gracze">

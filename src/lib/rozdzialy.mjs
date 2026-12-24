@@ -4,6 +4,8 @@
 // (klasa rozdzial--opinia) podpisać jako opinię.
 // Jeśli wtyczka kiedyś przestanie działać, strona dalej się zbuduje, tylko bez tych wyróżnień.
 
+import { wtyczkaTypografia } from './typografia.mjs';
+
 /** Zamienia tekst na adres bez polskich znaków: „Gdzie leży środek” → „gdzie-lezy-srodek”. */
 export function naAdres(tekst) {
 	return tekst
@@ -56,7 +58,7 @@ export default function rozdzialy() {
 		hooks: {
 			'astro:config:setup': ({ config, logger }) => {
 				const wtyczki = config.markdown?.processor?.options?.hastPlugins;
-				if (Array.isArray(wtyczki)) wtyczki.push(wtyczkaRozdzialy);
+				if (Array.isArray(wtyczki)) wtyczki.push(wtyczkaRozdzialy, wtyczkaTypografia);
 				else logger.warn('Nie udało się dodać podziału na rozdziały. Strona zbuduje się bez wyróżnień.');
 			},
 		},

@@ -2,6 +2,7 @@
 // Gra „Kto zyskuje?”: pytanie z frontmattera wpisu (pole ktoZyskuje). Czytelnik klika odpowiedź i dopiero wtedy
 // widzi, czy trafił, wyjaśnienie, link do fragmentu wpisu i rozkład odpowiedzi innych (D1, functions/api/glosy.ts).
 // Wynik i seria są tylko w przeglądarce czytelnika (src/lib/gra.ts).
+import { twardeSpacje } from '../lib/typografia.mjs';
 import { adresWpisu, pobierzWpisy } from '../lib/wpisy';
 
 interface Props {
@@ -57,7 +58,7 @@ const nazwaFragmentu = {
 			</p>
 		)
 	}
-	<h2 id="kz-pytanie" class="kz__pytanie">{pytanie}</h2>
+	<h2 id="kz-pytanie" class="kz__pytanie">{twardeSpacje(pytanie)}</h2>
 	{
 		naStronie && tytulWpisu && (
 			<p class="kz__wpis">
@@ -278,9 +279,17 @@ const nazwaFragmentu = {
 		text-underline-offset: 0.18em;
 	}
 	/* Na stronie głównej ramka wypełnia kolumnę i nie ma dolnego marginesu wpisu. */
-	.kz--strona {
+	/* Stoi w bocznej kolumnie pod „Najnowszymi”, więc ma tę samą linię u góry zamiast osobnej ramki. */
+	.kz.kz--strona {
 		max-width: none;
 		margin: 0;
+		padding: 0.6rem 0 0;
+		border: 0;
+		border-top: 3px solid var(--kreska-mocna);
+		background: none;
+	}
+	.kz--strona .kz__pytanie {
+		font-size: 1.25rem;
 	}
 	.kz__pytanie {
 		margin: 0 0 0.9rem;
