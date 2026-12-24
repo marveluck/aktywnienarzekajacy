@@ -8,6 +8,7 @@ const TWARDA = '\u00a0';
 export function twardeSpacje(tekst) {
 	return tekst
 		.replace(/(?<=^|[\s(„«"\u00a0])([aiouwz]) (?=\S)/gi, `$1${TWARDA}`)
+		.replace(/(?<![\d,.])\d{1,3}(?: \d{3})+(?!\d)/g, (liczba) => liczba.replaceAll(' ', TWARDA))
 		.replace(/(?<!\d)(\d{1,2}) (?=(?:stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia)(?!\p{L}))/gu, `$1${TWARDA}`)
 		.replace(/(\d) (?=(?:proc\.|tys\.|mln|mld|zł|euro|MWh|km|r\.)(?![\p{L}\d]))/gu, `$1${TWARDA}`)
 		.replace(/(?<=\d\u00a0(?:tys\.|mln|mld)) (?=(?:zł|euro)(?!\p{L}))/gu, TWARDA);
