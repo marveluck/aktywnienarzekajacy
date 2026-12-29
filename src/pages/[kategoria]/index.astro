@@ -3,6 +3,7 @@
 import KartaWpisu from '../../components/KartaWpisu.astro';
 import Reklama from '../../components/Reklama.astro';
 import Baza from '../../layouts/Baza.astro';
+import { dzialyWIndeksie } from '../../lib/indeks-wspolne.mjs';
 import { daneDzialu } from '../../lib/seo';
 import { odmiana, pobierzWpisy } from '../../lib/wpisy';
 import { dzialyGrupy, grupa, GRUPY, KATEGORIE, MENU } from '../../ustawienia';
@@ -21,7 +22,10 @@ const czyGrupa = !k;
 const dzial = (k ?? g)!;
 const zakladki = g ? dzialyGrupy(g.slug) : [];
 const slugi = czyGrupa ? zakladki.map((z) => z.slug) : [dzial.slug];
-const wpisy = (await pobierzWpisy()).filter((w) => slugi.includes(w.data.kategoria));
+const wszystkie = await pobierzWpisy();
+const wpisy = wszystkie.filter((w) => slugi.includes(w.data.kategoria));
+// Dział z małą liczbą wpisów ma noindex i nie ma reklam (patrz src/lib/indeks-wspolne.mjs).
+const wIndeksie = dzialyWIndeksie(wszystkie.map((w) => w.data.kategoria), KATEGORIE).has(dzial.slug);
 const inne = MENU.filter((m) => m.slug !== (g?.slug ?? dzial.slug));
 const opisInnego = (s: string) => KATEGORIE.find((x) => x.slug === s)?.opis ?? grupa(s)?.opis ?? '';
 ---
@@ -30,6 +34,7 @@ const opisInnego = (s: string) => KATEGORIE.find((x) => x.slug === s)?.opis ?? g
 	tytul={dzial.tytul_seo ?? (g && !czyGrupa ? `${dzial.nazwa} · ${g.nazwa}` : dzial.nazwa)}
 	opis={dzial.opis}
 	aktywna={dzial.slug}
+	noindex={wIndeksie ? undefined : 'follow'}
 	dane={daneDzialu(dzial.slug, dzial.nazwa, dzial.opis)}
 >
 	<header class="czolo">
@@ -65,7 +70,7 @@ const opisInnego = (s: string) => KATEGORIE.find((x) => x.slug === s)?.opis ?? g
 					wpisy.map((w, i) => (
 						<>
 							<KartaWpisu wpis={w} wariant="lista" pokazKategorie={czyGrupa} poziom={2} />
-							{i === 3 && wpisy.length > 4 && <Reklama miejsce="poziom" />}
+							{wIndeksie && i === 3 && wpisy.length > 4 && <Reklama miejsce="poziom" />}
 						</>
 					))
 				) : (
@@ -89,7 +94,7 @@ const opisInnego = (s: string) => KATEGORIE.find((x) => x.slug === s)?.opis ?? g
 					}
 				</ul>
 			</div>
-			<Reklama miejsce="bok" />
+			{wIndeksie && <Reklama miejsce="bok" />}
 		</aside>
 	</div>
 </Baza>

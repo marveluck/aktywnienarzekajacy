@@ -1,14 +1,14 @@
 ---
 // Indeks graczy: /kto/. Wszyscy z map interesów z liczbą wpisów. Najpierw ci z kilku spraw, potem reszta od A do Ż.
 import Baza from '../../layouts/Baza.astro';
-import { adresGracza, doIndeksu, pobierzGraczy, porownajNazwy } from '../../lib/gracze';
+import { adresGracza, wKilkuSprawach, pobierzGraczy, porownajNazwy } from '../../lib/gracze';
 import { daneGracza } from '../../lib/seo';
 import { odmiana } from '../../lib/wpisy';
 
 const gracze = await pobierzGraczy();
-const czesci = gracze.filter(doIndeksu);
+const czesci = gracze.filter(wKilkuSprawach);
 const max = Math.max(1, ...czesci.map((g) => g.wpisow));
-const pojedynczy = gracze.filter((g) => !doIndeksu(g)).sort((a, b) => porownajNazwy(a.nazwa, b.nazwa));
+const pojedynczy = gracze.filter((g) => !wKilkuSprawach(g)).sort((a, b) => porownajNazwy(a.nazwa, b.nazwa));
 // Grupy po pierwszej literze (Ł, Ś, Ż osobno, jak w słowniku).
 const litery = new Map<string, typeof pojedynczy>();
 for (const g of pojedynczy) {
@@ -22,6 +22,7 @@ const opis =
 <Baza
 	tytul="Kto ma jaki interes. Gracze z map interesów"
 	opis={opis}
+	noindex="follow"
 	dane={daneGracza('Kto ma jaki interes', '/kto/', opis, czesci.map((g) => ({ tytul: g.nazwa, adres: adresGracza(g.slug) })))}
 >
 	<header class="czolo">

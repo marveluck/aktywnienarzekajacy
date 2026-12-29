@@ -207,6 +207,26 @@ content:
         options:
           format: markdown
 
+  - name: kontakt
+    label: Kontakt
+    type: file
+    path: src/content/strony/kontakt.md
+    format: yaml-frontmatter
+    fields:
+      - name: tytul
+        label: Tytuł
+        type: string
+        required: true
+      - name: opis
+        label: Opis dla Google
+        type: string
+        required: true
+      - name: body
+        label: Treść
+        type: rich-text
+        options:
+          format: markdown
+
   - name: pogoda
     label: Pogoda (komentarz i nagłówki)
     type: file

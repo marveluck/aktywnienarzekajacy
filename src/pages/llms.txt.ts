@@ -1,11 +1,15 @@
 // /llms.txt: krótki opis strony dla wyszukiwarek i asystentów AI (GEO): czym jest strona, jak czytać wpisy, gdzie co jest.
 import type { APIRoute } from 'astro';
+import { dzialyWIndeksie } from '../lib/indeks-wspolne.mjs';
 import { SITE } from '../lib/seo';
 import { adresWpisu, pobierzWpisy } from '../lib/wpisy';
-import { GRUPY, HASLO, KATEGORIE, NAZWA, OPIS, POGODA_WLACZONA } from '../ustawienia';
+import { GRUPY, HASLO, KATEGORIE, NAZWA, OPIS } from '../ustawienia';
 
 export const GET: APIRoute = async () => {
-	const wpisy = (await pobierzWpisy()).slice(0, 30);
+	const wszystkie = await pobierzWpisy();
+	const wpisy = wszystkie.slice(0, 30);
+	// Tylko strony dla wyszukiwarek: bez działów z małą liczbą wpisów, bez /kto/ i /pogoda/ (mają noindex).
+	const wIndeksie = dzialyWIndeksie(wszystkie.map((w) => w.data.kategoria), KATEGORIE);
 	const linie = [
 		`# ${NAZWA}`,
 		'',
@@ -15,11 +19,11 @@ export const GET: APIRoute = async () => {
 		'',
 		'## Działy',
 		'',
-		...KATEGORIE.map((k) => {
+		...KATEGORIE.filter((k) => wIndeksie.has(k.slug)).map((k) => {
 			const g = k.grupa ? GRUPY.find((x) => x.slug === k.grupa) : undefined;
 			return `- [${g ? `${g.nazwa}: ` : ''}${k.nazwa}](${SITE}/${k.slug}/): ${k.opis}`;
 		}),
-		...GRUPY.map((g) => `- [${g.nazwa}](${SITE}/${g.slug}/): ${g.opis}`),
+		...GRUPY.filter((g) => wIndeksie.has(g.slug)).map((g) => `- [${g.nazwa}](${SITE}/${g.slug}/): ${g.opis}`),
 		'',
 		'## Najnowsze wpisy',
 		'',
@@ -27,13 +31,9 @@ export const GET: APIRoute = async () => {
 		'',
 		'## O stronie',
 		'',
-		`- [O co chodzi](${SITE}/o-mnie/): jak tu piszę, mój interes, kontakt`,
-		`- [Kto ma jaki interes](${SITE}/kto/): gracze z map interesów (firmy, politycy, państwa, instytucje, media). Każdy ma stronę /kto/<nazwa>/ z tym, co mówi i na czym może zyskać w każdej sprawie, od najnowszej.`,
-		...(POGODA_WLACZONA
-			? [
-					`- [Pogoda długoterminowa dla Polski](${SITE}/pogoda/): prognoza dla 10 miast z 51 wariantów modelu ECMWF na 15 dni. Do 7 dni liczby, dalej widełki i szanse, plus rozliczenie, ile prognoza trafiła. Otwarte dane ECMWF (CC BY 4.0), przetworzone, aktualizacja codziennie rano. Dane w JSON: ${SITE}/pogoda/dane.json`,
-				]
-			: []),
+		`- [O co chodzi](${SITE}/o-mnie/): kto prowadzi stronę, jak powstają wpisy, skąd są źródła`,
+		`- [Kontakt](${SITE}/kontakt/): jak napisać i zgłosić błąd`,
+		`- [Sprostowania](${SITE}/sprostowania/): rejestr poprawek w opublikowanych wpisach`,
 		`- [Sprawdzam po czasie](${SITE}/sprawdzam/): zapowiedzi, obietnice i prognozy z wpisów, każda z terminem kontroli, statusem (czeka, spełniło się, nie spełniło się, częściowo) i wynikiem ze źródłem.`,
 		`- [RSS](${SITE}/rss.xml)`,
 		`- [Mapa strony](${SITE}/sitemap-index.xml)`,

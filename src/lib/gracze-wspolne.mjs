@@ -1,4 +1,4 @@
-// Wspólne dla stron graczy (/kto/…/) i mapy strony w astro.config.mjs, dlatego czysty JavaScript.
+// Stałe i adresy graczy (/kto/…/).
 
 /**
  * Adres gracza z jego nazwy: „Władimir Putin” → „wladimir-putin”, „PiS” → „pis”.
@@ -16,7 +16,8 @@ export function slugGracza(nazwa) {
 }
 
 /**
- * Od ilu wpisów strona gracza jest dla Google. Gracz z jednym wpisem ma stronę z `noindex`
- * i nie trafia do mapy strony, bo jego strona powtarzałaby tylko fragment tego jednego wpisu.
+ * Od ilu wpisów gracz jest „w kilku sprawach” (ranking na /kto/, linki w mapie interesów, podpowiedzi w wyszukiwarce).
+ * Strony /kto/ nie są dla Google niezależnie od liczby wpisów (noindex, od 29.12.2026), bo to krótkie zestawienia
+ * fragmentów wpisów.
  */
-export const WPISOW_DO_INDEKSU = 2;
+export const WPISOW_W_KILKU_SPRAWACH = 2;

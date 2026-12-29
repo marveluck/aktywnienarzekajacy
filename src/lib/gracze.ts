@@ -1,6 +1,6 @@
 // Gracze: ci, którzy występują w mapach interesów (pole `gracze` przy każdej stronie sprawy).
 // Każdy gracz ma stronę /kto/<adres>/ ze wszystkimi wpisami, w których występuje.
-import { slugGracza, WPISOW_DO_INDEKSU } from './gracze-wspolne.mjs';
+import { slugGracza, WPISOW_W_KILKU_SPRAWACH } from './gracze-wspolne.mjs';
 import { GRACZE_TLA } from '../ustawienia';
 import { pobierzWpisy, type Wpis } from './wpisy';
 
@@ -25,7 +25,7 @@ export interface Gracz {
 }
 
 export const adresGracza = (slug: string) => `/kto/${slug}/`;
-export const doIndeksu = (g: Gracz) => g.wpisow >= WPISOW_DO_INDEKSU;
+export const wKilkuSprawach = (g: Gracz) => g.wpisow >= WPISOW_W_KILKU_SPRAWACH;
 
 /** Nazwy graczy przy stronie sprawy, bez pustych i bez powtórzeń. */
 export function graczeStrony(strona: { gracze?: string[] }): string[] {

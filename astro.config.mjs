@@ -4,8 +4,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
 import { parse as parseYaml } from 'yaml';
-import { slugGracza, WPISOW_DO_INDEKSU } from './src/lib/gracze-wspolne.mjs';
+import { dzialyWIndeksie } from './src/lib/indeks-wspolne.mjs';
 import rozdzialy from './src/lib/rozdzialy.mjs';
+import { GRUPY, KATEGORIE } from './src/ustawienia.ts';
 
 // Data ostatniej zmiany każdego wpisu (z pól data/aktualizacja) do mapy strony: Google wie, co jest świeże.
 function datyWpisow() {
@@ -24,29 +25,18 @@ function datyWpisow() {
 const DATY = datyWpisow();
 const NAJNOWSZA = [...DATY.values()].sort().at(-1);
 
-// Strony graczy (/kto/…/) do mapy strony: data ostatniego wpisu gracza i to, czy ma dość wpisów, żeby Google je indeksował.
+// Działy z małą liczbą wpisów mają noindex, więc nie trafiają do mapy strony (patrz src/lib/indeks-wspolne.mjs).
 // Frontmatter czyta ten sam parser YAML, którego używa Astro (pakiet `yaml`, już zainstalowany razem z Astro).
-function graczeWpisow() {
-	const gracze = new Map();
+function kategorieOpublikowanych() {
 	const katalog = './src/content/wpisy';
-	for (const plik of readdirSync(katalog)) {
-		if (!plik.endsWith('.md') || plik.startsWith('_')) continue;
-		const fm = readFileSync(`${katalog}/${plik}`, 'utf8').match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
-		const dane = parseYaml(fm) ?? {};
-		if (dane.szkic === true) continue;
-		const zmiana = String(dane.aktualizacja || dane.data || '').slice(0, 10);
-		const nazwy = (dane.interesy ?? []).flatMap((s) => s?.gracze ?? []).filter((n) => typeof n === 'string');
-		for (const slug of new Set(nazwy.map(slugGracza).filter(Boolean))) {
-			const g = gracze.get(slug) ?? { wpisow: 0, data: '' };
-			g.wpisow += 1;
-			if (zmiana > g.data) g.data = zmiana;
-			gracze.set(slug, g);
-		}
-	}
-	return gracze;
+	return readdirSync(katalog)
+		.filter((plik) => plik.endsWith('.md') && !plik.startsWith('_'))
+		.map((plik) => parseYaml(readFileSync(`${katalog}/${plik}`, 'utf8').match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '') ?? {})
+		.filter((dane) => dane.szkic !== true)
+		.map((dane) => dane.kategoria);
 }
-const GRACZE = graczeWpisow();
-const graczZAdresu = (sciezka) => GRACZE.get(sciezka.match(/^\/kto\/([^/]+)\/$/)?.[1] ?? '');
+const W_INDEKSIE = dzialyWIndeksie(kategorieOpublikowanych(), KATEGORIE);
+const POZA_INDEKSEM = [...KATEGORIE, ...GRUPY].filter((d) => !W_INDEKSIE.has(d.slug)).map((d) => `/${d.slug}/`);
 
 // https://astro.build/config
 export default defineConfig({
@@ -55,24 +45,13 @@ export default defineConfig({
 	// rozdzialy(): dzieli treść na rozdziały (## …), żeby „Gdzie leży środek” i „Moje narzekanie” miały własny wygląd.
 	integrations: [
 		sitemap({
-			// Strona moderacji komentarzy i wyszukiwarka nie są dla Google. Gracze z jednym wpisem też nie (strona ma noindex).
+			// W mapie nie ma stron z noindex: moderacji, wyszukiwarki, graczy (/kto/…), pogody i działów z małą liczbą wpisów.
 			filter: (adres) => {
-				if (adres.includes('/moderacja/') || adres.includes('/szukaj/')) return false;
-				const g = graczZAdresu(new URL(adres).pathname);
-				return !g || g.wpisow >= WPISOW_DO_INDEKSU;
+				const sciezka = new URL(adres).pathname;
+				return !/^\/(moderacja|szukaj|kto|pogoda)\//.test(sciezka) && !POZA_INDEKSEM.includes(sciezka);
 			},
 			serialize(element) {
 				const sciezka = new URL(element.url).pathname;
-				const gracz = graczZAdresu(sciezka);
-				if (gracz?.data) {
-					element.lastmod = new Date(`${gracz.data}T00:00:00Z`).toISOString();
-					return element;
-				}
-				// Pogoda zmienia się przy każdym budowaniu (codziennie rano).
-				if (sciezka === '/pogoda/') {
-					element.lastmod = new Date().toISOString();
-					return element;
-				}
 				const data = DATY.get(sciezka) ?? (sciezka.startsWith('/wpisy/') ? undefined : NAJNOWSZA);
 				if (data) element.lastmod = new Date(`${data}T00:00:00Z`).toISOString();
 				return element;

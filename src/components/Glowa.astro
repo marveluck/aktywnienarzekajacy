@@ -29,7 +29,8 @@ const obrazek = new URL(obraz ?? OBRAZEK_DOMYSLNY, Astro.site);
 const domyslny = !obraz;
 const wymiary = domyslny ? [1200, 630] : obrazWymiary;
 const kanoniczny = new URL(Astro.url.pathname, Astro.site);
-const reklamy = REKLAMY.wlaczone && REKLAMY.klient !== '';
+// Na stronach z noindex (cienkich i technicznych) nie ma reklam.
+const reklamy = REKLAMY.wlaczone && REKLAMY.klient !== '' && !noindex;
 ---
 
 <meta charset="utf-8" />

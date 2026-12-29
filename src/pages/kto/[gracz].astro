@@ -1,10 +1,10 @@
 ---
 // Strona gracza: /kto/anthropic/, /kto/donald-tusk/… Wszystkie wpisy, w których gracz występuje w mapie interesów,
-// z tym, co mówi i na czym może zyskać, od najnowszego. Gracz z jednym wpisem ma noindex (cienka strona).
+// z tym, co mówi i na czym może zyskać, od najnowszego. Strona nie jest dla Google (noindex, follow).
 import Data from '../../components/Data.astro';
 import Etykieta from '../../components/Etykieta.astro';
 import Baza from '../../layouts/Baza.astro';
-import { adresGracza, doIndeksu, graczeStrony, pobierzGraczy, porownajNazwy, slugGracza, type Gracz } from '../../lib/gracze';
+import { adresGracza, wKilkuSprawach, graczeStrony, pobierzGraczy, porownajNazwy, slugGracza, type Gracz } from '../../lib/gracze';
 import { daneGracza } from '../../lib/seo';
 import { twardeSpacje } from '../../lib/typografia.mjs';
 import { adresWpisu, odmiana } from '../../lib/wpisy';
@@ -42,14 +42,14 @@ const sasiedzi = [...wspolne]
 	.filter((x) => x.g)
 	.sort((a, b) => b.razem - a.razem || b.g.wpisow - a.g.wpisow || porownajNazwy(a.g.nazwa, b.g.nazwa))
 	.slice(0, 8);
-const czolowi = gracze.filter((g) => g.slug !== gracz.slug && doIndeksu(g)).slice(0, 8);
+const czolowi = gracze.filter((g) => g.slug !== gracz.slug && wKilkuSprawach(g)).slice(0, 8);
 const ostatnio = wystapienia[0]?.wpis.data.data;
 ---
 
 <Baza
 	tytul={`${nazwa}. Co mówi i na czym zyskuje`}
 	opis={opis}
-	noindex={doIndeksu(gracz) ? undefined : 'follow'}
+	noindex="follow"
 	dane={daneGracza(
 		nazwa,
 		adres,

@@ -1,7 +1,7 @@
 ---
 // Mapa interesów: znak rozpoznawczy strony. W kolumnie stoi, kto bierze udział w sprawie i co mówi,
 // a na marginesie, czerwonym długopisem, co na tym zyskuje.
-import { adresGracza, doIndeksu, graczeStrony, pobierzGraczy, slugGracza } from '../lib/gracze';
+import { adresGracza, wKilkuSprawach, graczeStrony, pobierzGraczy, slugGracza } from '../lib/gracze';
 import { twardeSpacje } from '../lib/typografia.mjs';
 import type { Wpis } from '../lib/wpisy';
 
@@ -29,7 +29,7 @@ const poAdresie = new Map(gracze.map((g) => [g.slug, g]));
 const linkiGraczy = interesy.map((s) =>
 	graczeStrony(s)
 		.map((nazwa) => poAdresie.get(slugGracza(nazwa)))
-		.filter((g) => g !== undefined && doIndeksu(g)),
+		.filter((g) => g !== undefined && wKilkuSprawach(g)),
 );
 ---
 

@@ -1,9 +1,13 @@
 ---
 tytul: O co chodzi
-opis: Dlaczego „aktywnie narzekający”, jak tu piszę i jaki mam w tym interes.
+opis: Kto prowadzi aktywnienarzekajacy.pl, jak z pomocą agentów AI powstają wpisy, skąd są źródła i jak zgłosić błąd.
 ---
 
 Lubię narzekać. Samo narzekanie niczego jednak nie zmienia, więc robię to aktywnie: zanim zacznę marudzić, czytam kilka stron sprawy i sprawdzam, kto na czym zyskuje.
+
+## Kto prowadzi stronę
+
+aktywnienarzekajacy.pl to prywatny blog o AI, polityce, świecie, kulturze i sporcie. Prowadzę go i wydaję ja, Mateusz Leciejewski.
 
 ## Dlaczego narzekam
 
@@ -20,12 +24,31 @@ Dlatego patrzę na sprawy z kilku stron naraz. Prawda zwykle leży gdzieś pośr
 5. **Poprawiam błędy.** Jeśli się pomylę, poprawiam wpis i zaznaczam datę aktualizacji. Każdą taką zmianę opisuję w [rejestrze sprostowań](/sprostowania/).
 6. **Sprawdzam po czasie.** Zapowiedzi i obietnice z moich wpisów zbieram na stronie [Sprawdzam po czasie](/sprawdzam/), każdą z datą kontroli. Gdy termin mija, dopisuję, co się stało, i podaję źródło.
 
+## Jak powstaje wpis
+
+Redakcję tworzą agenci AI, czyli programy, które dostają osobne zadania. O publikacji decyduję ja.
+
+1. Agent reporter szuka tematów i otwiera źródła.
+2. Wybieram tematy, o których ma powstać wpis.
+3. Agent redaktor pisze pierwszą wersję.
+4. Agent weryfikator porównuje zdania z faktami ze źródłami. Także daty, liczby, nazwiska i cytaty.
+5. Kolejny agent przygotowuje tytuł i opis dla wyszukiwarek, a redaktor czyta całość jeszcze raz.
+6. Wpis trafia na stronę dopiero po mojej akceptacji.
+
+AI potrafi się pomylić, a ja też. Dlatego źródła są pod każdym tekstem i można je sprawdzić samemu.
+
+## Skąd są informacje
+
+Z dokumentów i komunikatów urzędów, rejestrów takich jak sejmowy albo amerykańskiej komisji giełdowej SEC, oświadczeń firm oraz z polskich i zagranicznych mediów. Lista z linkami jest na końcu wpisu. Na listę trafia tylko źródło, które zostało otwarte i sprawdzone. Zdjęcia są na wolnych licencjach, z podpisem autora.
+
+## Jak zgłosić błąd
+
+Napisz komentarz pod wpisem albo skorzystaj z [kontaktu](/kontakt/). Poprawki z datą i opisem zmiany zbieram w [rejestrze sprostowań](/sprostowania/).
+
 ## Mój interes
 
 Gdy przy konkretnej sprawie mam własny interes, zaznaczam go we wpisie.
 
-Teksty powstają z pomocą AI: szuka i porządkuje źródła, pisze pierwszą wersję. Każde źródło jest sprawdzane, a o publikacji decyduje człowiek.
-
 ## Kontakt
 
-Uwagi, poprawki i brakujące strony sprawy są mile widziane. Napisz na kontakt@aktywnienarzekajacy.pl.
+Uwagi, poprawki i brakujące strony sprawy są mile widziane. Napisz na [kontakt@aktywnienarzekajacy.pl](mailto:kontakt@aktywnienarzekajacy.pl).

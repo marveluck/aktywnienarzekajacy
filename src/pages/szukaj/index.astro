@@ -3,11 +3,11 @@
 // bez skryptów firm trzecich). Wielkość liter nie ma znaczenia, polskie litery można pominąć, a „Tuska” znajdzie też „Tusk”.
 // Strona wyników nie jest dla Google (noindex, follow) i nie ma jej w mapie strony.
 import Baza from '../../layouts/Baza.astro';
-import { doIndeksu, zbierzGraczy } from '../../lib/gracze';
+import { wKilkuSprawach, zbierzGraczy } from '../../lib/gracze';
 import { pobierzWpisy } from '../../lib/wpisy';
 
 const wpisy = (await pobierzWpisy()).filter((w) => !w.data.szkic);
-const podpowiedzi = zbierzGraczy(wpisy).filter(doIndeksu).slice(0, 6);
+const podpowiedzi = zbierzGraczy(wpisy).filter(wKilkuSprawach).slice(0, 6);
 ---
 
 <Baza

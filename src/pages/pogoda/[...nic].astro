@@ -153,7 +153,7 @@ const UWAGA_WYSZLO =
 	'„Wyszło” to najwyższa temperatura doby z pierwszych 6 godzin czterech kolejnych przebiegów ECMWF (00, 06, 12 i 18 UTC) dla kratki modelu, a nie odczyt z jednego termometru. To ten sam model, więc błędy, które robi zawsze w tym samym miejscu, tu się nie pokażą. Rozliczenie liczę od 8 grudnia 2026 r., od przejścia na dane ECMWF.';
 ---
 
-<Baza tytul={tytul} opis={opis} aktywna="pogoda" dane={jsonld}>
+<Baza tytul={tytul} opis={opis} aktywna="pogoda" dane={jsonld} noindex="follow">
 	<style is:inline set:html={css} slot="head" />
 	<article class="szeroki pogoda">
 		<header class="pogoda__glowa">
