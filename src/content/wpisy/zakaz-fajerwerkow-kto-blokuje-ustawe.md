@@ -12,6 +12,11 @@ w_skrocie:
 data: 2026-12-30
 kategoria: polska
 szkic: false
+okladka: "/media/zdjecia/zakaz-fajerwerkow-kto-blokuje-ustawe.jpg"
+okladka_opis: "Fajerwerki w Gliwicach w noc sylwestrową, 1 stycznia 2025 roku kwadrans po północy."
+okladka_autor: "MichalPL"
+okladka_licencja: "CC0"
+okladka_zrodlo: "https://commons.wikimedia.org/wiki/File:New_Year%27s_fireworks_in_Gliwice,_Silesian_Voivodeship,_Poland,_December_2024_January_2025.jpg"
 interesy:
   - kto: "Importerzy i sprzedawcy fajerwerków (SIiDP)"
     gracze: ["Branża pirotechniczna"]
