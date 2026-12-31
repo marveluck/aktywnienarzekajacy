@@ -3,6 +3,8 @@ tytul: "Claude po cichu sprawdzał komputery użytkowników. Walka z oszustami c
 zajawka: "Przez 13 dni aplikacja Claude zbierała dane o komputerach części użytkowników i nic im o tym nie mówiła. Jej pracownik przeprosił, a ja oddzielam to, co moduł potrafił, od tego, co wiadomo."
 skrot: "Moduł potrafił zebrać 136 pól o komputerze, a użytkownik nic nie wiedział. Kogo szukał Claude?"
 data: 2026-12-29
+aktualizacja: 2026-12-31
+aktualizacja_opis: "Dodałem pozew złożony 30 grudnia w Kalifornii przez dwóch użytkowników Claude'a."
 kategoria: "ai"
 szkic: false
 okladka: "/media/zdjecia/claude-umber-finch-ukryty-modul.jpg"
@@ -17,6 +19,7 @@ w_skrocie:
   - "Moduł Umber Finch opisał 25 grudnia projekt LiteLoaderCC. W teście offline na Windowsie wykonał 153 zapytania do systemu i zbudował raport z 136 polami."
   - "Anthropic podaje, że test miał wykrywać masowo zakładane i odsprzedawane konta, a czatów, dokumentów ani wpisywanego tekstu nie czytał."
   - "Test wyłączono. Nieaktywny kod usuwa wersja 20.3155.2 w domyślnym kanale aktualizacji, a zebrane dane firma kasuje, z wyjątkiem tych, które musi zachować z mocy prawa."
+  - "30 grudnia 2026 roku dwóch użytkowników z Teksasu i Michigan pozwało Anthropic w sądzie federalnym w Kalifornii. To zarzuty, a sąd niczego jeszcze nie rozstrzygnął."
 interesy:
   - kto: "Anthropic"
     gracze: ["Anthropic"]
@@ -47,6 +50,12 @@ ktoZyskuje:
   wyjasnienie: "Patrick Wardle opisał to 28 grudnia i uznał tłumaczenie Anthropic za całkiem prawdopodobne. Zastrzegł, że mówi tylko o tym, co dało się sprawdzić na macOS, i że nadal chciałby wiedzieć, o które dane firma naprawdę poprosiła jego Maca."
   fragment: "co-mowi-kazda-strona"
 zrodla:
+  - tytul: "Hall Attorneys Announces Anthropic Claude Desktop Privacy Class Action"
+    wydawca: "Hall Attorneys, kancelaria powodów"
+    url: "https://www.hallattorneys.com/news/anthropic-class-action"
+  - tytul: "Anthropic hit with class action lawsuit after Claude Desktop secretly scanned users' PCs"
+    wydawca: "Notebookcheck"
+    url: "https://www.notebookcheck.net/Anthropic-hit-with-class-action-lawsuit-after-Claude-Desktop-secretly-scanned-users-PCs.1492758.0.html"
   - tytul: "Removing a fraud prevention test from Claude"
     wydawca: "Anthropic (Claude Help Center)"
     url: "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude"
@@ -127,6 +136,8 @@ Identyfikatory były według firmy skracane do nieczytelnego kodu jeszcze na kom
 
 27 grudnia Addy Osmani, który w Anthropic pracuje nad Claude Code, potwierdził test i jego wyłączenie. Dzień później LiteLoaderCC sprawdził wersję 20.3155.2 i nie znalazł w niej modułu. 29 grudnia Osmani przeprosił na X. W oficjalnym tekście firmy przeprosin nie ma, a prezes Dario Amodei do tego dnia nie zabrał głosu (MacRumors).
 
+**Aktualizacja z 31 grudnia.** 30 grudnia Ryan Boswell z Teksasu i James Downey z Michigan złożyli pozew przeciw Anthropic w sądzie federalnym dla Północnego Dystryktu Kalifornii. Chcą, żeby objął też innych użytkowników, ale sąd na razie nie uznał go za zbiorowy. Liczący 56 stron pozew zawiera 11 zarzutów, między innymi naruszenie prywatności i nieuprawniony dostęp do komputera (Hall Attorneys, Notebookcheck).
+
 ## Co mówi każda strona
 
 **Anthropic** pisze, że w ostatnich miesiącach wzrosła liczba nadużyć. Chodzi o konta zakładane masowo i odsprzedawane ludziom zablokowanym albo z krajów, w których usługa nie działa. Firma przyznaje, że kod „był szerszy, niż wymagał test” (tłum. red.) i mógł dać dostęp do danych, których nie zebrała. Podkreśla, że nie czytała czatów, dokumentów ani wpisywanego tekstu, a następne testy obiecuje prowadzić bardziej jawnie.
@@ -136,6 +147,8 @@ Identyfikatory były według firmy skracane do nieczytelnego kodu jeszcze na kom
 **Nadim Kobeissi**, kryptograf z Symbolic Software, nazywa moduł oprogramowaniem szpiegowskim. Dziwi go też obrona, że nie czytano czatów, bo czaty to akurat jedyne, co firmie wydaje się wolno czytać, w przeciwieństwie do szczegółów komputera (Gizmodo). Jego firma opublikowała mapę 185 możliwości programu na Windowsie, macOS i Linuksie. Inżynier **Gergely Orosz** nazwał to oprogramowaniem szpiegowskim i przekroczeniem granicy, a aplikację odinstalował (The Stack).
 
 **Patrick Wardle** z fundacji Objective-See nie nazwałby tego klasycznym oprogramowaniem szpiegowskim. Zastrzega, że mówi o tym, co dało się sprawdzić na Macu, bo głównej części programu nie odszyfrował. Tłumaczenie firmy uważa za całkiem prawdopodobne, bo ten sam klucz na stu różnych kontach byłby dobrym tropem. Chciałby jednak wiedzieć, o które dane Anthropic naprawdę poprosił jego komputer.
+
+**Powodowie** twierdzą, że aplikacja pytała o zgodę na sprawdzenie serwer Anthropic, a nie klienta. Domagają się odszkodowania i osobnej zgody przed każdą taką kontrolą. Pozew przyznaje jednak, że sama instalacja nie dowodzi, że ich komputery sprawdzono, a pokazać to mają dane firmy. Do 31 grudnia Notebookcheck nie znalazł publicznej odpowiedzi Anthropic na pozew. Kancelaria, która go opisuje, reprezentuje powodów i szuka kolejnych użytkowników, więc też ma w tym interes.
 
 **Niebezpiecznik** pisze, że „obie strony mają swoje racje”. Taka technika dobrze wykrywa nadużycia i korzystają z niej na przykład banki, ale mocno narusza prywatność. Serwis dodaje, że nie wiadomo, czy przeprowadzono ocenę skutków dla ochrony danych, o której mówi RODO.
 
@@ -163,4 +176,4 @@ Nie tłumaczy to jednak firmy. Na jej liście nie ma ani słowa o liczeniu klawi
 
 **Czy ktoś na tym stracił na giełdzie?** Akcje Anthropic spadły 28 grudnia o 1,84 proc., a 29 grudnia o 2,48 proc., do 150,34 USD. Bywało gorzej, bo 7 grudnia spadły o ponad 8 proc., i nie wiem, jaka część tych spadków wynika z tej sprawy. O skoku kursu o prawie 16 proc. w dniu pogłosek o szyfrowaniu pisałem [miesiąc temu](/wpisy/anthropic-szyfrowanie-przelom-czy-kurs/).
 
-Po odjęciu interesów zostaje firma, która miała prawdziwy problem z oszustami i rozwiązała go kosztem zaufania uczciwych. Kto używa Claude'a na komputerze, niech sprawdzi, czy ma wersję co najmniej 20.3155.2 (w domyślnym kanale aktualizacji, dla innych kanałów numery podaje Anthropic). Ja patrzę na trzy rzeczy. Czy firma powie, co naprawdę zebrała, czy odezwie się któryś urząd ochrony danych i czy następny test zapowie, zanim ktoś go znajdzie.
+Po odjęciu interesów zostaje firma, która miała prawdziwy problem z oszustami i rozwiązała go kosztem zaufania uczciwych. Kto używa Claude'a na komputerze, niech sprawdzi, czy ma wersję co najmniej 20.3155.2 (w domyślnym kanale aktualizacji, dla innych kanałów numery podaje Anthropic). Ja patrzę na cztery rzeczy. Co z pozwem zrobi sąd, czy firma powie, co naprawdę zebrała, czy odezwie się któryś urząd ochrony danych i czy następny test zapowie, zanim ktoś go znajdzie.
