@@ -162,3 +162,16 @@
   termin: 2027-12-31
   termin_opis: "Czy zdjęcia ruszyły w 2027 roku."
   status: czeka
+
+- id: cpn-ceny-maksymalne-styczen-2027
+  zapowiedz: "Minister energii zapowiedział, że program Ceny Paliwa Niżej z cenami maksymalnymi na stacjach będzie obowiązywał do końca stycznia 2027 roku."
+  kto: "Miłosz Motyka (minister energii)"
+  data: "2026-12-29"
+  zrodlo:
+    tytul: "Rząd zdecydował w sprawie programu CPN"
+    wydawca: "TVN24 Biznes"
+    url: "https://tvn24.pl/biznes/z-kraju/rzad-zdecydowal-w-sprawie-programu-cpn-jakie-zmiany-w-programie-od-1-stycznia-2027-roku-co-z-akcyza-i-stawka-vat-st9408810"
+  wpis: "trump-iran-uderzenia-ropa"
+  termin: 2027-01-31
+  termin_opis: "Czy ceny maksymalne obowiązywały do końca stycznia 2027 roku i co rząd zdecydował dalej."
+  status: czeka
