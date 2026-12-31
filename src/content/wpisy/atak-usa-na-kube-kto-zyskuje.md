@@ -3,6 +3,8 @@ tytul: "USA uderzyły na Kubę. Chodzi o drony czy o coś więcej?"
 zajawka: "W nocy na 28 grudnia USA uderzyły w cele w porcie w Hawanie. Trump mówi o dronach i rakietach, Kuba o łamaniu prawa, a ja sprawdzam, kto ma w tym jaki interes."
 skrot: "Trump mówi o dronach, Hawana o bezprawiu, a część Kongresu pyta o zgodę"
 data: 2026-12-28
+aktualizacja: 2026-12-31
+aktualizacja_opis: "Dodałem reakcje Díaz-Canela, Chin, ONZ i UE, dane o rannym, zawiadomienie dla Kongresu i ustalenia CIA o dronach."
 kategoria: swiat
 szkic: false
 tytul_seo: "Atak USA na Kubę. Chodzi o drony czy o coś więcej?"
@@ -11,7 +13,7 @@ w_skrocie:
   - "W nocy z 27 na 28 grudnia 2026 roku USA uderzyły w cele w porcie w Hawanie."
   - "Według prezydenta USA Donalda Trumpa celem był kubański program ofensywnych dronów i rakiet, a zniszczono obiekt wojskowy i stocznię marynarki."
   - "Kubańskie Ministerstwo Łączności uznało atak za łamanie prawa międzynarodowego."
-  - "28 grudnia przed południem nie było jeszcze niezależnej oceny zniszczeń ani danych o ofiarach."
+  - "Kuba podała, że jedna osoba została ranna. O ofiarach śmiertelnych nie ma doniesień. 29 grudnia Trump zawiadomił o ataku Kongres."
 okladka: "/media/zdjecia/atak-usa-na-kube-kto-zyskuje.jpg"
 okladka_opis: "Port w Hawanie w styczniu 2010 roku. Zdjęcie archiwalne, nie pokazuje ataku."
 okladka_autor: "Carol M. Highsmith"
@@ -32,7 +34,7 @@ interesy:
     zyskuje: "Może zyskać szansę na zmianę władzy na wyspie, a politycy poparcie wyborców. W kwietniowym sondażu 79% Kubańczyków z południowej Florydy popierało jakąś formę interwencji wojskowej."
   - kto: "Rosja i Chiny"
     gracze: ["Rosja", "Chiny"]
-    mowi: "Kreml mówi o niesprowokowanej agresji, a chińska agencja Xinhua o nagich imperialnych ambicjach."
+    mowi: "Kreml mówi o niesprowokowanej agresji, a chiński MSZ o poważnym naruszeniu prawa międzynarodowego."
     zyskuje: "Może zyskać argument, że to USA sięgają po siłę. Kreml na razie nie planuje jednak kontaktów z Hawaną, a o odpowiedzi chce zdecydować po analizie."
   - kto: "Firmy zbrojeniowe"
     zyskuje: "Może zyskać, jeśli napięcie przełoży się na większe zamówienia. Według Hegsetha w ataku użyto F-35 firmy Lockheed Martin, ale nie znalazłem dowodu, że firmy zbrojeniowe miały wpływ na decyzję albo już na niej zarobiły."
@@ -134,11 +136,41 @@ zrodla:
   - tytul: "Pentagon, Lockheed Martin strike deal for 850 F-35 fighter jets in 10 years"
     wydawca: "Stars and Stripes"
     url: "https://www.stripes.com/theaters/us/2026-10-22/pentagon-lockheed-martin-f-35-deal-23229790.html"
+  - tytul: "US launches strike on Cuba: What we know"
+    wydawca: "Al Jazeera"
+    url: "https://www.aljazeera.com/news/2026/12/28/us-launches-strike-on-cuba-what-we-know"
+  - tytul: "World reacts to US military attack on Cuba"
+    wydawca: "Al Jazeera"
+    url: "https://www.aljazeera.com/news/2026/12/28/world-reacts-to-us-military-attack-on-cuba"
+  - tytul: "Cuba will never give up, president says after US attack"
+    wydawca: "The National"
+    url: "https://www.thenationalnews.com/news/2026/12/29/cuba-will-never-give-up-president-says-after-us-attack/"
+  - tytul: "The U.S. targeted Cuban drones. How sophisticated were the weapons?"
+    wydawca: "CBS News"
+    url: "https://www.cbsnews.com/news/cuba-drone-strike-weapons-destroyed-abilities/"
+  - tytul: "Trump sends formal war powers notification on Cuba to Congress"
+    wydawca: "NBC News"
+    url: "https://www.nbcnews.com/politics/trump-administration/trump-sends-formal-war-powers-notification-cuba-congress-rcna617175"
+  - tytul: "Trump calls Cuba strikes 'limited, measured, planned' in formal notification to Congress"
+    wydawca: "PBS News"
+    url: "https://www.pbs.org/newshour/politics/trump-calls-cuba-strikes-limited-measured-planned-in-formal-notification-to-congress"
+  - tytul: 'Trump tells lawmakers Cuba strikes hit primary drone "development and storage" facility'
+    wydawca: "CBS News"
+    url: "https://www.cbsnews.com/news/trump-cuba-strikes-drone-development-and-storage-congress-notification/"
+  - tytul: "CIA assessed Cuban-made drones couldn't reach U.S. mainland, officials say"
+    wydawca: "CBS News"
+    url: "https://www.cbsnews.com/news/cia-cuba-made-drones-us/"
+  - tytul: "Cuba Updates: Cuban president says country will not \"surrender and kneel\" to U.S."
+    wydawca: "CBS News"
+    url: "https://www.cbsnews.com/live-updates/cuba-us-strikes-trump-un-world-response/"
+  - tytul: "Cuba detains and harasses dissenters after U.S. strike, rights groups say, fueling fear of a crackdown"
+    wydawca: "PBS News (AP)"
+    url: "https://www.pbs.org/newshour/world/cuba-seeks-to-intimidate-dissenters-in-wake-of-u-s-strike-fueling-fear-of-a-wider-crackdown"
 ---
 
 ## Co się stało
 
-W nocy z 27 na 28 grudnia 2026 roku USA uderzyły w cele w porcie w Hawanie. Urzędnik USA podał NBC godzinę 2 w nocy, czyli 8 rano w Polsce, a CBS godzinę 3 czasu kubańskiego. Stan na 28 grudnia przed południem czasu polskiego, sprawa się rozwija.
+W nocy z 27 na 28 grudnia 2026 roku USA uderzyły w cele w porcie w Hawanie. Urzędnik USA podał NBC godzinę 2 w nocy, czyli 8 rano w Polsce, a CBS godzinę 3 czasu kubańskiego. Tekst z 28 grudnia, zaktualizowany 31 grudnia. Sprawa się rozwija.
 
 Prezydent USA Donald Trump napisał na Truth Social, że celem był kubański program ofensywnych dronów i rakiet i że zniszczono obiekt wojskowy oraz stocznię marynarki. Całą operację nazwał w pełni udaną.
 
@@ -146,15 +178,15 @@ Według NBC i Reutersa szef Pentagonu Pete Hegseth poinformował, że uderzały 
 
 Anonimowy urzędnik USA powiedział NBC, że samoloty nie weszły w przestrzeń powietrzną Kuby, a USA nie planują dalszych uderzeń, chyba że Kuba odpowie. Według CBS i urzędnika, z którym rozmawiała NBC, trafiono cztery magazyny. Urzędnik mówił, że były w nich drony powietrzne i podwodne.
 
-Niezależnej oceny zniszczeń nie ma. NBC nie zdołała potwierdzić, skąd pochodzą zdjęcia dronów opublikowane przez Hegsetha i co pokazują. Nie ma danych o ofiarach, co nie znaczy, że ich nie ma. Mieszkańcy hawańskiej dzielnicy Luyanó słyszeli wybuchy przed godziną 3 (14ymedio).
+Niezależnej oceny zniszczeń nie ma. NBC nie zdołała potwierdzić, skąd pochodzą zdjęcia dronów opublikowane przez Hegsetha i co pokazują. Władze Kuby mówią o jednej rannej osobie, a CBS podaje, że nie ma doniesień o ofiarach śmiertelnych. Ambasador USA przy ONZ Mike Waltz twierdzi, że nie ucierpiał nikt. Mieszkańcy hawańskiej dzielnicy Luyanó słyszeli wybuchy przed godziną 3 (14ymedio).
 
-Kubańskie Ministerstwo Łączności napisało, że agresja łamie prawo międzynarodowe. Wiceszef MSZ Carlos Fernández de Cossío odpowiedział hasłem „Ojczyzna albo śmierć, zwyciężymy”. Reakcji prezydenta Miguela Díaz-Canela po ataku nie znalazłem.
+Kubańskie Ministerstwo Łączności napisało, że agresja łamie prawo międzynarodowe. Wiceszef MSZ Carlos Fernández de Cossío odpowiedział hasłem „Ojczyzna albo śmierć, zwyciężymy”. Prezydent Miguel Díaz-Canel nazwał atak całkowicie nieuzasadnionym i odrzucił rozmowy pod presją. Kuba zerwała stosunki dyplomatyczne z USA, zapowiedziała wydalenie amerykańskich dyplomatów i przestała przyjmować deportowanych.
 
-Trump powiedział „Wall Street Journal”, że nie szuka kolejnych uderzeń (CNBC). W rozmowie z Politico stwierdził, że Kubańczycy chcą rozmawiać, czego Hawana nie potwierdziła (Infobae).
+Trump powiedział „Wall Street Journal”, że nie szuka kolejnych uderzeń (CNBC). Według NBC powiedział też po ataku, że to nie koniec. W rozmowie z Politico stwierdził, że Kubańczycy chcą rozmawiać, czego Hawana nie potwierdziła (Infobae). 29 grudnia Trump mówił o bardzo dobrych rozmowach. Wiceszef kubańskiego MSZ odpowiada, że negocjacji nie ma, choć obie strony się kontaktowały.
 
 Przed atakiem, 22 grudnia, Trump mówił Politico, że jeśli Kuba ma jakąkolwiek broń, USA prawdopodobnie coś z tym zrobią. 24 grudnia powiedział NBC: „Nie wiemy, czy produkują broń czy cokolwiek, ale się dowiemy”. 27 grudnia w Fox News mówił już, że Kuba ma drony i rakiety.
 
-USA od stycznia prowadzą wobec Kuby blokadę paliwową, która pogłębiła przerwy w prądzie i kryzys na wyspie (NBC). Gdy nie ma wypowiedzenia wojny, prezydent musi w ciągu 48 godzin od skierowania wojska do walki zawiadomić Kongres i podać podstawę prawną, czyli w tym przypadku mniej więcej do 30 grudnia. Na razie takiego zawiadomienia nie znalazłem.
+USA od stycznia prowadzą wobec Kuby blokadę paliwową, która pogłębiła przerwy w prądzie i kryzys na wyspie (NBC). Gdy nie ma wypowiedzenia wojny, prezydent musi w ciągu 48 godzin od skierowania wojska do walki zawiadomić Kongres i podać podstawę prawną, czyli w tym przypadku mniej więcej do 30 grudnia. Trump wysłał takie pismo 29 grudnia. Nazwał uderzenia ograniczonymi i zaplanowanymi, a jako podstawę podał swoje konstytucyjne uprawnienia naczelnego dowódcy.
 
 ## Co mówi każda strona
 
@@ -162,15 +194,17 @@ USA od stycznia prowadzą wobec Kuby blokadę paliwową, która pogłębiła prz
 
 **Administracja mówi też o wolności dla Kubańczyków.** Trump nazwał rząd w Hawanie brutalną dyktaturą i napisał, że USA są gotowe pomóc Kubie stać się wolnym krajem. Sekretarz stanu Marco Rubio nazwał uderzenie ukierunkowanym i udanym, a o Kubańczykach napisał, że zasługują na wolność i dobrobyt. Cztery dni wcześniej „Wall Street Journal” pisał jednak, powołując się na urzędników, że Rubio miał zastrzeżenia do użycia siły bez jasnego celu i planu wyjścia i ostrzegał, że USA mogłyby potem odpowiadać nawet za wyżywienie wyspy.
 
-**Rząd Kuby** uważa atak za bezprawny i odrzuca twierdzenie, że wyspa zagraża USA. Ambasador Kuby w Hiszpanii Marcelino Medina zastrzegł, że nie ma jeszcze potwierdzenia z Hawany, ale taki atak nazwał zbrodniczym i pozbawionym uzasadnienia. Dzień przed uderzeniem Díaz-Canel pisał: „Nie chcemy wojny, ale się jej nie boimy”. Hawana deklarowała też gotowość do rozmów, o ile nie naruszą one jej politycznej niezależności.
+**Rząd Kuby** uważa atak za bezprawny i odrzuca twierdzenie, że wyspa zagraża USA. Ambasador Kuby w Hiszpanii Marcelino Medina zastrzegł, że nie ma jeszcze potwierdzenia z Hawany, ale taki atak nazwał zbrodniczym i pozbawionym uzasadnienia. Dzień przed uderzeniem Díaz-Canel pisał: „Nie chcemy wojny, ale się jej nie boimy”. Hawana deklarowała też gotowość do rozmów, o ile nie naruszą one jej politycznej niezależności. Organizacje praw człowieka, cytowane przez AP, informują, że po ataku władze zatrzymywały i osaczały dysydentów.
 
 **Politycy kubańskiego pochodzenia z Florydy** popierają uderzenie. Kongresmen Mario Díaz-Balart mówi, że obrońcy władz w Hawanie przez lata lekceważyli oczywiste zagrożenie, a Carlos Giménez, że reżim był, jest i będzie zagrożeniem dla USA. María Elvira Salazar wskazuje na drony i rakiety rozwijane 90 mil od wybrzeży USA. Przed restauracją Versailles w Miami zebrali się świętujący (Local10).
 
-**Krytycy w Kongresie** pytają o jego zgodę. Demokratka Pramila Jayapal uważa, że prezydent nie miał prawa uderzyć bez Kongresu, a Maxine Dexter chce zwołania obrad. Republikanin Mike Lee czeka na wyjaśnienie, dlaczego naloty były konieczne i dlaczego nie poproszono Kongresu o upoważnienie. Jeszcze przed atakiem Demokraci Chris Coons i Jack Reed pisali, że Kuba nie zagraża USA bezpośrednio, a republikanin Bill Cassidy, że bez bezpośredniego zagrożenia uderzenie wyprzedzające wymaga zgody Kongresu.
+**Krytycy w Kongresie** pytają o jego zgodę. Demokratka Pramila Jayapal uważa, że prezydent nie miał prawa uderzyć bez Kongresu, a Maxine Dexter chce zwołania obrad. Republikanin Mike Lee czeka na wyjaśnienie, dlaczego naloty były konieczne i dlaczego nie poproszono Kongresu o upoważnienie. Jeszcze przed atakiem Demokraci Chris Coons i Jack Reed pisali, że Kuba nie zagraża USA bezpośrednio, a republikanin Bill Cassidy, że bez bezpośredniego zagrożenia uderzenie wyprzedzające wymaga zgody Kongresu. Po poniedziałkowej odprawie z przedstawicielami administracji czołowi Demokraci z komisji wywiadu, Mark Warner i Jim Himes, mówili, że nie zobaczyli dowodu bezpośredniego zagrożenia.
 
-**Rosja i chińskie media państwowe** krytykują uderzenie. Doradca Kremla Jurij Uszakow mówi o niesprowokowanej agresji, która może w pewnym stopniu odbić się na relacjach z USA, a o odpowiedzi Moskwa zdecyduje po analizie. Komentarz agencji Xinhua mówi o nagich imperialnych ambicjach. Reakcji rządu w Pekinie po ataku nie znalazłem, a 25 grudnia, jeszcze przed nim, rzecznik chińskiego MSZ sprzeciwiał się groźbom użycia siły.
+**Rosja i Chiny** krytykują uderzenie. Doradca Kremla Jurij Uszakow mówi o niesprowokowanej agresji, która może w pewnym stopniu odbić się na relacjach z USA, a o odpowiedzi Moskwa zdecyduje po analizie. Komentarz agencji Xinhua mówi o nagich imperialnych ambicjach. Chiński MSZ potępił atak jako poważne naruszenie prawa międzynarodowego. Już 25 grudnia, jeszcze przed nim, rzecznik chińskiego MSZ sprzeciwiał się groźbom użycia siły.
 
 O tym, jak Trump układa się z Xi i Putinem, pisałem po [ich spotkaniu w Shenzhen](/wpisy/trump-xi-putin-przy-jednym-stole/).
+
+**ONZ i Unia Europejska** też mają zastrzeżenia. Sekretarz generalny António Guterres potępił atak jako niezgodny z prawem międzynarodowym. Szefowa unijnej dyplomacji Kaja Kallas mówi o poważnych wątpliwościach co do jego podstawy prawnej.
 
 **Iran, Meksyk i Karaiby** też zabrały głos. Rzecznik MSZ Iranu nazwał atak zbrodnią i agresją. Jeszcze przed uderzeniem prezydent Meksyku Claudia Sheinbaum mówiła, że interwencje nigdy nie prowadzą do niczego dobrego, a wspólnota karaibska CARICOM proponowała mediację, choć Trynidad i Tobago odcięły się od jej oświadczenia.
 
@@ -182,7 +216,7 @@ Pierwsze, co przychodzi mi do głowy, to że drony są hasłem, a gra idzie o w�
 
 **Czy zagrożenie było prawdziwe?** W maju Axios, powołując się na tajny wywiad, pisał o ponad 300 dronach z Rosji i Iranu i o rozmowach na Kubie, żeby użyć ich m.in. przeciw bazie w Guantánamo. Urzędnik USA mówił wtedy o rosnącym zagrożeniu. Szef kubańskiego MSZ odpowiadał, że USA fabrykują pretekst.
 
-Z kolei „Wall Street Journal” pisał 24 grudnia, że według urzędników USA dronów jest niewiele i nie ma jasnego wywiadu, że Kuba chce ich użyć. Nie wiem, czy po tym dniu przyszło coś nowego, ale moim zdaniem dowodu na bliski atak publicznie nikt nie pokazał.
+Z kolei „Wall Street Journal” pisał 24 grudnia, że według urzędników USA dronów jest niewiele i nie ma jasnego wywiadu, że Kuba chce ich użyć. Po ataku CBS podało, że według CIA drony kubańskiej produkcji nie były w stanie dosięgnąć USA. Moim zdaniem dowodu na bliski atak publicznie nikt nie pokazał.
 
 A rakiety, o których pisze Trump? TVN24 podaje, że nie ma informacji, by Kuba miała pociski zdolne dosięgnąć USA, ma za to przeciwokrętowe i przeciwlotnicze.
 
@@ -190,12 +224,12 @@ A rakiety, o których pisze Trump? TVN24 podaje, że nie ma informacji, by Kuba 
 
 Pieniędzy tu na razie nie widzę. Według Hegsetha uderzały F-35, ale umowę ramową na co najmniej 850 takich samolotów Pentagon i Lockheed Martin ogłosili już w październiku, a tekst „Stars and Stripes” o tej umowie nie wspomina o Kubie.
 
-**Dlaczego teraz?** Republikanie przegrali wybory do Kongresu, a według „Wall Street Journal” Trump szuka sukcesu w polityce zagranicznej. Nowy Kongres z większością Demokratów w obu izbach zaczyna 3 stycznia, czyli za sześć dni.
+**Dlaczego teraz?** Republikanie przegrali wybory do Kongresu, a według „Wall Street Journal” Trump szuka sukcesu w polityce zagranicznej. Nowy Kongres z większością Demokratów w obu izbach zaczyna 3 stycznia.
 
 Stawiam na to, że ten kalendarz miał znaczenie. Wycofam się z tego, jeśli administracja pokaże, że zagrożenie nie mogło czekać tygodnia.
 
-**Czy oburzenie krytyków ma sens?** Prawo daje prezydentowi 48 godzin na zawiadomienie, więc brak pisma w pierwszych godzinach niczego nie dowodzi. Administracja uważa zresztą ustawę o uprawnieniach wojennych za niezgodną z konstytucją (CBS).
+**Czy oburzenie krytyków ma sens?** Prezydent zawiadomił Kongres w terminie, ale zawiadomienie to jeszcze nie zgoda. Administracja uważa zresztą ustawę o uprawnieniach wojennych za niezgodną z konstytucją (CBS).
 
 Moim zdaniem pytanie o zgodę Kongresu jest jednak uczciwe i nie trzeba lubić władz w Hawanie, żeby je zadać. Gdy o agresji mówi Kreml, biorę pod uwagę, że ma w tym własny interes.
 
-Co zostaje po odjęciu interesów? Uderzono w stolicę sąsiedniego państwa, a o skutkach wiemy głównie od tych, którzy strzelali. Patrzyłbym na zawiadomienie dla Kongresu, niezależne zdjęcia zniszczeń, dane o ofiarach i na to, czy w rozmowach będzie mowa o dronach, czy o tym, kto ma rządzić Kubą.
+Co zostaje po odjęciu interesów? Uderzono w stolicę sąsiedniego państwa, a o skutkach wiemy głównie od tych, którzy strzelali. Patrzyłbym na głosowanie w Kongresie, niezależne zdjęcia zniszczeń i na to, czy w rozmowach będzie mowa o dronach, czy o tym, kto ma rządzić Kubą.
