@@ -175,3 +175,16 @@
   termin: 2027-01-31
   termin_opis: "Czy ceny maksymalne obowiązywały do końca stycznia 2027 roku i co rząd zdecydował dalej."
   status: czeka
+
+- id: wniosek-premiera-tk-ustawa-o-sn
+  zapowiedz: "W styczniu premier Donald Tusk ma skierować do Trybunału Konstytucyjnego wniosek w sprawie ustawy o Sądzie Najwyższym."
+  kto: "Donald Tusk (premier), według „Wprost”"
+  data: "2026-12-30"
+  zrodlo:
+    tytul: "Kapiński nie wyklucza interwencji policji w SN. Takiej reakcji oczekuje od Nawrockiego"
+    wydawca: "Wprost (za Business Insider Polska)"
+    url: "https://www.wprost.pl/kraj/12545718/zbigniew-kapinski-o-mozliwym-silowym-przejeciu-sadu-najwyzszego-i-przyszlych-wyborach.html"
+  wpis: "sad-najwyzszy-dyzury-sedziow-silowe-przejecie"
+  termin: 2027-01-31
+  termin_opis: "Czy do końca stycznia premier złożył w Trybunale wniosek w sprawie ustawy o Sądzie Najwyższym."
+  status: czeka
