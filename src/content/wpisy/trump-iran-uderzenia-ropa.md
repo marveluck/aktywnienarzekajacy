@@ -1,17 +1,19 @@
 ---
-tytul: "Trump znów rozważa uderzenie na Iran. Po co ta wiadomość teraz?"
-zajawka: "„New York Times” pisze, że Trump rozważa powrót do dużych ataków na Iran. Decyzji nie ma, a ropa drożeje. Sprawdzam, komu ta wiadomość pasuje."
-skrot: "Decyzji o ataku na Iran nie ma, a ropa już drożeje"
+tytul: "Trump rozważał uderzenie na Iran. Po co wyszła ta wiadomość?"
+zajawka: "30 grudnia „New York Times” napisał, że Trump rozważa duże ataki na Iran. 1 stycznia do nich doszło. Poniżej zostaje pytanie, kto mógł zyskać na tamtej wiadomości."
+skrot: "Dzień przed atakiem na Iran świat czytał, że decyzji jeszcze nie ma"
 data: 2026-12-31
+aktualizacja: 2027-01-02
+aktualizacja_opis: "1 stycznia wieczorem USA i Izrael wznowiły ataki na Iran. Dodałem tę informację na początku tekstu, a opisy wpisu mówią teraz o stanie z 31 grudnia."
 kategoria: swiat
 szkic: false
-tytul_seo: "Czy USA uderzą na Iran? Po co ta wiadomość teraz"
-opis_seo: "Trump rozważa nowe uderzenia na Iran, ale decyzji nie ma. Kto na tej wiadomości może zyskać, czemu drożeje ropa i co to znaczy dla kierowców."
+tytul_seo: "Przed atakiem na Iran. Komu pasowała ta wiadomość"
+opis_seo: "31 grudnia decyzji o ataku na Iran nie ogłoszono, dzień później USA uderzyły. Kto mógł zyskać na tej wiadomości i czemu drożała ropa."
 w_skrocie:
   - "30 grudnia 2026 roku „New York Times” napisał, że Donald Trump poważnie rozważa powrót do dużych uderzeń na Iran."
-  - "Ostatecznej decyzji Trumpa nie ma, a termin i skala ewentualnych ataków nie są znane."
+  - "1 stycznia 2027 roku około godziny 23 czasu polskiego USA i Izrael wznowiły duże ataki na Iran."
+  - "31 grudnia ostatecznej decyzji Trumpa jeszcze nie ogłoszono, a termin i skala ataków nie były znane."
   - "31 grudnia o 10:03 czasu polskiego ropa Brent drożała o 5,3%, do 88,80 dolara za baryłkę (Reuters)."
-  - "Minister spraw zagranicznych Iranu Abbas Araghczi odpowiedział 31 grudnia, że Iran nie ugnie się pod groźbami."
 okladka: "/media/zdjecia/trump-iran-uderzenia-ropa.jpg"
 okladka_opis: "Cieśnina Ormuz z satelity 2 grudnia 2020 roku. Zdjęcie archiwalne, nie pokazuje obecnych wydarzeń."
 okladka_autor: "MODIS Land Rapid Response Team, NASA GSFC"
@@ -20,7 +22,7 @@ okladka_zrodlo: "https://commons.wikimedia.org/wiki/File:Strait_of_Hormuz_(MODIS
 interesy:
   - kto: "Administracja Donalda Trumpa"
     gracze: ["Donald Trump", "USA"]
-    mowi: "Według urzędnika cytowanego przez Axios prezydent rozważa uderzenia, żeby Iran wrócił do rozmów. Decyzji jeszcze nie podjął."
+    mowi: "Według urzędnika cytowanego przez Axios prezydent rozważał uderzenia, żeby Iran wrócił do rozmów, i decyzji jeszcze nie podjął."
     zyskuje: "Może zyskać nacisk na Teheran bez jednego strzału. Ryzykuje, że będzie musiał spełnić groźbę albo się z niej wycofać."
   - kto: "Sceptycy w otoczeniu Trumpa, w tym Scott Bessent i JD Vance"
     gracze: ["Scott Bessent", "JD Vance"]
@@ -73,11 +75,19 @@ zrodla:
   - tytul: "Rząd zdecydował w sprawie programu CPN"
     wydawca: "TVN24 Biznes"
     url: "https://tvn24.pl/biznes/z-kraju/rzad-zdecydowal-w-sprawie-programu-cpn-jakie-zmiany-w-programie-od-1-stycznia-2027-roku-co-z-akcyza-i-stawka-vat-st9408810"
+  - tytul: "US, Israel launch new strikes against Iran, explosions heard nationwide"
+    wydawca: "Al-Monitor"
+    url: "https://www.al-monitor.com/originals/2027/01/us-israel-launch-new-strikes-against-iran-explosions-heard-nationwide"
+  - tytul: "What we know: Khamenei's fate unknown as US and Israel resume war on Iran"
+    wydawca: "Iran International"
+    url: "https://www.iranintl.com/en/202701029854"
 ---
 
 ## Co się stało
 
-„New York Times” napisał 30 grudnia 2026 roku, że prezydent USA Donald Trump poważnie rozważa powrót do dużych uderzeń na Iran. Gazeta powołuje się na urzędników z USA i Izraela. Ostatecznej decyzji nie ma, a termin i skala ewentualnych ataków nie są jasne (CNBC).
+**Aktualizacja z 2 stycznia 2027 roku.** 1 stycznia wieczorem czasu polskiego USA i Izrael wznowiły duże ataki na Iran. Axios podał później, że Trump i premier Izraela Gadi Eisenkot potajemnie uzgodnili operację już 22 grudnia (za Iran International). O tym, co wiadomo i co jest w dokumentach Białego Domu, piszę we wpisie [o ataku na Iran](/wpisy/atak-na-iran-co-jest-w-dokumentach/). Poniższy tekst pokazuje stan z 31 grudnia.
+
+„New York Times” napisał 30 grudnia 2026 roku, że prezydent USA Donald Trump poważnie rozważa powrót do dużych uderzeń na Iran. Gazeta powołuje się na urzędników z USA i Izraela. Według ówczesnych doniesień ostatecznej decyzji nie było, a termin i skala ewentualnych ataków nie były jasne (CNBC).
 
 Tego samego dnia Trump spotkał się z doradcami do spraw bezpieczeństwa w swojej rezydencji Mar-a-Lago. Według Axios byli tam m.in. wiceprezydent JD Vance, sekretarz stanu Marco Rubio, szef Pentagonu Pete Hegseth i sekretarz skarbu Scott Bessent (Iran International).
 
