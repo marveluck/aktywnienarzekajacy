@@ -12,6 +12,11 @@ w_skrocie:
   - "Biały Dom opublikował dwa pliki z odtajnionymi danymi wywiadu, razem dziesięć stron, i nazwał je pierwszą transzą."
   - "Jedna ze stron, częściowo zaczerniona i bez widocznej daty, mówi, że Iran w ciągu kilku tygodni prawdopodobnie będzie miał materiał do uzbrojenia co najmniej jednej rakiety w broń chemiczną lub biologiczną."
   - "W ujawnionej części dokumentów nie ma informacji, że Iran zdecydował się na atak taką bronią."
+okladka: "/media/zdjecia/atak-na-iran-co-jest-w-dokumentach.jpg"
+okladka_opis: "Teheran z wieżą Milad i górami Alborz w 2008 roku. Zdjęcie archiwalne, nie pokazuje ataku."
+okladka_autor: "Julia Maudlin"
+okladka_licencja: "CC BY 2.0"
+okladka_zrodlo: "https://commons.wikimedia.org/w/index.php?curid=38002700"
 interesy:
   - kto: "Donald Trump i popierający go Republikanie"
     gracze: ["Donald Trump", "USA", "Republikanie"]
